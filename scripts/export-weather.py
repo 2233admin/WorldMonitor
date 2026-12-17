@@ -20,11 +20,17 @@ CITIES = [
     ("法兰克福", 50.11, 8.68, "Europe/Berlin"),
     ("纽约", 40.71, -74.01, "America/New_York"),
     ("悉尼", -33.87, 151.21, "Australia/Sydney"),
+    ("首尔", 37.57, 126.98, "Asia/Seoul"),
+    ("孟买", 19.08, 72.88, "Asia/Kolkata"),
+    ("圣保罗", -23.55, -46.63, "America/Sao_Paulo"),
+    ("开罗", 30.04, 31.24, "Africa/Cairo"),
+    ("约翰内斯堡", -26.20, 28.05, "Africa/Johannesburg"),
+    ("莫斯科", 55.76, 37.62, "Europe/Moscow"),
 ]
 
 API = (
     "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-    "&current=temperature_2m,weather_code,wind_speed_10m"
+    "&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,apparent_temperature,wind_gusts_10m"
     "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
     "&timezone={tz}&forecast_days=2"
 )
@@ -64,6 +70,9 @@ def main() -> int:
             "precipProb": daily["precipitation_probability_max"][0],
             "time": cur["time"],
             "aqi": aqi,
+            "humidity": cur.get("relative_humidity_2m"),
+            "feels": cur.get("apparent_temperature"),
+            "gust": cur.get("wind_gusts_10m"),
         })
         print(f"{name}: {cur['temperature_2m']}C code={cur['weather_code']}")
     payload = {"source": "Open-Meteo (api.open-meteo.com)", "fetchedAt": fetched_at, "cities": cities}

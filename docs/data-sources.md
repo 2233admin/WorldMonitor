@@ -96,6 +96,9 @@ URL 以脚本文件实际为准（2026-12-18 核对 `scripts/aggregate_sources.p
 | BBC World RSS | `https://feeds.bbci.co.uk/news/world/rss.xml` | 否 | news（source=BBC World） | 30 分钟 | 逐源隔离，同上 |
 | Good News Network RSS | `https://www.goodnewsnetwork.org/feed/` | 否 | news（source=Good News Network） | 30 分钟 | 逐源隔离，同上 |
 | Guardian Science RSS | `https://www.theguardian.com/science/rss` | 否 | news（source=Guardian Science） | 30 分钟 | 逐源隔离，同上 |
+| Al Jazeera RSS | `https://www.aljazeera.com/xml/rss/all.xml` | 否 | news（source=Al Jazeera） | 30 分钟 | 逐源隔离，同上 |
+| DW News RSS | `https://rss.dw.com/rdf/rss-en-all`（RSS 1.0 RDF 命名空间，解析器按 local-name 匹配 item） | 否 | news（source=DW News） | 30 分钟 | 逐源隔离，同上 |
+| NPR News RSS | `https://feeds.npr.org/1001/rss.xml` | 否 | news（source=NPR News） | 30 分钟 | 逐源隔离，同上 |
 | faireconomy 日历（ForexFactory） | `https://nfs.faireconomy.media/ff_calendar_{thisweek\|nextweek}.json`（本周+下周，过滤今日起未来 20 条） | 否 | calendar.events | 每日 1 次 | 段内退避重试：每路 3 次尝试、间隔 20s/40s；thisweek 第三次失败向上抛 → 整段 calendar 丢弃（段级隔离兜底），nextweek 失败静默跳过仅丢下周部分 |
 | StockAnalysis 财报日历 | `https://stockanalysis.com/stocks/earnings-calendar/`（HTML 首表解析，取前 15 行） | 否 | calendar.earnings | 每日 1 次（交易日） | 段内隔离：calendar 函数内单独 run(earnings)，失败降级为空列表 []，不丢 calendar.events |
 | StockAnalysis IPO 列表 | `https://stockanalysis.com/ipos/`（HTML 首表解析，取前 12 行） | 否 | calendar.ipos | 每日 1 次 | 段内隔离，同财报：失败降级 [] |
@@ -105,7 +108,10 @@ URL 以脚本文件实际为准（2026-12-18 核对 `scripts/aggregate_sources.p
 | Open-Meteo 天气 | `https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone={tz}&forecast_days=2`（12 金融中心城市，export-weather.py 逐城请求） | 否 | local-weather.json（独立文件，非 aggregated.json 段） | 每小时 | 无段级隔离：任一城市失败即整体中止、不写文件（旧快照原地保留）；需整轮重跑 |
 | USGS 地震 | `https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson`（近月 M4.5+，~500 条；按 mag 降序取前 15，含 place/time/tsunami） | 否 | quakes | 每小时 | 段级隔离（run()） |
 | Open-Meteo 空气质量 | `https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lon}&current=pm2_5,us_aqi`（export-weather.py 逐城附带，失败该城 aqi=null 不丢天气） | 否 | local-weather.json cities[].aqi | 每小时 | 城级降级（单城 try/except） |
+| CoinGecko markets | `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&price_change_percentage=24h` | 否（免费层有限流） | coingecko | 每小时 | 段级隔离（run()），限流失败丢整段 |
 
 未接且已实测不可用（备考，见上文缺口表）：FRED 主机超时、BLS 匿名配额耗尽、Nasdaq 日历 API 超时、Stooq 404、CoinDesk RSS 429、Reddit 403、ETF flows 无免 key 源。补 CPI/失业率、WSB、ETF 流仍需 FRED/BLS key、Reddit 登录态或订阅源，按现有 `fetch_*` + `run()` 模式加段即可。
 
 2026-12-18 探针（蜂群 SourceScout，SHA 04bb59b）：USGS ✅ 已接（上表 quakes）；Open-Meteo AQ ✅ 已接；CoinGecko ping/price ✅ 200 但免费层限流未实测、与 Yahoo BTC-USD 重复，未接；NASA NeoWs 需 DEMO_KEY（共享演示额度），未接；EIA 周报页仅 HTML 门户（数值在关联 CSV/JSON 子链接），未接；open.er-api.com 汇率 ✅ 但与 ECB 段重复，未接。
+
+2026-12-18 二次接入：CoinGecko 已接（coingecko 段，市值前 10）；天气扩至 18 城（加首尔/孟买/圣保罗/开罗/约翰内斯堡/莫斯科）并加湿度/体感/阵风字段；FRED 三路仍不可达（直连超时、r.jina.ai 403、DBnomics 404），CPI/失业率维持未接。

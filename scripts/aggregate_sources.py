@@ -38,6 +38,9 @@ RSS_FEEDS = [
     ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
     ("Good News Network", "https://www.goodnewsnetwork.org/feed/"),
     ("Guardian Science", "https://www.theguardian.com/science/rss"),
+    ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
+    ("DW News", "https://rss.dw.com/rdf/rss-en-all"),
+    ("NPR News", "https://feeds.npr.org/1001/rss.xml"),
 ]
 
 YIELDS = [("^IRX", "13周美债"), ("^FVX", "5年美债"), ("^TNX", "10年美债"), ("^TYX", "30年美债")]
@@ -111,13 +114,20 @@ def fetch_polymarket():
 
 def fetch_rss(name, url, limit=8):
     root = ET.fromstring(fetch(url))
+    def local(tag):
+        return tag.rsplit("}", 1)[-1]
+    def child_text(el, key):
+        for ch in el:
+            if local(ch.tag) == key:
+                return (ch.text or "").strip()
+        return ""
     items = []
-    for item in root.iter("item"):
-        title = (item.findtext("title") or "").strip()
-        link = (item.findtext("link") or "").strip()
-        pub = (item.findtext("pubDate") or "").strip()
+    for item in root.iter():
+        if local(item.tag) != "item":
+            continue
+        title = child_text(item, "title")
         if title:
-            items.append({"title": title, "link": link, "pubDate": pub})
+            items.append({"title": title, "link": child_text(item, "link"), "pubDate": child_text(item, "pubDate")})
         if len(items) >= limit:
             break
     return items
@@ -315,6 +325,22 @@ def fetch_quakes():
         out.append({"mag": p.get("mag"), "place": p.get("place", ""), "time": iso, "url": p.get("url", ""), "tsunami": 1 if p.get("tsunami") else 0})
     return out
 
+def fetch_coingecko():
+    url = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&price_change_percentage=24h"
+    req = urllib.request.Request(url, headers={"User-Agent": "worldmonitor-local aggregator"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8", "replace"))
+    out = []
+    for c in data:
+        out.append({
+            "symbol": (c.get("symbol") or "").upper(),
+            "name": c.get("name") or "",
+            "price": c.get("current_price"),
+            "change24hPct": c.get("price_change_percentage_24h"),
+            "marketCap": c.get("market_cap"),
+        })
+    return out
+
 def run(name, fn):
     try:
         return fn(), None
@@ -336,6 +362,7 @@ def main() -> int:
         "aaii": fetch_aaii,
         "materialEvents": fetch_material,
         "quakes": fetch_quakes,
+        "coingecko": fetch_coingecko,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -366,6 +393,7 @@ def main() -> int:
             "materialEvents": "SEC EDGAR latest 8-K filings Atom feed (www.sec.gov, declared UA per fair access)",
             "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events) + StockAnalysis earnings calendar & IPO list tables; Nasdaq earnings/IPO API unreachable from this network (3x timeout, 60s)",
             "quakes": "USGS earthquake GeoJSON feed (4.5+ past month, top 15 by magnitude)",
+            "coingecko": "CoinGecko public markets API (top 10 by market cap, no key; free-tier rate limit degrades via run())",
         },
         "sections": sections,
         "errors": errors,

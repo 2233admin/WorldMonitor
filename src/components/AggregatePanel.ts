@@ -112,6 +112,14 @@ interface QuakeRow {
   tsunami: number;
 }
 
+interface CoinGeckoRow {
+  symbol: string;
+  name: string;
+  price: number | null;
+  change24hPct: number | null;
+  marketCap: number | null;
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -125,6 +133,7 @@ interface AggregatePayload {
     aaii?: AaiiSection;
     materialEvents?: MaterialRow[];
     quakes?: QuakeRow[];
+    coingecko?: CoinGeckoRow[];
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -316,6 +325,24 @@ function quakesSection(rows: QuakeRow[]): string {
   return `<div>${sectionTitle('近月强震（USGS，M4.5+ 前 15）')}${body}</div>`;
 }
 
+function coingeckoSection(rows: CoinGeckoRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map((r) => {
+      const pct = r.change24hPct === null ? '—' : `${r.change24hPct >= 0 ? '+' : ''}${r.change24hPct.toFixed(2)}%`;
+      const color = r.change24hPct === null ? 'var(--text-dim)' : r.change24hPct >= 0 ? 'var(--success,#4caf7d)' : 'var(--error,#e05c5c)';
+      const price = r.price === null ? '—' : `$${r.price.toLocaleString('en-US', { maximumFractionDigits: r.price < 1 ? 4 : 2 })}`;
+      return `<div style="display:flex;align-items:center;gap:6px;margin:2px 0;font-size:${FS}">
+        <span style="width:74px;flex:none;color:var(--text)"><b>${escapeHtml(r.symbol)}</b></span>
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-dim)">${escapeHtml(r.name)}</span>
+        <span style="flex:none;text-align:right;color:var(--text)">${price}</span>
+        <span style="width:64px;flex:none;text-align:right;color:${color}">${pct}</span>
+      </div>`;
+    })
+    .join('');
+  return `<div>${sectionTitle('加密市值前 10（CoinGecko）')}${body}</div>`;
+}
+
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
 
@@ -348,7 +375,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -363,6 +390,7 @@ export class AggregatePanel extends Panel {
       ${s.calendar ? calendarSection(s.calendar) : ''}
       ${s.materialEvents ? materialSection(s.materialEvents) : ''}
       ${s.quakes ? quakesSection(s.quakes) : ''}
+      ${s.coingecko ? coingeckoSection(s.coingecko) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}
     </div>`;
