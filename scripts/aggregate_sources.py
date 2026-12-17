@@ -7,7 +7,7 @@ Sources (all no-key, stdlib only; a failed source is recorded, not fatal):
 - Polymarket Gamma API: top active markets by 24h volume
 - RSS: CNBC Markets, MarketWatch Top Stories headlines
 - Macro: US Treasury yields via Yahoo (^IRX/^FVX/^TNX/^TYX) + CFTC COT via Socrata (noncommercial net per market)
-- Calendar: faireconomy ForexFactory week JSON (economic events next 20); Nasdaq earnings/IPO API unreachable from this network
+- Calendar: faireconomy economic events (next 20) + StockAnalysis today earnings & recent IPOs; Nasdaq earnings/IPO API unreachable from this network
 Usage: python scripts/aggregate_sources.py
 """
 import json
@@ -15,6 +15,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
+from html.parser import HTMLParser
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) worldmonitor-local-aggregator/1.0"}
 OUT = Path(__file__).resolve().parent.parent / "public" / "data" / "aggregated.json"
@@ -158,6 +159,56 @@ def fetch_macro():
             cot.append(row)
     return {"asOf": latest[:10], "yields": yields, "cot": cot}
 
+class _TableParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tables = []
+        self._cur = None
+        self._row = None
+        self._cell = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table":
+            self._cur = []
+        elif tag == "tr" and self._cur is not None:
+            self._row = []
+        elif tag in ("th", "td") and self._row is not None:
+            self._cell = ""
+
+    def handle_endtag(self, tag):
+        if tag in ("th", "td") and self._cell is not None:
+            self._row.append(" ".join(self._cell.split()))
+            self._cell = None
+        elif tag == "tr" and self._row is not None:
+            self._cur.append(self._row)
+            self._row = None
+        elif tag == "table" and self._cur is not None:
+            self.tables.append(self._cur)
+            self._cur = None
+
+    def handle_data(self, data):
+        if self._cell is not None:
+            self._cell += data
+
+
+def _first_table(url):
+    parser = _TableParser()
+    raw = fetch(url)
+    parser.feed(raw.decode(errors="replace") if isinstance(raw, bytes) else raw)
+    return parser.tables[0] if parser.tables else []
+
+
+def fetch_earnings():
+    rows = _first_table("https://stockanalysis.com/stocks/earnings-calendar/")
+    return [{"symbol": r[0], "company": r[1], "time": r[2], "marketCap": r[3],
+             "revenueEstimate": r[4], "epsEstimate": r[5]} for r in rows[1:16] if len(r) >= 6]
+
+
+def fetch_ipos():
+    rows = _first_table("https://stockanalysis.com/ipos/")
+    return [{"date": r[0], "symbol": r[1], "company": r[2], "price": r[3],
+             "current": r[4], "return": r[5]} for r in rows[1:13] if len(r) >= 6]
+
 def fetch_calendar():
     events = []
     for name in ("thisweek", "nextweek"):
@@ -179,7 +230,9 @@ def fetch_calendar():
                     "impact": e.get("impact", ""), "forecast": e.get("forecast", ""), "previous": e.get("previous", "")})
         if len(out) >= 20:
             break
-    return out
+    earnings, _ = run("earnings", fetch_earnings)
+    ipos, _ = run("ipos", fetch_ipos)
+    return {"events": out, "earnings": earnings or [], "ipos": ipos or []}
 
 def run(name, fn):
     try:
@@ -223,7 +276,7 @@ def main() -> int:
             "polymarket": "Polymarket Gamma API",
             "news": "CNBC / MarketWatch RSS",
             "macro": "Yahoo ^TNX/^FVX/^IRX/^TYX yields + CFTC COT Socrata (6dca-aqww); FRED unreachable from this network, BLS anonymous quota exhausted",
-            "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events); Nasdaq earnings/IPO API unreachable from this network (2x timeout)",
+            "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events) + StockAnalysis earnings calendar & IPO list tables; Nasdaq earnings/IPO API unreachable from this network (3x timeout, 60s)",
         },
         "sections": sections,
         "errors": errors,

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T15:49:22.006757+00:00",
+ "generatedAt": "2026-12-17T15:54:32.306573+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
@@ -7,37 +7,37 @@
   "polymarket": "Polymarket Gamma API",
   "news": "CNBC / MarketWatch RSS",
   "macro": "Yahoo ^TNX/^FVX/^IRX/^TYX yields + CFTC COT Socrata (6dca-aqww); FRED unreachable from this network, BLS anonymous quota exhausted",
-  "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events); Nasdaq earnings/IPO API unreachable from this network (2x timeout)"
+  "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events) + StockAnalysis earnings calendar & IPO list tables; Nasdaq earnings/IPO API unreachable from this network (3x timeout, 60s)"
  },
  "sections": {
   "quotes": [
    {
     "symbol": "^GSPC",
     "label": "标普500",
-    "price": 7133.32,
+    "price": 7133.35,
     "prevClose": 7046.57,
     "changePct": 1.23
    },
    {
     "symbol": "^DJI",
     "label": "道琼斯",
-    "price": 48653.84,
+    "price": 48668.76,
     "prevClose": 49148.59,
-    "changePct": -1.01
+    "changePct": -0.98
    },
    {
     "symbol": "^IXIC",
     "label": "纳斯达克",
-    "price": 24157.086,
+    "price": 24155.043,
     "prevClose": 23334.34,
-    "changePct": 3.53
+    "changePct": 3.52
    },
    {
     "symbol": "^VIX",
     "label": "VIX",
-    "price": 21.32,
+    "price": 21.31,
     "prevClose": 23.25,
-    "changePct": -8.3
+    "changePct": -8.34
    },
    {
     "symbol": "^HSI",
@@ -63,23 +63,23 @@
    {
     "symbol": "AAPL",
     "label": "苹果",
-    "price": 326.77,
+    "price": 326.62,
     "prevClose": 341.43,
-    "changePct": -4.29
+    "changePct": -4.34
    },
    {
     "symbol": "MSFT",
     "label": "微软",
-    "price": 437.6,
+    "price": 438.653,
     "prevClose": 441.6,
-    "changePct": -0.91
+    "changePct": -0.67
    },
    {
     "symbol": "NVDA",
     "label": "英伟达",
-    "price": 134.174,
+    "price": 134.0,
     "prevClose": 125.57,
-    "changePct": 6.85
+    "changePct": 6.71
    },
    {
     "symbol": "0700.HK",
@@ -105,9 +105,9 @@
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.573,
+    "price": 161.548,
     "prevClose": 161.56,
-    "changePct": 0.01
+    "changePct": -0.01
    },
    {
     "symbol": "USDCNY=X",
@@ -119,9 +119,9 @@
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3687.6,
+    "price": 3687.3,
     "prevClose": 3689.6,
-    "changePct": -0.05
+    "changePct": -0.06
    },
    {
     "symbol": "CL=F",
@@ -133,16 +133,16 @@
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 45509.19,
+    "price": 45453.23,
     "prevClose": 47585.773,
-    "changePct": -4.36
+    "changePct": -4.48
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1467.18,
+    "price": 1465.26,
     "prevClose": 1469.5276,
-    "changePct": -0.16
+    "changePct": -0.29
    }
   ],
   "ecbFx": {
@@ -197,6 +197,11 @@
   ],
   "polymarket": [
    {
+    "question": "Counter-Strike: fnatic vs magic - Map 2 Winner",
+    "yesPct": null,
+    "volume24hr": 1071805.851467
+   },
+   {
     "question": "Will Katie Britt win the 2028 Republican presidential nomination?",
     "yesPct": 0.1,
     "volume24hr": 1000471.599665
@@ -204,22 +209,17 @@
    {
     "question": "Counter-Strike: fnatic vs magic (BO3) - ESL Challenger League Europe Finals Playoffs",
     "yesPct": null,
-    "volume24hr": 917987.780977
+    "volume24hr": 936267.334973
    },
    {
     "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
     "yesPct": 1.4,
-    "volume24hr": 677791.066015
+    "volume24hr": 677792.446015
    },
    {
     "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
     "yesPct": 82.5,
     "volume24hr": 662217.258233
-   },
-   {
-    "question": "Counter-Strike: fnatic vs magic - Map 2 Winner",
-    "yesPct": null,
-    "volume24hr": 636183.071467
    },
    {
     "question": "Will Spider-Man: Brand New Day be the top grossing movie of 2026?",
@@ -229,12 +229,12 @@
    {
     "question": "Counter-Strike: Envy vs Eternal Fire (BO3) - DraculaN Playoffs",
     "yesPct": null,
-    "volume24hr": 403405.96687
+    "volume24hr": 403563.95687
    },
    {
     "question": "Counter-Strike: B8 vs Monte (BO3) - DraculaN Playoffs",
     "yesPct": null,
-    "volume24hr": 364320.533098
+    "volume24hr": 366168.103098
    }
   ],
   "macro": {
@@ -324,168 +324,390 @@
     }
    ]
   },
-  "calendar": [
-   {
-    "title": "MI Inflation Expectations",
-    "country": "AUD",
-    "date": "2026-12-16T19:00:00-05:00",
-    "impact": "Low",
-    "forecast": "",
-    "previous": "5.3%"
-   },
-   {
-    "title": "Employment Change",
-    "country": "AUD",
-    "date": "2026-12-16T19:30:00-05:00",
-    "impact": "High",
-    "forecast": "21.5K",
-    "previous": "-43.5K"
-   },
-   {
-    "title": "Unemployment Rate",
-    "country": "AUD",
-    "date": "2026-12-16T19:30:00-05:00",
-    "impact": "High",
-    "forecast": "4.9%",
-    "previous": "4.9%"
-   },
-   {
-    "title": "SECO Economic Forecasts",
-    "country": "CHF",
-    "date": "2026-12-17T03:00:00-05:00",
-    "impact": "Low",
-    "forecast": "",
-    "previous": ""
-   },
-   {
-    "title": "German ifo Business Climate",
-    "country": "EUR",
-    "date": "2026-12-17T04:00:00-05:00",
-    "impact": "Low",
-    "forecast": "90.9",
-    "previous": "90.6"
-   },
-   {
-    "title": "Final Core CPI y/y",
-    "country": "EUR",
-    "date": "2026-12-17T05:00:00-05:00",
-    "impact": "Low",
-    "forecast": "2.4%",
-    "previous": "2.4%"
-   },
-   {
-    "title": "Final CPI y/y",
-    "country": "EUR",
-    "date": "2026-12-17T05:00:00-05:00",
-    "impact": "Low",
-    "forecast": "3.7%",
-    "previous": "3.7%"
-   },
-   {
-    "title": "EU Economic Summit",
-    "country": "EUR",
-    "date": "2026-12-17T06:15:00-05:00",
-    "impact": "Medium",
-    "forecast": "",
-    "previous": ""
-   },
-   {
-    "title": "Monetary Policy Summary",
-    "country": "GBP",
-    "date": "2026-12-17T07:00:00-05:00",
-    "impact": "High",
-    "forecast": "",
-    "previous": ""
-   },
-   {
-    "title": "MPC Official Bank Rate Votes",
-    "country": "GBP",
-    "date": "2026-12-17T07:00:00-05:00",
-    "impact": "High",
-    "forecast": "5-0-4",
-    "previous": "9-0-0"
-   },
-   {
-    "title": "Official Bank Rate",
-    "country": "GBP",
-    "date": "2026-12-17T07:00:00-05:00",
-    "impact": "High",
-    "forecast": "4.25%",
-    "previous": "4.00%"
-   },
-   {
-    "title": "BOE Inflation Letter",
-    "country": "GBP",
-    "date": "2026-12-17T07:00:00-05:00",
-    "impact": "Low",
-    "forecast": "",
-    "previous": ""
-   },
-   {
-    "title": "Main Refinancing Rate",
-    "country": "EUR",
-    "date": "2026-12-17T08:15:00-05:00",
-    "impact": "High",
-    "forecast": "2.90%",
-    "previous": "2.65%"
-   },
-   {
-    "title": "Monetary Policy Statement",
-    "country": "EUR",
-    "date": "2026-12-17T08:15:00-05:00",
-    "impact": "High",
-    "forecast": "",
-    "previous": ""
-   },
-   {
-    "title": "Foreign Securities Purchases",
-    "country": "CAD",
-    "date": "2026-12-17T08:30:00-05:00",
-    "impact": "Low",
-    "forecast": "15.48B",
-    "previous": "19.46B"
-   },
-   {
-    "title": "IPPI m/m",
-    "country": "CAD",
-    "date": "2026-12-17T08:30:00-05:00",
-    "impact": "Low",
-    "forecast": "-0.1%",
-    "previous": "0.3%"
-   },
-   {
-    "title": "RMPI m/m",
-    "country": "CAD",
-    "date": "2026-12-17T08:30:00-05:00",
-    "impact": "Low",
-    "forecast": "-2.3%",
-    "previous": "-1.0%"
-   },
-   {
-    "title": "Philly Fed Manufacturing Index",
-    "country": "USD",
-    "date": "2026-12-17T08:30:00-05:00",
-    "impact": "Medium",
-    "forecast": "12.3",
-    "previous": "6.3"
-   },
-   {
-    "title": "Building Permits",
-    "country": "USD",
-    "date": "2026-12-17T08:30:00-05:00",
-    "impact": "Low",
-    "forecast": "1.31M",
-    "previous": "1.30M"
-   },
-   {
-    "title": "Housing Starts",
-    "country": "USD",
-    "date": "2026-12-17T08:30:00-05:00",
-    "impact": "Low",
-    "forecast": "1.26M",
-    "previous": "1.31M"
-   }
-  ],
+  "calendar": {
+   "events": [
+    {
+     "title": "MI Inflation Expectations",
+     "country": "AUD",
+     "date": "2026-12-16T19:00:00-05:00",
+     "impact": "Low",
+     "forecast": "",
+     "previous": "5.3%"
+    },
+    {
+     "title": "Employment Change",
+     "country": "AUD",
+     "date": "2026-12-16T19:30:00-05:00",
+     "impact": "High",
+     "forecast": "21.5K",
+     "previous": "-43.5K"
+    },
+    {
+     "title": "Unemployment Rate",
+     "country": "AUD",
+     "date": "2026-12-16T19:30:00-05:00",
+     "impact": "High",
+     "forecast": "4.9%",
+     "previous": "4.9%"
+    },
+    {
+     "title": "SECO Economic Forecasts",
+     "country": "CHF",
+     "date": "2026-12-17T03:00:00-05:00",
+     "impact": "Low",
+     "forecast": "",
+     "previous": ""
+    },
+    {
+     "title": "German ifo Business Climate",
+     "country": "EUR",
+     "date": "2026-12-17T04:00:00-05:00",
+     "impact": "Low",
+     "forecast": "90.9",
+     "previous": "90.6"
+    },
+    {
+     "title": "Final Core CPI y/y",
+     "country": "EUR",
+     "date": "2026-12-17T05:00:00-05:00",
+     "impact": "Low",
+     "forecast": "2.4%",
+     "previous": "2.4%"
+    },
+    {
+     "title": "Final CPI y/y",
+     "country": "EUR",
+     "date": "2026-12-17T05:00:00-05:00",
+     "impact": "Low",
+     "forecast": "3.7%",
+     "previous": "3.7%"
+    },
+    {
+     "title": "EU Economic Summit",
+     "country": "EUR",
+     "date": "2026-12-17T06:15:00-05:00",
+     "impact": "Medium",
+     "forecast": "",
+     "previous": ""
+    },
+    {
+     "title": "Monetary Policy Summary",
+     "country": "GBP",
+     "date": "2026-12-17T07:00:00-05:00",
+     "impact": "High",
+     "forecast": "",
+     "previous": ""
+    },
+    {
+     "title": "MPC Official Bank Rate Votes",
+     "country": "GBP",
+     "date": "2026-12-17T07:00:00-05:00",
+     "impact": "High",
+     "forecast": "5-0-4",
+     "previous": "9-0-0"
+    },
+    {
+     "title": "Official Bank Rate",
+     "country": "GBP",
+     "date": "2026-12-17T07:00:00-05:00",
+     "impact": "High",
+     "forecast": "4.25%",
+     "previous": "4.00%"
+    },
+    {
+     "title": "BOE Inflation Letter",
+     "country": "GBP",
+     "date": "2026-12-17T07:00:00-05:00",
+     "impact": "Low",
+     "forecast": "",
+     "previous": ""
+    },
+    {
+     "title": "Main Refinancing Rate",
+     "country": "EUR",
+     "date": "2026-12-17T08:15:00-05:00",
+     "impact": "High",
+     "forecast": "2.90%",
+     "previous": "2.65%"
+    },
+    {
+     "title": "Monetary Policy Statement",
+     "country": "EUR",
+     "date": "2026-12-17T08:15:00-05:00",
+     "impact": "High",
+     "forecast": "",
+     "previous": ""
+    },
+    {
+     "title": "Foreign Securities Purchases",
+     "country": "CAD",
+     "date": "2026-12-17T08:30:00-05:00",
+     "impact": "Low",
+     "forecast": "15.48B",
+     "previous": "19.46B"
+    },
+    {
+     "title": "IPPI m/m",
+     "country": "CAD",
+     "date": "2026-12-17T08:30:00-05:00",
+     "impact": "Low",
+     "forecast": "-0.1%",
+     "previous": "0.3%"
+    },
+    {
+     "title": "RMPI m/m",
+     "country": "CAD",
+     "date": "2026-12-17T08:30:00-05:00",
+     "impact": "Low",
+     "forecast": "-2.3%",
+     "previous": "-1.0%"
+    },
+    {
+     "title": "Philly Fed Manufacturing Index",
+     "country": "USD",
+     "date": "2026-12-17T08:30:00-05:00",
+     "impact": "Medium",
+     "forecast": "12.3",
+     "previous": "6.3"
+    },
+    {
+     "title": "Building Permits",
+     "country": "USD",
+     "date": "2026-12-17T08:30:00-05:00",
+     "impact": "Low",
+     "forecast": "1.31M",
+     "previous": "1.30M"
+    },
+    {
+     "title": "Housing Starts",
+     "country": "USD",
+     "date": "2026-12-17T08:30:00-05:00",
+     "impact": "Low",
+     "forecast": "1.26M",
+     "previous": "1.31M"
+    }
+   ],
+   "earnings": [
+    {
+     "symbol": "MU",
+     "company": "Micron Technology",
+     "time": "After Close",
+     "marketCap": "935.57B",
+     "revenueEstimate": "62.14B +355.45%",
+     "epsEstimate": "38.40 +703.35%"
+    },
+    {
+     "symbol": "ACN",
+     "company": "Accenture",
+     "time": "Before Open",
+     "marketCap": "127.13B",
+     "revenueEstimate": "19.34B +3.43%",
+     "epsEstimate": "3.93 +11.02%"
+    },
+    {
+     "symbol": "CTAS",
+     "company": "Cintas",
+     "time": "Before Open",
+     "marketCap": "87.39B",
+     "revenueEstimate": "3.03B +8.09%",
+     "epsEstimate": "1.36 +12.40%"
+    },
+    {
+     "symbol": "NKE",
+     "company": "NIKE, Inc.",
+     "time": "After Close",
+     "marketCap": "49.97B",
+     "revenueEstimate": "11.10B -10.66%",
+     "epsEstimate": "0.37 -30.19%"
+    },
+    {
+     "symbol": "GIS",
+     "company": "General Mills",
+     "time": "Before Open",
+     "marketCap": "16.24B",
+     "revenueEstimate": "4.71B -3.04%",
+     "epsEstimate": "0.94 -14.55%"
+    },
+    {
+     "symbol": "FDS",
+     "company": "FactSet Research Systems",
+     "time": "Before Open",
+     "marketCap": "10.91B",
+     "revenueEstimate": "643.42M +5.89%",
+     "epsEstimate": "5.01 +11.09%"
+    },
+    {
+     "symbol": "KMX",
+     "company": "CarMax",
+     "time": "Before Open",
+     "marketCap": "7.99B",
+     "revenueEstimate": "6.64B +14.58%",
+     "epsEstimate": "0.40 -23.08%"
+    },
+    {
+     "symbol": "BB",
+     "company": "BlackBerry",
+     "time": "After Close",
+     "marketCap": "6.78B",
+     "revenueEstimate": "149.95M +5.75%",
+     "epsEstimate": "0.05"
+    },
+    {
+     "symbol": "AVO",
+     "company": "Mission Produce",
+     "time": "After Close",
+     "marketCap": "968.85M",
+     "revenueEstimate": "434.97M +36.35%",
+     "epsEstimate": "0.32 +3.23%"
+    },
+    {
+     "symbol": "SCHL",
+     "company": "Scholastic",
+     "time": "After Close",
+     "marketCap": "652.06M",
+     "revenueEstimate": "560.02M +1.62%",
+     "epsEstimate": "3.52 +36.96%"
+    },
+    {
+     "symbol": "FCEL",
+     "company": "FuelCell Energy",
+     "time": "Before Open",
+     "marketCap": "606.05M",
+     "revenueEstimate": "47.13M -14.34%",
+     "epsEstimate": "-0.35"
+    },
+    {
+     "symbol": "YB",
+     "company": "Yuanbao",
+     "time": "Before Open",
+     "marketCap": "547.89M",
+     "revenueEstimate": "-",
+     "epsEstimate": "-"
+    },
+    {
+     "symbol": "IA",
+     "company": "Innovative Aerosystems",
+     "time": "Before Open",
+     "marketCap": "427.79M",
+     "revenueEstimate": "28.93M +30.05%",
+     "epsEstimate": "0.27 -34.15%"
+    },
+    {
+     "symbol": "ARQQ",
+     "company": "Arqit Quantum",
+     "time": "Before Open",
+     "marketCap": "249.20M",
+     "revenueEstimate": "2.48M +368.30%",
+     "epsEstimate": "-1.52"
+    },
+    {
+     "symbol": "FWDI",
+     "company": "Forward Industries",
+     "time": "After Close",
+     "marketCap": "189.79M",
+     "revenueEstimate": "12.38M +55.88%",
+     "epsEstimate": "0.02"
+    }
+   ],
+   "ipos": [
+    {
+     "date": "Dec 16, 2026",
+     "symbol": "KACQ",
+     "company": "Kartoon Studios Acquisition Corp",
+     "price": "$10.00",
+     "current": "-",
+     "return": "-"
+    },
+    {
+     "date": "Dec 16, 2026",
+     "symbol": "LIS",
+     "company": "LIS Technologies Inc.",
+     "price": "$6.00",
+     "current": "$8.51",
+     "return": "17.17%"
+    },
+    {
+     "date": "Dec 4, 2026",
+     "symbol": "FBLL",
+     "company": "Football Manager SPAC Inc.",
+     "price": "$10.00",
+     "current": "$9.91",
+     "return": "-0.90%"
+    },
+    {
+     "date": "Dec 2, 2026",
+     "symbol": "RACV",
+     "company": "Research Alliance Corporation V",
+     "price": "$10.00",
+     "current": "$10.44",
+     "return": "4.40%"
+    },
+    {
+     "date": "Nov 19, 2026",
+     "symbol": "ANT",
+     "company": "Anthropic, PBC",
+     "price": "$83.00",
+     "current": "$132.63",
+     "return": "57.71%"
+    },
+    {
+     "date": "Nov 13, 2026",
+     "symbol": "MDRN",
+     "company": "Modern Mining Technology Corp.",
+     "price": "$4.25",
+     "current": "$2.35",
+     "return": "-44.24%"
+    },
+    {
+     "date": "Nov 13, 2026",
+     "symbol": "VVVV",
+     "company": "vVARDIS Holding AG",
+     "price": "$18.00",
+     "current": "$17.02",
+     "return": "-1.00%"
+    },
+    {
+     "date": "Nov 13, 2026",
+     "symbol": "WWB",
+     "company": "Windward Bio Group AG",
+     "price": "$17.00",
+     "current": "$25.73",
+     "return": "40.82%"
+    },
+    {
+     "date": "Oct 30, 2026",
+     "symbol": "ASPE",
+     "company": "Aspen Neuroscience, Inc.",
+     "price": "$15.00",
+     "current": "$15.90",
+     "return": "-2.33%"
+    },
+    {
+     "date": "Oct 30, 2026",
+     "symbol": "BBTX",
+     "company": "Bambusa Therapeutics, Inc.",
+     "price": "$16.00",
+     "current": "$17.56",
+     "return": "8.13%"
+    },
+    {
+     "date": "Oct 29, 2026",
+     "symbol": "BHAI",
+     "company": "Bhav Acquisition Corp II",
+     "price": "$10.00",
+     "current": "$9.99",
+     "return": "-0.10%"
+    },
+    {
+     "date": "Oct 27, 2026",
+     "symbol": "SCQC",
+     "company": "SPACCircle Acquisition Corp.",
+     "price": "$10.00",
+     "current": "$9.92",
+     "return": "-0.90%"
+    }
+   ]
+  },
   "news": [
    {
     "source": "CNBC Markets",
@@ -493,17 +715,17 @@
      {
       "title": "Lutnick says he expects Alice Huang to be indicted ‘very soon’: Live updates",
       "link": "https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-live-updates.html",
-      "pubDate": "Thu, 17 Dec 2026 15:40:06 GMT"
+      "pubDate": "Thu, 17 Dec 2026 15:49:25 GMT"
+     },
+     {
+      "title": "House votes to override Trump veto of Epstein files bill",
+      "link": "https://www.cnbc.com/2026/12/17/trump-vetoes-epstein-files-bill.html",
+      "pubDate": "Thu, 17 Dec 2026 15:50:40 GMT"
      },
      {
       "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
       "link": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
       "pubDate": "Thu, 17 Dec 2026 14:32:08 GMT"
-     },
-     {
-      "title": "Trump vetoes Epstein files bill ahead of midnight deadline, House plans override vote",
-      "link": "https://www.cnbc.com/2026/12/17/trump-vetoes-epstein-files-bill.html",
-      "pubDate": "Thu, 17 Dec 2026 13:27:23 GMT"
      },
      {
       "title": "S&P 500 surges 2%, Nasdaq jumps nearly 3% as tech stock comeback gains steam: Live updates",
@@ -535,6 +757,11 @@
    {
     "source": "MarketWatch",
     "items": [
+     {
+      "title": "Lutnick hit with bipartisan backlash as he defends his handling of Nvidia’s advanced chips at Senate hearing",
+      "link": "https://www.marketwatch.com/story/lutnick-defends-his-handling-of-nvidias-advanced-chips-at-senate-hearing-touting-his-much-much-stronger-rules-dfeff4d5?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:47:00 GMT"
+     },
      {
       "title": "Nvidia’s stock heads for its biggest gain since the day of Jensen Huang’s return",
       "link": "https://www.marketwatch.com/story/nvidias-stock-is-on-track-for-its-biggest-gain-since-the-day-of-jensen-huangs-return-759828c6?mod=mw_rss_topstories",
@@ -569,11 +796,6 @@
       "title": "They landed jobs in one of the worst markets for new grads in years. Here’s how they did it.",
       "link": "https://www.marketwatch.com/story/they-landed-jobs-in-one-of-the-worst-markets-for-new-grads-in-years-heres-how-they-did-it-ce63733d?mod=mw_rss_topstories",
       "pubDate": "Thu, 17 Dec 2026 15:04:00 GMT"
-     },
-     {
-      "title": "My son will receive a $300,000 settlement from a lawsuit. How do we protect it from the IRS?",
-      "link": "https://www.marketwatch.com/story/we-want-to-avoid-any-costly-mistakes-my-son-will-receive-300-000-from-a-lawsuit-how-can-he-minimize-his-taxes-13852aef?mod=mw_rss_topstories",
-      "pubDate": "Thu, 17 Dec 2026 15:00:00 GMT"
      }
     ]
    }
