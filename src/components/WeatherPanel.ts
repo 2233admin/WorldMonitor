@@ -14,6 +14,8 @@ interface WeatherCity {
   humidity?: number | null;
   feels?: number | null;
   gust?: number | null;
+  sunrise?: string | null;
+  sunset?: string | null;
 }
 
 interface WeatherPayload {
@@ -95,10 +97,11 @@ export class WeatherPanel extends Panel {
         const aqi = c.aqi ? ` · AQI ${c.aqi.usAqi}` : '';
         const hum = c.humidity != null ? ` · 湿度 ${c.humidity}%` : '';
         const feels = c.feels != null ? ` · 体感 ${c.feels.toFixed(0)}°` : '';
+        const sun = c.sunrise && c.sunset ? ` · 日出 ${c.sunrise.slice(11, 16)} 日落 ${c.sunset.slice(11, 16)}` : '';
         return `<div style="display:flex;align-items:center;gap:6px;margin:3px 0;font-size:${FS}">
           <span style="width:52px;flex:none;font-weight:var(--fw-strong);color:var(--text)">${escapeHtml(c.name)}</span>
           <span style="width:64px;flex:none;color:var(--text)">${c.temp.toFixed(1)}°C</span>
-          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-dim)">${escapeHtml(desc)} · 高 ${c.max.toFixed(0)}° 低 ${c.min.toFixed(0)}° · 风 ${c.wind.toFixed(0)}km/h${precip}${aqi}${hum}${feels}</span>
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-dim)">${escapeHtml(desc)} · 高 ${c.max.toFixed(0)}° 低 ${c.min.toFixed(0)}° · 风 ${c.wind.toFixed(0)}km/h${precip}${aqi}${hum}${feels}${sun}</span>
         </div>`;
       })
       .join('');

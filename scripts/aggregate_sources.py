@@ -41,6 +41,10 @@ RSS_FEEDS = [
     ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml"),
     ("DW News", "https://rss.dw.com/rdf/rss-en-all"),
     ("NPR News", "https://feeds.npr.org/1001/rss.xml"),
+    ("Guardian World", "https://www.theguardian.com/world/rss"),
+    ("The Hill", "https://thehill.com/feed/"),
+    ("Axios", "https://api.axios.com/feed/"),
+    ("SCMP", "https://www.scmp.com/rss/91/feed"),
 ]
 
 YIELDS = [("^IRX", "13周美债"), ("^FVX", "5年美债"), ("^TNX", "10年美债"), ("^TYX", "30年美债")]
@@ -341,6 +345,66 @@ def fetch_coingecko():
         })
     return out
 
+def fetch_worldbank():
+    # Via r.jina.ai reader: direct api.worldbank.org times out / 502 from this network,
+    # while the reader route answers in ~1s (same workaround as IMF DataMapper probe).
+    indicators = [
+        ("FP.CPI.TOTL.ZG", "通胀率(CPI年增%)"),
+        ("NY.GDP.MKTP.KD.ZG", "GDP增长%"),
+        ("SL.UEM.TOTL.ZS", "失业率%"),
+    ]
+    countries = [("USA", "美国"), ("CHN", "中国"), ("JPN", "日本"), ("DEU", "德国"), ("GBR", "英国")]
+    out = []
+    for code, ilabel in indicators:
+        for cc, label in countries:
+            time.sleep(1)
+            url = f"https://r.jina.ai/https://api.worldbank.org/v2/country/{cc}/indicator/{code}?format=json&per_page=20&date=2019:2026"
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "worldmonitor-local aggregator"})
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    text = resp.read().decode("utf-8", "replace")
+                start = text.find("[")
+                data = json.JSONDecoder().raw_decode(text[start:])[0] if start >= 0 else []
+            except Exception:
+                continue
+            rows = data[1] if len(data) > 1 and data[1] else []
+            for r in rows:
+                if r.get("value") is not None:
+                    out.append({"indicator": ilabel, "country": label, "year": r["date"], "value": round(r["value"], 2)})
+                    break
+    return out
+
+
+def fetch_nasa():
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    url = f"https://api.nasa.gov/neo/rest/v1/feed?start_date={today}&end_date={today}&api_key=DEMO_KEY"
+    req = urllib.request.Request(url, headers={"User-Agent": "worldmonitor-local aggregator"})
+    with urllib.request.urlopen(req, timeout=35) as resp:
+        data = json.loads(resp.read().decode("utf-8", "replace"))
+    objs = []
+    for day in data.get("near_earth_objects", {}).values():
+        objs.extend(day)
+    def diam(o):
+        try:
+            return o["estimated_diameter"]["kilometers"]["estimated_diameter_max"]
+        except Exception:
+            return 0
+    objs.sort(key=diam, reverse=True)
+    out = []
+    for o in objs[:8]:
+        ca = (o.get("close_approach_data") or [{}])[0]
+        md = (ca.get("miss_distance") or {}).get("kilometers")
+        rv = (ca.get("relative_velocity") or {}).get("kilometers_per_second")
+        out.append({
+            "name": o.get("name", ""),
+            "diameterKm": round(diam(o), 3),
+            "hazardous": bool(o.get("is_potentially_hazardous_asteroid")),
+            "missKm": round(float(md)) if md else None,
+            "velocityKms": round(float(rv), 1) if rv else None,
+        })
+    return out
+
+
 def run(name, fn):
     try:
         return fn(), None
@@ -363,6 +427,8 @@ def main() -> int:
         "materialEvents": fetch_material,
         "quakes": fetch_quakes,
         "coingecko": fetch_coingecko,
+        "worldbank": fetch_worldbank,
+        "nasa": fetch_nasa,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -394,6 +460,8 @@ def main() -> int:
             "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events) + StockAnalysis earnings calendar & IPO list tables; Nasdaq earnings/IPO API unreachable from this network (3x timeout, 60s)",
             "quakes": "USGS earthquake GeoJSON feed (4.5+ past month, top 15 by magnitude)",
             "coingecko": "CoinGecko public markets API (top 10 by market cap, no key; free-tier rate limit degrades via run())",
+            "worldbank": "World Bank API v2 (FP.CPI.TOTL.ZG / NY.GDP.MKTP.KD.ZG / SL.UEM.TOTL.ZS, latest 2019-2026 per country; FRED-substitute, direct route slow ~60s)",
+            "nasa": "NASA NeoWs feed (api.nasa.gov, DEMO_KEY shared quota, top 8 by diameter; degrades via run())",
         },
         "sections": sections,
         "errors": errors,

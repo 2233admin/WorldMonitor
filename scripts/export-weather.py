@@ -31,7 +31,7 @@ CITIES = [
 API = (
     "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
     "&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,apparent_temperature,wind_gusts_10m"
-    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
     "&timezone={tz}&forecast_days=2"
 )
 
@@ -73,6 +73,8 @@ def main() -> int:
             "humidity": cur.get("relative_humidity_2m"),
             "feels": cur.get("apparent_temperature"),
             "gust": cur.get("wind_gusts_10m"),
+            "sunrise": (daily.get("sunrise") or [None])[0],
+            "sunset": (daily.get("sunset") or [None])[0],
         })
         print(f"{name}: {cur['temperature_2m']}C code={cur['weather_code']}")
     payload = {"source": "Open-Meteo (api.open-meteo.com)", "fetchedAt": fetched_at, "cities": cities}

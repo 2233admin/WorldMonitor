@@ -120,6 +120,21 @@ interface CoinGeckoRow {
   marketCap: number | null;
 }
 
+interface WbRow {
+  indicator: string;
+  country: string;
+  year: string;
+  value: number;
+}
+
+interface NasaRow {
+  name: string;
+  diameterKm: number;
+  hazardous: boolean;
+  missKm: number | null;
+  velocityKms: number | null;
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -134,6 +149,8 @@ interface AggregatePayload {
     materialEvents?: MaterialRow[];
     quakes?: QuakeRow[];
     coingecko?: CoinGeckoRow[];
+    worldbank?: WbRow[];
+    nasa?: NasaRow[];
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -343,6 +360,33 @@ function coingeckoSection(rows: CoinGeckoRow[]): string {
   return `<div>${sectionTitle('加密市值前 10（CoinGecko）')}${body}</div>`;
 }
 
+function worldbankSection(rows: WbRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="width:118px;flex:none;color:var(--text-dim)">${escapeHtml(r.indicator)}</span>` +
+        `<span style="width:52px;flex:none">${escapeHtml(r.country)}</span>` +
+        `<span style="flex:none;text-align:right"><b>${r.value}%</b> <span style="color:var(--text-dim)">(${escapeHtml(r.year)})</span></span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('世行宏观指标（最新年，FRED 替代）')}${body}</div>`;
+}
+
+function nasaSection(rows: NasaRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.name)}${r.hazardous ? ' <span style="color:var(--error,#e05c5c)">潜在危险</span>' : ''}</span>` +
+        `<span style="flex:none;color:var(--text-dim)">Ø${r.diameterKm}km${r.velocityKms !== null ? ` · ${r.velocityKms}km/s` : ''}</span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('今日近地小行星（NASA，按直径前 8）')}${body}</div>`;
+}
+
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
 
@@ -375,7 +419,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -391,6 +435,8 @@ export class AggregatePanel extends Panel {
       ${s.materialEvents ? materialSection(s.materialEvents) : ''}
       ${s.quakes ? quakesSection(s.quakes) : ''}
       ${s.coingecko ? coingeckoSection(s.coingecko) : ''}
+      ${s.worldbank ? worldbankSection(s.worldbank) : ''}
+      ${s.nasa ? nasaSection(s.nasa) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}
     </div>`;
