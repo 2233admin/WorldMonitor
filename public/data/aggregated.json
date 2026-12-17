@@ -1,0 +1,332 @@
+{
+ "generatedAt": "2026-12-17T15:26:17.883934+00:00",
+ "sources": {
+  "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
+  "ecbFx": "ECB eurofxref daily",
+  "fearGreed": "alternative.me Fear and Greed Index",
+  "polymarket": "Polymarket Gamma API",
+  "news": "CNBC / MarketWatch RSS"
+ },
+ "sections": {
+  "quotes": [
+   {
+    "symbol": "^GSPC",
+    "label": "标普500",
+    "price": 7125.38,
+    "prevClose": 7046.57,
+    "changePct": 1.12
+   },
+   {
+    "symbol": "^DJI",
+    "label": "道琼斯",
+    "price": 48523.98,
+    "prevClose": 49148.59,
+    "changePct": -1.27
+   },
+   {
+    "symbol": "^IXIC",
+    "label": "纳斯达克",
+    "price": 24129.705,
+    "prevClose": 23334.34,
+    "changePct": 3.41
+   },
+   {
+    "symbol": "^VIX",
+    "label": "VIX",
+    "price": 21.25,
+    "prevClose": 23.25,
+    "changePct": -8.6
+   },
+   {
+    "symbol": "^HSI",
+    "label": "恒生指数",
+    "price": 21872.67,
+    "prevClose": 22424.43,
+    "changePct": -2.46
+   },
+   {
+    "symbol": "000001.SS",
+    "label": "上证指数",
+    "price": 3616.042,
+    "prevClose": 3629.098,
+    "changePct": -0.36
+   },
+   {
+    "symbol": "^N225",
+    "label": "日经225",
+    "price": 59765.96,
+    "prevClose": 57564.61,
+    "changePct": 3.82
+   },
+   {
+    "symbol": "AAPL",
+    "label": "苹果",
+    "price": 327.455,
+    "prevClose": 341.43,
+    "changePct": -4.09
+   },
+   {
+    "symbol": "MSFT",
+    "label": "微软",
+    "price": 437.22,
+    "prevClose": 441.6,
+    "changePct": -0.99
+   },
+   {
+    "symbol": "NVDA",
+    "label": "英伟达",
+    "price": 132.87,
+    "prevClose": 125.57,
+    "changePct": 5.81
+   },
+   {
+    "symbol": "0700.HK",
+    "label": "腾讯",
+    "price": 342.0,
+    "prevClose": 349.4,
+    "changePct": -2.12
+   },
+   {
+    "symbol": "9988.HK",
+    "label": "阿里巴巴",
+    "price": 82.0,
+    "prevClose": 85.3,
+    "changePct": -3.87
+   },
+   {
+    "symbol": "EURUSD=X",
+    "label": "欧元/美元",
+    "price": 1.0702,
+    "prevClose": 1.0762,
+    "changePct": -0.56
+   },
+   {
+    "symbol": "USDJPY=X",
+    "label": "美元/日元",
+    "price": 161.5,
+    "prevClose": 161.56,
+    "changePct": -0.04
+   },
+   {
+    "symbol": "USDCNY=X",
+    "label": "美元/人民币",
+    "price": 6.6965,
+    "prevClose": 6.6781,
+    "changePct": 0.28
+   },
+   {
+    "symbol": "GC=F",
+    "label": "黄金",
+    "price": 3694.6,
+    "prevClose": 3689.6,
+    "changePct": 0.14
+   },
+   {
+    "symbol": "CL=F",
+    "label": "原油WTI",
+    "price": 80.48,
+    "prevClose": 77.52,
+    "changePct": 3.82
+   },
+   {
+    "symbol": "BTC-USD",
+    "label": "比特币",
+    "price": 45276.39,
+    "prevClose": 47585.773,
+    "changePct": -4.85
+   },
+   {
+    "symbol": "ETH-USD",
+    "label": "以太坊",
+    "price": 1459.41,
+    "prevClose": 1469.5276,
+    "changePct": -0.69
+   }
+  ],
+  "ecbFx": {
+   "date": "2026-12-17",
+   "rates": {
+    "USD": 1.0711,
+    "JPY": 172.65,
+    "GBP": 0.83848,
+    "CHF": 0.9302,
+    "CNY": 7.1818,
+    "HKD": 8.3904,
+    "AUD": 1.6631,
+    "CAD": 1.5465
+   }
+  },
+  "fearGreed": [
+   {
+    "value": 8,
+    "label": "Extreme Fear",
+    "date": "1797465600"
+   },
+   {
+    "value": 6,
+    "label": "Extreme Fear",
+    "date": "1797379200"
+   },
+   {
+    "value": 5,
+    "label": "Extreme Fear",
+    "date": "1797292800"
+   },
+   {
+    "value": 6,
+    "label": "Extreme Fear",
+    "date": "1797206400"
+   },
+   {
+    "value": 7,
+    "label": "Extreme Fear",
+    "date": "1797120000"
+   },
+   {
+    "value": 7,
+    "label": "Extreme Fear",
+    "date": "1797033600"
+   },
+   {
+    "value": 5,
+    "label": "Extreme Fear",
+    "date": "1796947200"
+   }
+  ],
+  "polymarket": [
+   {
+    "question": "Will Katie Britt win the 2028 Republican presidential nomination?",
+    "yesPct": 0.1,
+    "volume24hr": 1000461.479665
+   },
+   {
+    "question": "Counter-Strike: fnatic vs magic (BO3) - ESL Challenger League Europe Finals Playoffs",
+    "yesPct": null,
+    "volume24hr": 908605.054309
+   },
+   {
+    "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
+    "yesPct": 1.4,
+    "volume24hr": 692298.047089
+   },
+   {
+    "question": "Counter-Strike: fnatic vs magic - Map 2 Winner",
+    "yesPct": null,
+    "volume24hr": 602137.14505
+   },
+   {
+    "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
+    "yesPct": 83.5,
+    "volume24hr": 422116.989302
+   },
+   {
+    "question": "Will Spider-Man: Brand New Day be the top grossing movie of 2026?",
+    "yesPct": 98.6,
+    "volume24hr": 405290.836564
+   },
+   {
+    "question": "Counter-Strike: Envy vs Eternal Fire (BO3) - DraculaN Playoffs",
+    "yesPct": null,
+    "volume24hr": 400610.29687
+   },
+   {
+    "question": "Guanzate: Stefano Travaglia vs Oliver Bonding",
+    "yesPct": null,
+    "volume24hr": 355958.525015
+   }
+  ],
+  "news": [
+   {
+    "source": "CNBC Markets",
+    "items": [
+     {
+      "title": "Lutnick says he expects Alice Huang to be indicted ‘very soon’: Live updates",
+      "link": "https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-live-updates.html",
+      "pubDate": "Thu, 17 Dec 2026 15:16:35 GMT"
+     },
+     {
+      "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
+      "link": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
+      "pubDate": "Thu, 17 Dec 2026 14:32:08 GMT"
+     },
+     {
+      "title": "Trump vetoes Epstein files bill ahead of midnight deadline, House plans override vote",
+      "link": "https://www.cnbc.com/2026/12/17/trump-vetoes-epstein-files-bill.html",
+      "pubDate": "Thu, 17 Dec 2026 13:27:23 GMT"
+     },
+     {
+      "title": "S&P 500 surges 2%, Nasdaq jumps 3% as tech stock comeback gains steam: Live updates",
+      "link": "https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html",
+      "pubDate": "Thu, 17 Dec 2026 15:16:26 GMT"
+     },
+     {
+      "title": "Peterson: The financial system’s biggest cyber risk is the Fed’s $5 trillion-a-day Venmo on steroids",
+      "link": "https://www.cnbc.com/2026/12/17/fedwire-outage-bank-payments-cyber-risk-ai.html",
+      "pubDate": "Thu, 17 Dec 2026 13:53:21 GMT"
+     },
+     {
+      "title": "JPMorgan says banks are trading like there’s a recession coming",
+      "link": "https://www.cnbc.com/2026/12/17/jpmorgan-says-banks-are-trading-like-theres-a-recession-coming.html",
+      "pubDate": "Thu, 17 Dec 2026 15:20:01 GMT"
+     },
+     {
+      "title": "Chipotle’s removal of nonstick grill liners may be a tougher sell for other chains",
+      "link": "https://www.cnbc.com/2026/12/17/chipotle-nonstick-grill-liners.html",
+      "pubDate": "Thu, 17 Dec 2026 14:46:22 GMT"
+     },
+     {
+      "title": "New York City Council votes on delivery bill Amazon has fought for months",
+      "link": "https://www.cnbc.com/2026/12/17/nyc-delivery-protection-act-amazon-delivery.html",
+      "pubDate": "Thu, 17 Dec 2026 14:39:23 GMT"
+     }
+    ]
+   },
+   {
+    "source": "MarketWatch",
+    "items": [
+     {
+      "title": "‘We’ll never run out of money’: My husband and I are retired with $3 million. Why do I feel guilty about our good fortune?",
+      "link": "https://www.marketwatch.com/story/well-never-run-out-of-money-my-husband-and-i-are-retired-with-3-million-why-do-i-feel-guilty-about-our-success-80faf790?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:15:00 GMT"
+     },
+     {
+      "title": "Are you wealthy for your age? Here’s the net worth that puts you in the top 10% for your age group.",
+      "link": "https://www.marketwatch.com/story/are-you-wealthy-for-your-age-heres-the-net-worth-that-puts-you-in-the-top-10-for-your-age-group-f1526928?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:10:00 GMT"
+     },
+     {
+      "title": "Moderna’s stock rallies as vaccine developed with Merck shows ‘encouraging’ results in bladder cancer",
+      "link": "https://www.marketwatch.com/story/modernas-stock-soars-25-as-cancer-vaccine-developde-with-merck-shows-encouraging-results-in-bladder-cancer-092db6b4?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:08:00 GMT"
+     },
+     {
+      "title": "My best friend paused paying off her $61,000 in student loans for years. Here’s what experts say she should do.",
+      "link": "https://www.marketwatch.com/story/my-best-friend-paused-paying-off-her-61-000-in-student-loans-for-years-heres-what-experts-say-she-should-do-86bbb067?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:07:00 GMT"
+     },
+     {
+      "title": "They landed jobs in one of the worst markets for new grads in years. Here’s how they did it.",
+      "link": "https://www.marketwatch.com/story/they-landed-jobs-in-one-of-the-worst-markets-for-new-grads-in-years-heres-how-they-did-it-ce63733d?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:04:00 GMT"
+     },
+     {
+      "title": "My son will receive a $300,000 settlement from a lawsuit. How do we protect it from the IRS?",
+      "link": "https://www.marketwatch.com/story/we-want-to-avoid-any-costly-mistakes-my-son-will-receive-300-000-from-a-lawsuit-how-can-he-minimize-his-taxes-13852aef?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:00:00 GMT"
+     },
+     {
+      "title": "I’m an ER doctor. Here’s what to do if your doctor is distracted and your symptoms get brushed off.",
+      "link": "https://www.marketwatch.com/story/your-doctor-is-probably-distracted-how-to-make-them-listen-to-you-anyway-2aa24a24?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 14:55:00 GMT"
+     },
+     {
+      "title": "I retired at 45 with $5 million and no debt. Why can I only justify splurging on business-class travel?",
+      "link": "https://www.marketwatch.com/story/i-cannot-get-my-head-around-spending-i-retired-at-45-with-5-million-and-no-kids-yet-i-only-splurge-on-business-class-flights-06fc8d3b?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 14:45:00 GMT"
+     }
+    ]
+   }
+  ]
+ },
+ "errors": {}
+}

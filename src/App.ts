@@ -82,6 +82,7 @@ import type { MacroSignalsPanel } from '@/components/MacroSignalsPanel';
 import type { FearGreedPanel } from '@/components/FearGreedPanel';
 import type { TgbHotPanel } from '@/components/TgbHotPanel';
 import type { WeatherPanel } from '@/components/WeatherPanel';
+import type { AggregatePanel } from '@/components/AggregatePanel';
 import type { HormuzPanel } from '@/components/HormuzPanel';
 import type { StrategicPosturePanel } from '@/components/StrategicPosturePanel';
 import type { StrategicRiskPanel } from '@/components/StrategicRiskPanel';
@@ -960,6 +961,10 @@ export class App {
     if (shouldPrime('local-weather')) {
       const panel = this.state.panels['local-weather'] as WeatherPanel | undefined;
       if (panel) primeTask('local-weather', () => panel.fetchData());
+    }
+    if (shouldPrime('aggregated-sources')) {
+      const panel = this.state.panels['aggregated-sources'] as AggregatePanel | undefined;
+      if (panel) primeTask('aggregated-sources', () => panel.fetchData());
     }
     if (shouldPrime('energy-crisis')) {
       const panel = this.state.panels['energy-crisis'] as EnergyCrisisPanel | undefined;

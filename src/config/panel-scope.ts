@@ -75,6 +75,7 @@ export const PANEL_SCOPE_BEHAVIOUR: Readonly<Record<string, PanelScopeBehaviour>
   stablecoins: 'global', // Stablecoins
   'tgb-hot': 'global', // TGB Hot Boards (tgb-scraper snapshot)
   'local-weather': 'global', // Major-city weather (Open-Meteo snapshot)
+  'aggregated-sources': 'global', // Aggregated public sources snapshot
   'stock-analysis': 'global', // Stock Analysis
   'stock-backtest': 'global', // Backtesting
   'daily-market-brief': 'global', // Daily Market Brief

@@ -4994,6 +4994,7 @@ export class PanelLayoutManager implements AppModule {
     this.lazyDefaultPanel('etf-flows', () => import('@/components/ETFFlowsPanel'), 'ETFFlowsPanel');
     this.lazyDefaultPanel('tgb-hot', () => import('@/components/TgbHotPanel'), 'TgbHotPanel');
     this.lazyDefaultPanel('local-weather', () => import('@/components/WeatherPanel'), 'WeatherPanel');
+    this.lazyDefaultPanel('aggregated-sources', () => import('@/components/AggregatePanel'), 'AggregatePanel');
     this.lazyDefaultPanel('stablecoins', () => import('@/components/StablecoinPanel'), 'StablecoinPanel');
 
     if (this.ctx.isDesktopApp) {

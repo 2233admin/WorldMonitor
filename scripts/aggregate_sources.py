@@ -1,0 +1,156 @@
+"""Aggregate free public sources into public/data/aggregated.json.
+
+Sources (all no-key, stdlib only; a failed source is recorded, not fatal):
+- Yahoo chart API: index/stock/FX/commodity/crypto quotes + change
+- ECB eurofxref daily XML: major FX rates vs EUR
+- alternative.me: Fear & Greed index (current + 7d)
+- Polymarket Gamma API: top active markets by 24h volume
+- RSS: CNBC Markets, MarketWatch Top Stories headlines
+Usage: python scripts/aggregate_sources.py
+"""
+import json
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) worldmonitor-local-aggregator/1.0"}
+OUT = Path(__file__).resolve().parent.parent / "public" / "data" / "aggregated.json"
+
+QUOTES = [
+    ("^GSPC", "标普500"), ("^DJI", "道琼斯"), ("^IXIC", "纳斯达克"), ("^VIX", "VIX"),
+    ("^HSI", "恒生指数"), ("000001.SS", "上证指数"), ("^N225", "日经225"),
+    ("AAPL", "苹果"), ("MSFT", "微软"), ("NVDA", "英伟达"), ("0700.HK", "腾讯"), ("9988.HK", "阿里巴巴"),
+    ("EURUSD=X", "欧元/美元"), ("USDJPY=X", "美元/日元"), ("USDCNY=X", "美元/人民币"),
+    ("GC=F", "黄金"), ("CL=F", "原油WTI"), ("BTC-USD", "比特币"), ("ETH-USD", "以太坊"),
+]
+
+RSS_FEEDS = [
+    ("CNBC Markets", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"),
+    ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
+]
+
+
+def fetch(url, timeout=20):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def fetch_quotes():
+    rows = []
+    for symbol, label in QUOTES:
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol, safe='')}?range=5d&interval=1d"
+        data = json.loads(fetch(url))
+        result = data["chart"]["result"][0]
+        meta = result["meta"]
+        price = meta.get("regularMarketPrice")
+        prev = meta.get("chartPreviousClose")
+        rows.append({
+            "symbol": symbol,
+            "label": label,
+            "price": price,
+            "prevClose": prev,
+            "changePct": round((price / prev - 1) * 100, 2) if price and prev else None,
+        })
+    return rows
+
+
+def fetch_ecb():
+    root = ET.fromstring(fetch("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"))
+    ns = {"g": "http://www.ecb.int/vocabulary/2002-08-01/eurofxref"}
+    cube = root.find(".//g:Cube/g:Cube", ns)
+    date = cube.get("time")
+    rates = {c.get("currency"): float(c.get("rate")) for c in cube.findall("g:Cube", ns)}
+    keep = ["USD", "JPY", "GBP", "CHF", "CNY", "HKD", "AUD", "CAD"]
+    return {"date": date, "rates": {k: rates[k] for k in keep if k in rates}}
+
+
+def fetch_fear_greed():
+    data = json.loads(fetch("https://api.alternative.me/fng/?limit=7"))
+    return [{"value": int(d["value"]), "label": d["value_classification"], "date": d["timestamp"]} for d in data["data"]]
+
+
+def fetch_polymarket():
+    url = "https://gamma-api.polymarket.com/markets?limit=8&order=volume24hr&ascending=false&active=true&closed=false"
+    data = json.loads(fetch(url))
+    rows = []
+    for m in data:
+        prices = json.loads(m.get("outcomePrices") or "[]")
+        outcomes = json.loads(m.get("outcomes") or "[]")
+        yes = None
+        for outcome, price in zip(outcomes, prices):
+            if outcome.lower() == "yes" and price:
+                yes = round(float(price) * 100, 1)
+        rows.append({
+            "question": m.get("question", ""),
+            "yesPct": yes,
+            "volume24hr": m.get("volume24hr"),
+        })
+    return rows
+
+
+def fetch_rss(name, url, limit=8):
+    root = ET.fromstring(fetch(url))
+    items = []
+    for item in root.iter("item"):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        pub = (item.findtext("pubDate") or "").strip()
+        if title:
+            items.append({"title": title, "link": link, "pubDate": pub})
+        if len(items) >= limit:
+            break
+    return items
+
+
+def run(name, fn):
+    try:
+        return fn(), None
+    except Exception as e:  # per-source failure must not sink the snapshot
+        return None, f"{type(e).__name__}: {e}"
+
+
+def main() -> int:
+    sections = {}
+    errors = {}
+    jobs = {
+        "quotes": fetch_quotes,
+        "ecbFx": fetch_ecb,
+        "fearGreed": fetch_fear_greed,
+        "polymarket": fetch_polymarket,
+    }
+    for key, fn in jobs.items():
+        value, err = run(key, fn)
+        if err:
+            errors[key] = err
+        else:
+            sections[key] = value
+    news = []
+    for name, url in RSS_FEEDS:
+        items, err = run(name, lambda u=url: fetch_rss(name, u))
+        if err:
+            errors[name] = err
+        elif items:
+            news.append({"source": name, "items": items})
+    if news:
+        sections["news"] = news
+    payload = {
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "sources": {
+            "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
+            "ecbFx": "ECB eurofxref daily",
+            "fearGreed": "alternative.me Fear and Greed Index",
+            "polymarket": "Polymarket Gamma API",
+            "news": "CNBC / MarketWatch RSS",
+        },
+        "sections": sections,
+        "errors": errors,
+    }
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"wrote {OUT} sections={list(sections)} errors={errors}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
