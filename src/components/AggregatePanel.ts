@@ -25,6 +25,28 @@ interface NewsFeed {
   items: { title: string; link: string; pubDate: string }[];
 }
 
+interface YieldRow {
+  symbol: string;
+  label: string;
+  yield: number | null;
+  changeBp: number | null;
+}
+
+interface CotRow {
+  market: string;
+  noncommLong: number;
+  noncommShort: number;
+  net: number;
+  netChangeWeek: number;
+  openInterest: number;
+}
+
+interface MacroSection {
+  asOf: string;
+  yields: YieldRow[];
+  cot: CotRow[];
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -32,6 +54,7 @@ interface AggregatePayload {
     ecbFx?: { date: string; rates: Record<string, number> };
     fearGreed?: FearGreedRow[];
     polymarket?: PolymarketRow[];
+    macro?: MacroSection;
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -113,6 +136,32 @@ function newsSection(feeds: NewsFeed[]): string {
   return `<div>${sectionTitle('财经头条 RSS')}${body}</div>`;
 }
 
+function macroSection(m: MacroSection): string {
+  const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
+  const color = (n: number) => (n >= 0 ? 'var(--success)' : 'var(--error)');
+  const yields = m.yields
+    .map(
+      (y) =>
+        `<span style="margin-right:10px">${escapeHtml(y.label)} <b>${y.yield ?? '—'}%</b> ` +
+        `<span style="color:${color(y.changeBp ?? 0)}">${signed(y.changeBp ?? 0)}bp</span></span>`,
+    )
+    .join('');
+  const cot = m.cot
+    .map((c) => {
+      const name = escapeHtml(c.market.split(' - ')[0] ?? c.market);
+      return `<div style="display:flex;justify-content:space-between;gap:8px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name}</span>` +
+        `<span style="white-space:nowrap"><span style="color:${color(c.net)}">净 ${signed(c.net).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span> ` +
+        `<span style="color:${color(c.netChangeWeek)}">周 ${signed(c.netChangeWeek).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span></span></div>`;
+    })
+    .join('');
+  return `<div>${sectionTitle(`宏观：美债收益率 + CFTC COT（${m.asOf}）`)}
+    <div style="font-size:${FS}">${yields}</div>
+    <div style="font-size:${FS_XS};color:var(--text-dim);margin:4px 0 2px">非商业（管理基金）净头寸 / 周变化</div>
+    ${cot}
+  </div>`;
+}
+
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
 
@@ -122,7 +171,7 @@ export class AggregatePanel extends Panel {
       title: '公开源聚合',
       showCount: true,
       infoTooltip:
-        '本地聚合的免费公开源静态快照（scripts/aggregate_sources.py）：Yahoo 行情、ECB 汇率、加密恐贪指数、Polymarket 热门市场、CNBC/MarketWatch RSS 头条。本地 dev 下原生 /api 不可用，故用免 key 公开接口直取替代。',
+        '本地聚合的免费公开源静态快照（scripts/aggregate_sources.py）：Yahoo 行情、ECB 汇率、加密恐贪指数、Polymarket 热门市场、CNBC/MarketWatch RSS 头条、美债收益率与 CFTC COT 持仓。本地 dev 下原生 /api 不可用，故用免 key 公开接口直取替代。',
     });
   }
 
@@ -145,7 +194,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -154,6 +203,7 @@ export class AggregatePanel extends Panel {
       ${s.quotes ? quotesSection(s.quotes) : ''}
       ${s.fearGreed ? fearGreedSection(s.fearGreed) : ''}
       ${s.ecbFx ? ecbSection(s.ecbFx) : ''}
+      ${s.macro ? macroSection(s.macro) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}
     </div>`;

@@ -1,41 +1,42 @@
 {
- "generatedAt": "2026-12-17T15:26:17.883934+00:00",
+ "generatedAt": "2026-12-17T15:40:48.402446+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
   "fearGreed": "alternative.me Fear and Greed Index",
   "polymarket": "Polymarket Gamma API",
-  "news": "CNBC / MarketWatch RSS"
+  "news": "CNBC / MarketWatch RSS",
+  "macro": "Yahoo ^TNX/^FVX/^IRX/^TYX yields + CFTC COT Socrata (6dca-aqww); FRED unreachable from this network, BLS anonymous quota exhausted"
  },
  "sections": {
   "quotes": [
    {
     "symbol": "^GSPC",
     "label": "标普500",
-    "price": 7125.38,
+    "price": 7121.95,
     "prevClose": 7046.57,
-    "changePct": 1.12
+    "changePct": 1.07
    },
    {
     "symbol": "^DJI",
     "label": "道琼斯",
-    "price": 48523.98,
+    "price": 48607.39,
     "prevClose": 49148.59,
-    "changePct": -1.27
+    "changePct": -1.1
    },
    {
     "symbol": "^IXIC",
     "label": "纳斯达克",
-    "price": 24129.705,
+    "price": 24101.256,
     "prevClose": 23334.34,
-    "changePct": 3.41
+    "changePct": 3.29
    },
    {
     "symbol": "^VIX",
     "label": "VIX",
-    "price": 21.25,
+    "price": 21.27,
     "prevClose": 23.25,
-    "changePct": -8.6
+    "changePct": -8.52
    },
    {
     "symbol": "^HSI",
@@ -61,23 +62,23 @@
    {
     "symbol": "AAPL",
     "label": "苹果",
-    "price": 327.455,
+    "price": 326.94,
     "prevClose": 341.43,
-    "changePct": -4.09
+    "changePct": -4.24
    },
    {
     "symbol": "MSFT",
     "label": "微软",
-    "price": 437.22,
+    "price": 436.76,
     "prevClose": 441.6,
-    "changePct": -0.99
+    "changePct": -1.1
    },
    {
     "symbol": "NVDA",
     "label": "英伟达",
-    "price": 132.87,
+    "price": 133.45,
     "prevClose": 125.57,
-    "changePct": 5.81
+    "changePct": 6.28
    },
    {
     "symbol": "0700.HK",
@@ -96,16 +97,16 @@
    {
     "symbol": "EURUSD=X",
     "label": "欧元/美元",
-    "price": 1.0702,
+    "price": 1.0704,
     "prevClose": 1.0762,
-    "changePct": -0.56
+    "changePct": -0.54
    },
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.5,
+    "price": 161.477,
     "prevClose": 161.56,
-    "changePct": -0.04
+    "changePct": -0.05
    },
    {
     "symbol": "USDCNY=X",
@@ -117,30 +118,30 @@
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3694.6,
+    "price": 3687.5,
     "prevClose": 3689.6,
-    "changePct": 0.14
+    "changePct": -0.06
    },
    {
     "symbol": "CL=F",
     "label": "原油WTI",
-    "price": 80.48,
+    "price": 80.45,
     "prevClose": 77.52,
-    "changePct": 3.82
+    "changePct": 3.78
    },
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 45276.39,
+    "price": 45406.3,
     "prevClose": 47585.773,
-    "changePct": -4.85
+    "changePct": -4.58
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1459.41,
+    "price": 1462.9,
     "prevClose": 1469.5276,
-    "changePct": -0.69
+    "changePct": -0.45
    }
   ],
   "ecbFx": {
@@ -197,44 +198,131 @@
    {
     "question": "Will Katie Britt win the 2028 Republican presidential nomination?",
     "yesPct": 0.1,
-    "volume24hr": 1000461.479665
+    "volume24hr": 1000466.599665
    },
    {
     "question": "Counter-Strike: fnatic vs magic (BO3) - ESL Challenger League Europe Finals Playoffs",
     "yesPct": null,
-    "volume24hr": 908605.054309
+    "volume24hr": 911709.741904
    },
    {
     "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
     "yesPct": 1.4,
-    "volume24hr": 692298.047089
+    "volume24hr": 691104.594133
+   },
+   {
+    "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
+    "yesPct": 82.5,
+    "volume24hr": 657498.382789
    },
    {
     "question": "Counter-Strike: fnatic vs magic - Map 2 Winner",
     "yesPct": null,
-    "volume24hr": 602137.14505
-   },
-   {
-    "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
-    "yesPct": 83.5,
-    "volume24hr": 422116.989302
+    "volume24hr": 612538.776623
    },
    {
     "question": "Will Spider-Man: Brand New Day be the top grossing movie of 2026?",
     "yesPct": 98.6,
-    "volume24hr": 405290.836564
+    "volume24hr": 404085.336564
    },
    {
     "question": "Counter-Strike: Envy vs Eternal Fire (BO3) - DraculaN Playoffs",
     "yesPct": null,
-    "volume24hr": 400610.29687
+    "volume24hr": 403031.78687
    },
    {
     "question": "Guanzate: Stefano Travaglia vs Oliver Bonding",
     "yesPct": null,
-    "volume24hr": 355958.525015
+    "volume24hr": 362212.248638
    }
   ],
+  "macro": {
+   "asOf": "2026-12-14",
+   "yields": [
+    {
+     "symbol": "^IRX",
+     "label": "13周美债",
+     "yield": 4.28,
+     "changeBp": 4
+    },
+    {
+     "symbol": "^FVX",
+     "label": "5年美债",
+     "yield": 4.8,
+     "changeBp": 6
+    },
+    {
+     "symbol": "^TNX",
+     "label": "10年美债",
+     "yield": 4.96,
+     "changeBp": 8
+    },
+    {
+     "symbol": "^TYX",
+     "label": "30年美债",
+     "yield": 5.36,
+     "changeBp": 9
+    }
+   ],
+   "cot": [
+    {
+     "market": "CRUDE OIL, LIGHT SWEET-WTI - ICE FUTURES EUROPE",
+     "noncommLong": 61229,
+     "noncommShort": 77595,
+     "net": -16366,
+     "openInterest": 707975,
+     "netChangeWeek": 8537
+    },
+    {
+     "market": "GOLD - COMMODITY EXCHANGE INC.",
+     "noncommLong": 216801,
+     "noncommShort": 49088,
+     "net": 167713,
+     "openInterest": 364820,
+     "netChangeWeek": 7453
+    },
+    {
+     "market": "SILVER - COMMODITY EXCHANGE INC.",
+     "noncommLong": 34642,
+     "noncommShort": 20737,
+     "net": 13905,
+     "openInterest": 114162,
+     "netChangeWeek": 1278
+    },
+    {
+     "market": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE",
+     "noncommLong": 321337,
+     "noncommShort": 358922,
+     "net": -37585,
+     "openInterest": 2520349,
+     "netChangeWeek": 30910
+    },
+    {
+     "market": "EURO FX - CHICAGO MERCANTILE EXCHANGE",
+     "noncommLong": 229396,
+     "noncommShort": 305151,
+     "net": -75755,
+     "openInterest": 1008995,
+     "netChangeWeek": 6761
+    },
+    {
+     "market": "JAPANESE YEN - CHICAGO MERCANTILE EXCHANGE",
+     "noncommLong": 162402,
+     "noncommShort": 147624,
+     "net": 14778,
+     "openInterest": 471364,
+     "netChangeWeek": -25779
+    },
+    {
+     "market": "NANO BITCOIN PERP STYLE - COINBASE DERIVATIVES, LLC",
+     "noncommLong": 202850,
+     "noncommShort": 169391,
+     "net": 33459,
+     "openInterest": 225048,
+     "netChangeWeek": 1672
+    }
+   ]
+  },
   "news": [
    {
     "source": "CNBC Markets",
@@ -242,7 +330,7 @@
      {
       "title": "Lutnick says he expects Alice Huang to be indicted ‘very soon’: Live updates",
       "link": "https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-live-updates.html",
-      "pubDate": "Thu, 17 Dec 2026 15:16:35 GMT"
+      "pubDate": "Thu, 17 Dec 2026 15:40:06 GMT"
      },
      {
       "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
@@ -255,9 +343,9 @@
       "pubDate": "Thu, 17 Dec 2026 13:27:23 GMT"
      },
      {
-      "title": "S&P 500 surges 2%, Nasdaq jumps 3% as tech stock comeback gains steam: Live updates",
+      "title": "S&P 500 surges 2%, Nasdaq jumps nearly 3% as tech stock comeback gains steam: Live updates",
       "link": "https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html",
-      "pubDate": "Thu, 17 Dec 2026 15:16:26 GMT"
+      "pubDate": "Thu, 17 Dec 2026 15:39:03 GMT"
      },
      {
       "title": "Peterson: The financial system’s biggest cyber risk is the Fed’s $5 trillion-a-day Venmo on steroids",
@@ -284,6 +372,16 @@
    {
     "source": "MarketWatch",
     "items": [
+     {
+      "title": "Nvidia’s stock heads for for its biggest gain since the day of Jensen Huang’s return",
+      "link": "https://www.marketwatch.com/story/nvidias-stock-is-on-track-for-its-biggest-gain-since-the-day-of-jensen-huangs-return-759828c6?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:35:00 GMT"
+     },
+     {
+      "title": "We planned a trip to Italy on our Social Security budget — and saved hundreds of dollars by using AI",
+      "link": "https://www.marketwatch.com/story/how-ai-helped-us-plan-a-trip-to-italy-on-our-social-security-budget-and-save-hundreds-of-dollars-e9d73e0d?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:30:00 GMT"
+     },
      {
       "title": "‘We’ll never run out of money’: My husband and I are retired with $3 million. Why do I feel guilty about our good fortune?",
       "link": "https://www.marketwatch.com/story/well-never-run-out-of-money-my-husband-and-i-are-retired-with-3-million-why-do-i-feel-guilty-about-our-success-80faf790?mod=mw_rss_topstories",
@@ -313,16 +411,6 @@
       "title": "My son will receive a $300,000 settlement from a lawsuit. How do we protect it from the IRS?",
       "link": "https://www.marketwatch.com/story/we-want-to-avoid-any-costly-mistakes-my-son-will-receive-300-000-from-a-lawsuit-how-can-he-minimize-his-taxes-13852aef?mod=mw_rss_topstories",
       "pubDate": "Thu, 17 Dec 2026 15:00:00 GMT"
-     },
-     {
-      "title": "I’m an ER doctor. Here’s what to do if your doctor is distracted and your symptoms get brushed off.",
-      "link": "https://www.marketwatch.com/story/your-doctor-is-probably-distracted-how-to-make-them-listen-to-you-anyway-2aa24a24?mod=mw_rss_topstories",
-      "pubDate": "Thu, 17 Dec 2026 14:55:00 GMT"
-     },
-     {
-      "title": "I retired at 45 with $5 million and no debt. Why can I only justify splurging on business-class travel?",
-      "link": "https://www.marketwatch.com/story/i-cannot-get-my-head-around-spending-i-retired-at-45-with-5-million-and-no-kids-yet-i-only-splurge-on-business-class-flights-06fc8d3b?mod=mw_rss_topstories",
-      "pubDate": "Thu, 17 Dec 2026 14:45:00 GMT"
      }
     ]
    }

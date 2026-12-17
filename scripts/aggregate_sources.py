@@ -6,6 +6,7 @@ Sources (all no-key, stdlib only; a failed source is recorded, not fatal):
 - alternative.me: Fear & Greed index (current + 7d)
 - Polymarket Gamma API: top active markets by 24h volume
 - RSS: CNBC Markets, MarketWatch Top Stories headlines
+- Macro: US Treasury yields via Yahoo (^IRX/^FVX/^TNX/^TYX) + CFTC COT via Socrata (noncommercial net per market)
 Usage: python scripts/aggregate_sources.py
 """
 import json
@@ -28,6 +29,15 @@ QUOTES = [
 RSS_FEEDS = [
     ("CNBC Markets", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"),
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
+]
+
+YIELDS = [("^IRX", "13周美债"), ("^FVX", "5年美债"), ("^TNX", "10年美债"), ("^TYX", "30年美债")]
+
+# (match substring in market_and_exchange_names, display label)
+COT_MARKETS = [
+    ("CRUDE OIL", "原油 WTI"), ("GOLD", "黄金"), ("SILVER", "白银"),
+    ("E-MINI S&P 500", "标普500 E-mini"), ("EURO FX", "欧元期货"),
+    ("JAPANESE YEN", "日元期货"), ("NATURAL GAS", "天然气"), ("BITCOIN", "比特币"),
 ]
 
 
@@ -103,6 +113,50 @@ def fetch_rss(name, url, limit=8):
             break
     return items
 
+def _yahoo_close(symbol):
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol, safe='')}?range=5d&interval=1d"
+    meta = json.loads(fetch(url))["chart"]["result"][0]["meta"]
+    price, prev = meta.get("regularMarketPrice"), meta.get("chartPreviousClose")
+    return price, prev
+
+
+def fetch_macro():
+    yields = []
+    for symbol, label in YIELDS:
+        price, prev = _yahoo_close(symbol)
+        yields.append({
+            "symbol": symbol, "label": label, "yield": round(price, 2) if price else None,
+            "changeBp": round((price - prev) * 100) if price and prev else None,
+        })
+    base = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"
+    def cot_rows(params):
+        return json.loads(fetch(base + "?" + urllib.parse.urlencode(params)))
+    latest = cot_rows({"$limit": 1, "$order": "report_date_as_yyyy_mm_dd DESC",
+                       "$select": "report_date_as_yyyy_mm_dd"})[0]["report_date_as_yyyy_mm_dd"]
+    prev_date = cot_rows({"$limit": 1, "$order": "report_date_as_yyyy_mm_dd DESC",
+                          "$select": "report_date_as_yyyy_mm_dd",
+                          "$where": f"report_date_as_yyyy_mm_dd < '{latest}'"})[0]["report_date_as_yyyy_mm_dd"]
+    def pick(date):
+        out = {}
+        for row in cot_rows({"$limit": 600, "$where": f"report_date_as_yyyy_mm_dd = '{date}'"}):
+            name = (row.get("market_and_exchange_names") or "").upper()
+            oi = int(row.get("open_interest_all") or 0)
+            for needle, label in COT_MARKETS:
+                if needle in name and oi > out.get(label, {}).get("openInterest", -1):
+                    lng = int(row.get("noncomm_positions_long_all") or 0)
+                    sht = int(row.get("noncomm_positions_short_all") or 0)
+                    out[label] = {"market": row.get("market_and_exchange_names"),
+                                  "noncommLong": lng, "noncommShort": sht, "net": lng - sht,
+                                  "openInterest": oi}
+        return out
+    cur, prev_rows = pick(latest), pick(prev_date)
+    cot = []
+    for _, label in COT_MARKETS:
+        if label in cur:
+            row = {**cur[label], "netChangeWeek": cur[label]["net"] - prev_rows.get(label, {}).get("net", cur[label]["net"])}
+            cot.append(row)
+    return {"asOf": latest[:10], "yields": yields, "cot": cot}
+
 
 def run(name, fn):
     try:
@@ -119,6 +173,7 @@ def main() -> int:
         "ecbFx": fetch_ecb,
         "fearGreed": fetch_fear_greed,
         "polymarket": fetch_polymarket,
+        "macro": fetch_macro,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -143,6 +198,7 @@ def main() -> int:
             "fearGreed": "alternative.me Fear and Greed Index",
             "polymarket": "Polymarket Gamma API",
             "news": "CNBC / MarketWatch RSS",
+            "macro": "Yahoo ^TNX/^FVX/^IRX/^TYX yields + CFTC COT Socrata (6dca-aqww); FRED unreachable from this network, BLS anonymous quota exhausted",
         },
         "sections": sections,
         "errors": errors,
