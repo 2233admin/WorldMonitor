@@ -1,42 +1,43 @@
 {
- "generatedAt": "2026-12-17T15:40:48.402446+00:00",
+ "generatedAt": "2026-12-17T15:49:22.006757+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
   "fearGreed": "alternative.me Fear and Greed Index",
   "polymarket": "Polymarket Gamma API",
   "news": "CNBC / MarketWatch RSS",
-  "macro": "Yahoo ^TNX/^FVX/^IRX/^TYX yields + CFTC COT Socrata (6dca-aqww); FRED unreachable from this network, BLS anonymous quota exhausted"
+  "macro": "Yahoo ^TNX/^FVX/^IRX/^TYX yields + CFTC COT Socrata (6dca-aqww); FRED unreachable from this network, BLS anonymous quota exhausted",
+  "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events); Nasdaq earnings/IPO API unreachable from this network (2x timeout)"
  },
  "sections": {
   "quotes": [
    {
     "symbol": "^GSPC",
     "label": "标普500",
-    "price": 7121.95,
+    "price": 7133.32,
     "prevClose": 7046.57,
-    "changePct": 1.07
+    "changePct": 1.23
    },
    {
     "symbol": "^DJI",
     "label": "道琼斯",
-    "price": 48607.39,
+    "price": 48653.84,
     "prevClose": 49148.59,
-    "changePct": -1.1
+    "changePct": -1.01
    },
    {
     "symbol": "^IXIC",
     "label": "纳斯达克",
-    "price": 24101.256,
+    "price": 24157.086,
     "prevClose": 23334.34,
-    "changePct": 3.29
+    "changePct": 3.53
    },
    {
     "symbol": "^VIX",
     "label": "VIX",
-    "price": 21.27,
+    "price": 21.32,
     "prevClose": 23.25,
-    "changePct": -8.52
+    "changePct": -8.3
    },
    {
     "symbol": "^HSI",
@@ -62,23 +63,23 @@
    {
     "symbol": "AAPL",
     "label": "苹果",
-    "price": 326.94,
+    "price": 326.77,
     "prevClose": 341.43,
-    "changePct": -4.24
+    "changePct": -4.29
    },
    {
     "symbol": "MSFT",
     "label": "微软",
-    "price": 436.76,
+    "price": 437.6,
     "prevClose": 441.6,
-    "changePct": -1.1
+    "changePct": -0.91
    },
    {
     "symbol": "NVDA",
     "label": "英伟达",
-    "price": 133.45,
+    "price": 134.174,
     "prevClose": 125.57,
-    "changePct": 6.28
+    "changePct": 6.85
    },
    {
     "symbol": "0700.HK",
@@ -97,16 +98,16 @@
    {
     "symbol": "EURUSD=X",
     "label": "欧元/美元",
-    "price": 1.0704,
+    "price": 1.0702,
     "prevClose": 1.0762,
-    "changePct": -0.54
+    "changePct": -0.56
    },
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.477,
+    "price": 161.573,
     "prevClose": 161.56,
-    "changePct": -0.05
+    "changePct": 0.01
    },
    {
     "symbol": "USDCNY=X",
@@ -118,30 +119,30 @@
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3687.5,
+    "price": 3687.6,
     "prevClose": 3689.6,
-    "changePct": -0.06
+    "changePct": -0.05
    },
    {
     "symbol": "CL=F",
     "label": "原油WTI",
-    "price": 80.45,
+    "price": 80.56,
     "prevClose": 77.52,
-    "changePct": 3.78
+    "changePct": 3.92
    },
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 45406.3,
+    "price": 45509.19,
     "prevClose": 47585.773,
-    "changePct": -4.58
+    "changePct": -4.36
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1462.9,
+    "price": 1467.18,
     "prevClose": 1469.5276,
-    "changePct": -0.45
+    "changePct": -0.16
    }
   ],
   "ecbFx": {
@@ -198,42 +199,42 @@
    {
     "question": "Will Katie Britt win the 2028 Republican presidential nomination?",
     "yesPct": 0.1,
-    "volume24hr": 1000466.599665
+    "volume24hr": 1000471.599665
    },
    {
     "question": "Counter-Strike: fnatic vs magic (BO3) - ESL Challenger League Europe Finals Playoffs",
     "yesPct": null,
-    "volume24hr": 911709.741904
+    "volume24hr": 917987.780977
    },
    {
     "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
     "yesPct": 1.4,
-    "volume24hr": 691104.594133
+    "volume24hr": 677791.066015
    },
    {
     "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
     "yesPct": 82.5,
-    "volume24hr": 657498.382789
+    "volume24hr": 662217.258233
    },
    {
     "question": "Counter-Strike: fnatic vs magic - Map 2 Winner",
     "yesPct": null,
-    "volume24hr": 612538.776623
+    "volume24hr": 636183.071467
    },
    {
     "question": "Will Spider-Man: Brand New Day be the top grossing movie of 2026?",
     "yesPct": 98.6,
-    "volume24hr": 404085.336564
+    "volume24hr": 405403.391612
    },
    {
     "question": "Counter-Strike: Envy vs Eternal Fire (BO3) - DraculaN Playoffs",
     "yesPct": null,
-    "volume24hr": 403031.78687
+    "volume24hr": 403405.96687
    },
    {
-    "question": "Guanzate: Stefano Travaglia vs Oliver Bonding",
+    "question": "Counter-Strike: B8 vs Monte (BO3) - DraculaN Playoffs",
     "yesPct": null,
-    "volume24hr": 362212.248638
+    "volume24hr": 364320.533098
    }
   ],
   "macro": {
@@ -248,7 +249,7 @@
     {
      "symbol": "^FVX",
      "label": "5年美债",
-     "yield": 4.8,
+     "yield": 4.79,
      "changeBp": 6
     },
     {
@@ -260,8 +261,8 @@
     {
      "symbol": "^TYX",
      "label": "30年美债",
-     "yield": 5.36,
-     "changeBp": 9
+     "yield": 5.35,
+     "changeBp": 8
     }
    ],
    "cot": [
@@ -323,6 +324,168 @@
     }
    ]
   },
+  "calendar": [
+   {
+    "title": "MI Inflation Expectations",
+    "country": "AUD",
+    "date": "2026-12-16T19:00:00-05:00",
+    "impact": "Low",
+    "forecast": "",
+    "previous": "5.3%"
+   },
+   {
+    "title": "Employment Change",
+    "country": "AUD",
+    "date": "2026-12-16T19:30:00-05:00",
+    "impact": "High",
+    "forecast": "21.5K",
+    "previous": "-43.5K"
+   },
+   {
+    "title": "Unemployment Rate",
+    "country": "AUD",
+    "date": "2026-12-16T19:30:00-05:00",
+    "impact": "High",
+    "forecast": "4.9%",
+    "previous": "4.9%"
+   },
+   {
+    "title": "SECO Economic Forecasts",
+    "country": "CHF",
+    "date": "2026-12-17T03:00:00-05:00",
+    "impact": "Low",
+    "forecast": "",
+    "previous": ""
+   },
+   {
+    "title": "German ifo Business Climate",
+    "country": "EUR",
+    "date": "2026-12-17T04:00:00-05:00",
+    "impact": "Low",
+    "forecast": "90.9",
+    "previous": "90.6"
+   },
+   {
+    "title": "Final Core CPI y/y",
+    "country": "EUR",
+    "date": "2026-12-17T05:00:00-05:00",
+    "impact": "Low",
+    "forecast": "2.4%",
+    "previous": "2.4%"
+   },
+   {
+    "title": "Final CPI y/y",
+    "country": "EUR",
+    "date": "2026-12-17T05:00:00-05:00",
+    "impact": "Low",
+    "forecast": "3.7%",
+    "previous": "3.7%"
+   },
+   {
+    "title": "EU Economic Summit",
+    "country": "EUR",
+    "date": "2026-12-17T06:15:00-05:00",
+    "impact": "Medium",
+    "forecast": "",
+    "previous": ""
+   },
+   {
+    "title": "Monetary Policy Summary",
+    "country": "GBP",
+    "date": "2026-12-17T07:00:00-05:00",
+    "impact": "High",
+    "forecast": "",
+    "previous": ""
+   },
+   {
+    "title": "MPC Official Bank Rate Votes",
+    "country": "GBP",
+    "date": "2026-12-17T07:00:00-05:00",
+    "impact": "High",
+    "forecast": "5-0-4",
+    "previous": "9-0-0"
+   },
+   {
+    "title": "Official Bank Rate",
+    "country": "GBP",
+    "date": "2026-12-17T07:00:00-05:00",
+    "impact": "High",
+    "forecast": "4.25%",
+    "previous": "4.00%"
+   },
+   {
+    "title": "BOE Inflation Letter",
+    "country": "GBP",
+    "date": "2026-12-17T07:00:00-05:00",
+    "impact": "Low",
+    "forecast": "",
+    "previous": ""
+   },
+   {
+    "title": "Main Refinancing Rate",
+    "country": "EUR",
+    "date": "2026-12-17T08:15:00-05:00",
+    "impact": "High",
+    "forecast": "2.90%",
+    "previous": "2.65%"
+   },
+   {
+    "title": "Monetary Policy Statement",
+    "country": "EUR",
+    "date": "2026-12-17T08:15:00-05:00",
+    "impact": "High",
+    "forecast": "",
+    "previous": ""
+   },
+   {
+    "title": "Foreign Securities Purchases",
+    "country": "CAD",
+    "date": "2026-12-17T08:30:00-05:00",
+    "impact": "Low",
+    "forecast": "15.48B",
+    "previous": "19.46B"
+   },
+   {
+    "title": "IPPI m/m",
+    "country": "CAD",
+    "date": "2026-12-17T08:30:00-05:00",
+    "impact": "Low",
+    "forecast": "-0.1%",
+    "previous": "0.3%"
+   },
+   {
+    "title": "RMPI m/m",
+    "country": "CAD",
+    "date": "2026-12-17T08:30:00-05:00",
+    "impact": "Low",
+    "forecast": "-2.3%",
+    "previous": "-1.0%"
+   },
+   {
+    "title": "Philly Fed Manufacturing Index",
+    "country": "USD",
+    "date": "2026-12-17T08:30:00-05:00",
+    "impact": "Medium",
+    "forecast": "12.3",
+    "previous": "6.3"
+   },
+   {
+    "title": "Building Permits",
+    "country": "USD",
+    "date": "2026-12-17T08:30:00-05:00",
+    "impact": "Low",
+    "forecast": "1.31M",
+    "previous": "1.30M"
+   },
+   {
+    "title": "Housing Starts",
+    "country": "USD",
+    "date": "2026-12-17T08:30:00-05:00",
+    "impact": "Low",
+    "forecast": "1.26M",
+    "previous": "1.31M"
+   }
+  ],
   "news": [
    {
     "source": "CNBC Markets",
@@ -358,9 +521,9 @@
       "pubDate": "Thu, 17 Dec 2026 15:20:01 GMT"
      },
      {
-      "title": "Chipotle’s removal of nonstick grill liners may be a tougher sell for other chains",
-      "link": "https://www.cnbc.com/2026/12/17/chipotle-nonstick-grill-liners.html",
-      "pubDate": "Thu, 17 Dec 2026 14:46:22 GMT"
+      "title": "Charles Schwab says Thinkorswim outage caused by suspicious activity found during cybersecurity review",
+      "link": "https://www.cnbc.com/2026/12/17/schwab-says-thinkorswim-outage-is-due-to-suspicious-activity-found-during-cybersecurity-review.html",
+      "pubDate": "Thu, 17 Dec 2026 15:40:36 GMT"
      },
      {
       "title": "New York City Council votes on delivery bill Amazon has fought for months",
@@ -373,7 +536,7 @@
     "source": "MarketWatch",
     "items": [
      {
-      "title": "Nvidia’s stock heads for for its biggest gain since the day of Jensen Huang’s return",
+      "title": "Nvidia’s stock heads for its biggest gain since the day of Jensen Huang’s return",
       "link": "https://www.marketwatch.com/story/nvidias-stock-is-on-track-for-its-biggest-gain-since-the-day-of-jensen-huangs-return-759828c6?mod=mw_rss_topstories",
       "pubDate": "Thu, 17 Dec 2026 15:35:00 GMT"
      },

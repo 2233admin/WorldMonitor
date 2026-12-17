@@ -47,6 +47,15 @@ interface MacroSection {
   cot: CotRow[];
 }
 
+interface CalendarEvent {
+  title: string;
+  country: string;
+  date: string;
+  impact: string;
+  forecast: string;
+  previous: string;
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -55,6 +64,7 @@ interface AggregatePayload {
     fearGreed?: FearGreedRow[];
     polymarket?: PolymarketRow[];
     macro?: MacroSection;
+    calendar?: CalendarEvent[];
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -162,6 +172,22 @@ function macroSection(m: MacroSection): string {
   </div>`;
 }
 
+function calendarSection(events: CalendarEvent[]): string {
+  const impactColor = (i: string) => (i === 'High' ? 'var(--error)' : i === 'Medium' ? 'var(--warning)' : 'var(--text-dim)');
+  const rows = events
+    .map((e) => {
+      const when = escapeHtml(e.date.slice(5, 16).replace('T', ' '));
+      const extra = [e.forecast ? `预期 ${e.forecast}` : '', e.previous ? `前值 ${e.previous}` : ''].filter(Boolean).join(' · ');
+      return `<div style="display:flex;justify-content:space-between;gap:8px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:var(--text-dim)">${when}</span> ${escapeHtml(e.country)} ${escapeHtml(e.title)}</span>` +
+        `<span style="white-space:nowrap"><span style="color:${impactColor(e.impact)}">${escapeHtml(e.impact)}</span>` +
+        (extra ? ` <span style="color:var(--text-dim)">${escapeHtml(extra)}</span>` : '') +
+        `</span></div>`;
+    })
+    .join('');
+  return `<div>${sectionTitle('事件日历（经济事件，未来 20 条）')}${rows}</div>`;
+}
+
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
 
@@ -171,7 +197,7 @@ export class AggregatePanel extends Panel {
       title: '公开源聚合',
       showCount: true,
       infoTooltip:
-        '本地聚合的免费公开源静态快照（scripts/aggregate_sources.py）：Yahoo 行情、ECB 汇率、加密恐贪指数、Polymarket 热门市场、CNBC/MarketWatch RSS 头条、美债收益率与 CFTC COT 持仓。本地 dev 下原生 /api 不可用，故用免 key 公开接口直取替代。',
+        '本地聚合的免费公开源静态快照（scripts/aggregate_sources.py）：Yahoo 行情、ECB 汇率、加密恐贪指数、Polymarket 热门市场、CNBC/MarketWatch RSS 头条、美债收益率与 CFTC COT 持仓、faireconomy 经济事件日历。本地 dev 下原生 /api 不可用，故用免 key 公开接口直取替代。',
     });
   }
 
@@ -194,7 +220,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + (s.calendar?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -204,6 +230,7 @@ export class AggregatePanel extends Panel {
       ${s.fearGreed ? fearGreedSection(s.fearGreed) : ''}
       ${s.ecbFx ? ecbSection(s.ecbFx) : ''}
       ${s.macro ? macroSection(s.macro) : ''}
+      ${s.calendar ? calendarSection(s.calendar) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}
     </div>`;

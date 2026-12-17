@@ -7,6 +7,7 @@ Sources (all no-key, stdlib only; a failed source is recorded, not fatal):
 - Polymarket Gamma API: top active markets by 24h volume
 - RSS: CNBC Markets, MarketWatch Top Stories headlines
 - Macro: US Treasury yields via Yahoo (^IRX/^FVX/^TNX/^TYX) + CFTC COT via Socrata (noncommercial net per market)
+- Calendar: faireconomy ForexFactory week JSON (economic events next 20); Nasdaq earnings/IPO API unreachable from this network
 Usage: python scripts/aggregate_sources.py
 """
 import json
@@ -157,6 +158,28 @@ def fetch_macro():
             cot.append(row)
     return {"asOf": latest[:10], "yields": yields, "cot": cot}
 
+def fetch_calendar():
+    events = []
+    for name in ("thisweek", "nextweek"):
+        try:
+            events.extend(json.loads(fetch(f"https://nfs.faireconomy.media/ff_calendar_{name}.json")))
+        except Exception:
+            if name == "thisweek":
+                raise
+    day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    out = []
+    for e in sorted(events, key=lambda x: x.get("date", "")):
+        try:
+            dt = datetime.fromisoformat(e["date"])
+        except Exception:
+            continue
+        if dt < day_start:
+            continue
+        out.append({"title": e.get("title", ""), "country": e.get("country", ""), "date": e["date"],
+                    "impact": e.get("impact", ""), "forecast": e.get("forecast", ""), "previous": e.get("previous", "")})
+        if len(out) >= 20:
+            break
+    return out
 
 def run(name, fn):
     try:
@@ -174,6 +197,7 @@ def main() -> int:
         "fearGreed": fetch_fear_greed,
         "polymarket": fetch_polymarket,
         "macro": fetch_macro,
+        "calendar": fetch_calendar,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -199,6 +223,7 @@ def main() -> int:
             "polymarket": "Polymarket Gamma API",
             "news": "CNBC / MarketWatch RSS",
             "macro": "Yahoo ^TNX/^FVX/^IRX/^TYX yields + CFTC COT Socrata (6dca-aqww); FRED unreachable from this network, BLS anonymous quota exhausted",
+            "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events); Nasdaq earnings/IPO API unreachable from this network (2x timeout)",
         },
         "sections": sections,
         "errors": errors,
