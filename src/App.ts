@@ -80,6 +80,7 @@ import type { EnergyCrisisPanel } from '@/components/EnergyCrisisPanel';
 import type { ETFFlowsPanel } from '@/components/ETFFlowsPanel';
 import type { MacroSignalsPanel } from '@/components/MacroSignalsPanel';
 import type { FearGreedPanel } from '@/components/FearGreedPanel';
+import type { TgbHotPanel } from '@/components/TgbHotPanel';
 import type { HormuzPanel } from '@/components/HormuzPanel';
 import type { StrategicPosturePanel } from '@/components/StrategicPosturePanel';
 import type { StrategicRiskPanel } from '@/components/StrategicRiskPanel';
@@ -950,6 +951,10 @@ export class App {
     if (shouldPrime('stablecoins')) {
       const panel = this.state.panels.stablecoins as StablecoinPanel | undefined;
       if (panel) primeTask('stablecoins', () => panel.fetchData());
+    }
+    if (shouldPrime('tgb-hot')) {
+      const panel = this.state.panels['tgb-hot'] as TgbHotPanel | undefined;
+      if (panel) primeTask('tgb-hot', () => panel.fetchData());
     }
     if (shouldPrime('energy-crisis')) {
       const panel = this.state.panels['energy-crisis'] as EnergyCrisisPanel | undefined;
