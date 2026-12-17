@@ -1,0 +1,126 @@
+{
+ "source": "Open-Meteo (api.open-meteo.com)",
+ "fetchedAt": "2026-12-18T02:15",
+ "cities": [
+  {
+   "name": "北京",
+   "temp": -3.8,
+   "code": 0,
+   "wind": 12.2,
+   "max": 2.3,
+   "min": -8.8,
+   "precipProb": 0,
+   "time": "2026-12-17T23:15"
+  },
+  {
+   "name": "上海",
+   "temp": 3.2,
+   "code": 0,
+   "wind": 5.4,
+   "max": 7.4,
+   "min": 1.8,
+   "precipProb": 61,
+   "time": "2026-12-17T23:15"
+  },
+  {
+   "name": "深圳",
+   "temp": 16.4,
+   "code": 3,
+   "wind": 7.1,
+   "max": 20.1,
+   "min": 13.8,
+   "precipProb": 35,
+   "time": "2026-12-17T23:15"
+  },
+  {
+   "name": "香港",
+   "temp": 20.4,
+   "code": 51,
+   "wind": 21.3,
+   "max": 20.9,
+   "min": 14.8,
+   "precipProb": 20,
+   "time": "2026-12-17T23:15"
+  },
+  {
+   "name": "台北",
+   "temp": 19.2,
+   "code": 51,
+   "wind": 17.7,
+   "max": 21.3,
+   "min": 18.6,
+   "precipProb": 100,
+   "time": "2026-12-17T23:15"
+  },
+  {
+   "name": "东京",
+   "temp": 4.5,
+   "code": 0,
+   "wind": 2.9,
+   "max": 15.4,
+   "min": 2.9,
+   "precipProb": 0,
+   "time": "2026-12-18T00:15"
+  },
+  {
+   "name": "新加坡",
+   "temp": 25.0,
+   "code": 45,
+   "wind": 3.2,
+   "max": 26.7,
+   "min": 23.9,
+   "precipProb": 100,
+   "time": "2026-12-17T23:15"
+  },
+  {
+   "name": "迪拜",
+   "temp": 24.3,
+   "code": 0,
+   "wind": 4.6,
+   "max": 29.9,
+   "min": 19.5,
+   "precipProb": 0,
+   "time": "2026-12-17T19:15"
+  },
+  {
+   "name": "伦敦",
+   "temp": 9.5,
+   "code": 3,
+   "wind": 15.5,
+   "max": 9.7,
+   "min": 4.6,
+   "precipProb": 31,
+   "time": "2026-12-17T15:15"
+  },
+  {
+   "name": "法兰克福",
+   "temp": 8.5,
+   "code": 3,
+   "wind": 4.2,
+   "max": 8.6,
+   "min": 2.9,
+   "precipProb": 3,
+   "time": "2026-12-17T16:15"
+  },
+  {
+   "name": "纽约",
+   "temp": 3.3,
+   "code": 0,
+   "wind": 8.1,
+   "max": 5.0,
+   "min": 0.1,
+   "precipProb": 0,
+   "time": "2026-12-17T10:15"
+  },
+  {
+   "name": "悉尼",
+   "temp": 21.4,
+   "code": 3,
+   "wind": 23.2,
+   "max": 23.0,
+   "min": 20.0,
+   "precipProb": 82,
+   "time": "2026-12-18T02:15"
+  }
+ ]
+}

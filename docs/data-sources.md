@@ -46,3 +46,20 @@
 ## 面板现状（finance 默认）
 
 TGB 热点榜单（id `tgb-hot`）已注册（FINANCE_PANELS priority 1、panel-layout lazyDefaultPanel、panel-scope global、finMarkets 类别），数据由 `App.ts` primeTask 清单调用 `fetchData()` 拉取 `/data/tgb-hot.json`。布局：7 个新闻类面板默认关闭，市场数据面板与 TGB 保留。
+
+## worldmonitor 信源缺口表（finance 面板实测，2026-12-17）
+
+FINANCE_PANELS 共 71 项、默认启用 53 项（7 个新闻面板已默认关闭）。dev server（vite，localhost:3000）实测：`/api/bootstrap` 404；`/api/market/quote`、`/api/v1/bootstrap` 等回 200 但是 SPA fallback 的 text/html（不是 JSON），即本地没有真正的 API 后端——所有走 RPC/bootstrap 的面板数据为空或加载失败。真能用的本地路径只有 `public/data/*` 静态 JSON 和面板内纯本地计算（如 world-clock）。
+
+| 面板组 | 数据源形态 | 本地状态 | 自取方案 |
+|---|---|---|---|
+| 行情类：markets、forex、bonds、commodities、energy-complex、crypto*、heatmap、etf-flows、stablecoins 等 | src/services/* 经 toApiUrl 调 /api/market/* 等 serverless RPC | ❌ 404 或 SPA HTML | 需部署 api/ 或起本地代理；TGB 快照可部分替代 A股/美股关注面 |
+| 宏观/政策类：economic、macro-signals、macro-tiles、yield-curve、consumer-prices、fsi、cot-positioning 等 | bootstrap keys + /api 宏观端点 | ❌ | 需后端；CFTC COT、FRED 等有免key/公开源可后续静态导出 |
+| 情绪/预测类：fear-greed、aaii-sentiment、polymarket、wsb-ticker-scanner | bootstrap + 外部 API 代理 | ❌ | alternative.me Fear&Greed、Polymarket Gamma API 均免 key 可直取，后续可静态导出 |
+| 事件/日历类：earnings-calendar、economic-calendar、ipo、material-events | /api serverless | ❌ | 需后端或公开日历源转换 |
+| 天气类（其他变体）：weather alerts（NWS+ECCC+WMO，经 api/climate 与 bootstrap weatherAlerts） | bootstrap 注入 | ❌ /api/weather/v1/alerts 404 | ✅ 已自取补全：Open-Meteo 免key接口 → `scripts/export-weather.py` → `public/data/local-weather.json` → local-weather 面板（12 金融中心城市） |
+| 地图/静态类：map、world-clock | public/data 地图数据 + 本地时间计算 | ✅ | — |
+| TGB 热点榜单（自建） | public/data/tgb-hot.json（tgb-scraper 导出） | ✅ | 运行 tgb-scraper/export_worldmonitor_hot.py 刷新 |
+| 主要城市天气（自建） | public/data/local-weather.json（Open-Meteo 快照） | ✅ | 运行 scripts/export-weather.py 刷新 |
+
+结论：本地空白不是面板坏了，是缺后端。要在本地把 finance 真正喂满，路只有两条：(1) 把 api/ serverless 函数在本地跑起来（需各上游 key 与运行环境）；(2) 逐个把免 key 公开接口做静态导出接面板（天气已做；Fear&Greed、Polymarket 是下一批最容易的）。

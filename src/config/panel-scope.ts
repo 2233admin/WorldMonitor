@@ -74,6 +74,7 @@ export const PANEL_SCOPE_BEHAVIOUR: Readonly<Record<string, PanelScopeBehaviour>
   'etf-flows': 'global', // BTC ETF Tracker
   stablecoins: 'global', // Stablecoins
   'tgb-hot': 'global', // TGB Hot Boards (tgb-scraper snapshot)
+  'local-weather': 'global', // Major-city weather (Open-Meteo snapshot)
   'stock-analysis': 'global', // Stock Analysis
   'stock-backtest': 'global', // Backtesting
   'daily-market-brief': 'global', // Daily Market Brief
