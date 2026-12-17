@@ -64,3 +64,48 @@ FINANCE_PANELS 共 71 项、默认启用 53 项（7 个新闻面板已默认关�
 | 公开源聚合（自建） | public/data/aggregated.json：Yahoo 行情 19 标的、ECB 汇率、Fear&Greed 7日、Polymarket 前 8、CNBC/MarketWatch RSS 各 8、美债收益率 4 期限、CFTC COT 7 市场、faireconomy 经济事件未来 20 条、StockAnalysis 今日财报 15 条与近期 IPO 12 条、DeFiLlama 稳定币前 8、AAII 散户情绪、SEC 8-K 最新 10 份 | ✅ | 运行 scripts/aggregate_sources.py 刷新（faireconomy 限流时内置退避重试）；实测不可用：Stooq 全变体 404、CoinDesk RSS 429、Yahoo RSS 404 与 screener earnings 404、FRED 主机超时、BLS v1+v2 配额耗尽、TradingEconomics guest 410、DBnomics 404、Nasdaq 日历 API 超时、Reddit 403、ETF flows 无免 key 源 |
 
 结论：本地空白不是面板坏了，是缺后端。要在本地把 finance 真正喂满，路只有两条：(1) 把 api/ serverless 函数在本地跑起来（需各上游 key 与运行环境）；(2) 逐个把免 key 公开接口做静态导出接面板（天气、聚合行情/恐贪/预测市场/RSS/美债·COT/经济·财报·IPO 日历/稳定币/AAII/SEC 8-K 已做）。仍缺三项且均需凭据而非代码：CPI/失业率（FRED 或 BLS 注册 key，匿名配额已耗尽且 FRED 主机不可达）、WSB 散户热度（Reddit 登录态）、ETF 资金流（订阅源）。拿到任一 key 即可按现有 fetch_* 模式补进聚合脚本，无需改面板架构。
+
+## 各变体覆盖（六变体，2026-12-18 核对）
+
+计数口径：`src/config/panels.ts` 各变体面板表中的原生面板数 / `enabled:true` 数（与上文盘点时点不同，旧数字不回改）。本地数据状态指 vite dev（无 `/api/*` serverless 后端）下：原生 RPC 面板空白，只有 `public/data/*` 静态快照真正可用。
+
+| 变体 | 原生面板数 | 默认启用数 | 自建面板注册：aggregated-sources / local-weather / tgb-hot | 本地数据状态 | 对应补源说明 |
+|---|---|---|---|---|---|
+| full | 117 | 16 | ✅ / ✅ / ❌ | 静态快照可用（聚合+天气）；其余原生 RPC 面板 API 空白 | aggregated.json 全段（quotes/ecbFx/fearGreed/polymarket/macro/calendar/stablecoins/aaii/materialEvents/news）+ local-weather.json 覆盖行情/宏观/情绪/RSS/日历/天气；无 tgb-hot（仅 finance）。原生面板要喂满仍需本地跑起 `/api/*` 后端 |
+| tech | 42 | 36 | ✅ / ✅ / ❌ | 静态快照可用（聚合+天气）；原生 RPC 面板 API 空白 | 聚合面板的 quotes（AAPL/MSFT/NVDA 等）与 news 段 TechCrunch RSS 为主要补源；科技类原生面板（榜单/热度等）无静态对应物，仍空白 |
+| finance | 73 | 55 | ✅ / ✅ / ✅（仅此变体） | 静态快照可用（聚合+天气+TGB）；原生 RPC 面板 API 空白 | 三个自建面板齐全：aggregated-sources（全段）+ local-weather + tgb-hot（`public/data/tgb-hot.json`，板块排名见上文 TGB 表，刷新跑 tgb-scraper 导出脚本） |
+| commodity | 37 | 32 | ✅ / ✅ / ❌ | 静态快照可用（聚合+天气）；原生 RPC 面板 API 空白 | quotes 中的黄金 GC=F、原油 CL=F、天然气 NG=F、铜 HG=F、白银 SI=F 与 macro 段 CFTC COT（原油/黄金/白银/天然气等 8 市场）为核心补源；商品原生面板的深度数据仍空白 |
+| energy | 31 | 26 | ✅ / ✅ / ❌ | 静态快照可用（聚合+天气）；原生 RPC 面板 API 空白 | quotes 中 CL=F/NG=F、CFTC COT 原油/天然气、以及 local-weather（12 金融中心天气）为主要补源；能源原生面板的市场深度/新闻类仍空白 |
+| happy | 11 | 10 | ✅ / ✅ / ❌ | 静态快照可用（聚合+天气）；原生 RPC 面板 API 空白 | news 段 BBC World / Good News Network / Guardian Science 三路正面新闻 RSS + local-weather 为补源；原生 positive 类面板仍走 RPC，本地空白 |
+
+## 信源清单（aggregate_sources.py / export-weather.py 实际用到的上游）
+
+URL 以脚本文件实际为准（2026-12-18 核对 `scripts/aggregate_sources.py`、`scripts/export-weather.py`）。全部免 key。聚合脚本的统一失败隔离：顶层 `run(name, fn)` 对每个段名 try/except，失败记入 `errors[段名]` 并跳过该段，其余段仍写入 `public/data/aggregated.json`（段内还有更细隔离的在备注中指出）。「建议刷新」为人工运行节奏建议，脚本本身不含定时器：`python scripts/aggregate_sources.py`（聚合）、`python scripts/export-weather.py`（天气，写 `public/data/local-weather.json`）。
+
+| 上游 | 接口 / URL 模式 | 需要 key | 产出段名 | 建议刷新频率 | 失败隔离方式 |
+|---|---|---|---|---|---|
+| Yahoo Finance chart API | `https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=5d&interval=1d`（QUOTES 21 标的：股指/个股/外汇/商品/加密，URL 编码 symbol） | 否 | quotes | 交易时段 15–30 分钟 | 段级隔离（run()）；单标的价格缺失时该行 price/changePct 为 null，不整段丢弃 |
+| Yahoo Finance chart API（收益率） | 同上，标的 ^IRX/^FVX/^TNX/^TYX（13周/5年/10年/30年美债） | 否 | macro.yields | 交易时段 15–30 分钟 | 段级隔离（run()）；单标的缺值时 yield/changeBp 为 null |
+| ECB eurofxref | `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml`（日度 XML，取 USD/JPY/CNY/GBP/CHF 等 vs EUR） | 否 | ecbFx | 每日 1 次（TARGET 工作日） | 段级隔离（run()），失败只丢 ecbFx 段 |
+| alternative.me Fear & Greed | `https://api.alternative.me/fng/?limit=7` | 否 | fearGreed | 每日 1 次 | 段级隔离（run()） |
+| Polymarket Gamma API | `https://gamma-api.polymarket.com/markets?limit=8&order=volume24hr&ascending=false&active=true&closed=false` | 否 | polymarket | 15–30 分钟 | 段级隔离（run()） |
+| CFTC Socrata（COT 持仓） | `https://publicreporting.cftc.gov/resource/6dca-aqww.json?$limit=600&$where=report_date_as_yyyy_mm_dd = '{date}'`（先取最新+上一期报告日，8 个市场取 open_interest 最大行，算非商业净头寸与周变化） | 否 | macro.cot | 每周 1 次（COT 周报发布后） | 段级隔离（run()）：与同段 yields 一起作为 macro 段，CFTC 失败会丢整段 macro（yields 也丢） |
+| CNBC Markets RSS | `https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114` | 否 | news（source=CNBC Markets） | 30 分钟 | 段内逐源隔离：每路 RSS 单独 run()，失败记 errors[源名]、不影响其他源与全快照 |
+| MarketWatch RSS | `https://feeds.content.dowjones.io/public/rss/mw_topstories` | 否 | news（source=MarketWatch） | 30 分钟 | 逐源隔离，同上 |
+| TechCrunch RSS | `https://techcrunch.com/feed/` | 否 | news（source=TechCrunch） | 30 分钟 | 逐源隔离，同上 |
+| BBC World RSS | `https://feeds.bbci.co.uk/news/world/rss.xml` | 否 | news（source=BBC World） | 30 分钟 | 逐源隔离，同上 |
+| Good News Network RSS | `https://www.goodnewsnetwork.org/feed/` | 否 | news（source=Good News Network） | 30 分钟 | 逐源隔离，同上 |
+| Guardian Science RSS | `https://www.theguardian.com/science/rss` | 否 | news（source=Guardian Science） | 30 分钟 | 逐源隔离，同上 |
+| faireconomy 日历（ForexFactory） | `https://nfs.faireconomy.media/ff_calendar_{thisweek\|nextweek}.json`（本周+下周，过滤今日起未来 20 条） | 否 | calendar.events | 每日 1 次 | 段内退避重试：每路 3 次尝试、间隔 20s/40s；thisweek 第三次失败向上抛 → 整段 calendar 丢弃（段级隔离兜底），nextweek 失败静默跳过仅丢下周部分 |
+| StockAnalysis 财报日历 | `https://stockanalysis.com/stocks/earnings-calendar/`（HTML 首表解析，取前 15 行） | 否 | calendar.earnings | 每日 1 次（交易日） | 段内隔离：calendar 函数内单独 run(earnings)，失败降级为空列表 []，不丢 calendar.events |
+| StockAnalysis IPO 列表 | `https://stockanalysis.com/ipos/`（HTML 首表解析，取前 12 行） | 否 | calendar.ipos | 每日 1 次 | 段内隔离，同财报：失败降级 [] |
+| DeFiLlama stablecoins | `https://stablecoins.llama.fi/stablecoins?includePrices=true`（按 circulating USD 降序取前 8，含 1d/7d 变化） | 否 | stablecoins | 每小时–每日 1 次 | 段级隔离（run()） |
+| AAII 散户情绪（经 r.jina.ai reader） | `https://r.jina.ai/https://www.aaii.com/sentiment-survey`（reader 转文本后正则提取本周 Bullish/Neutral/Bearish % 与历史均值） | 否 | aaii | 每周 1 次（周调查发布后） | 函数内重试 2 次、间隔 10s，仍失败向上抛 → 段级隔离丢 aaii 段 |
+| SEC EDGAR 8-K | `https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&count=10&output=atom`（Atom，声明式 UA `worldmonitor-local aggregator admin@example.com`） | 否 | materialEvents | 30–60 分钟 | 段级隔离（run()） |
+| Open-Meteo 天气 | `https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone={tz}&forecast_days=2`（12 金融中心城市，export-weather.py 逐城请求） | 否 | local-weather.json（独立文件，非 aggregated.json 段） | 每小时 | 无段级隔离：任一城市失败即整体中止、不写文件（旧快照原地保留）；需整轮重跑 |
+| USGS 地震 | `https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson`（近月 M4.5+，~500 条；按 mag 降序取前 15，含 place/time/tsunami） | 否 | quakes | 每小时 | 段级隔离（run()） |
+| Open-Meteo 空气质量 | `https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lon}&current=pm2_5,us_aqi`（export-weather.py 逐城附带，失败该城 aqi=null 不丢天气） | 否 | local-weather.json cities[].aqi | 每小时 | 城级降级（单城 try/except） |
+
+未接且已实测不可用（备考，见上文缺口表）：FRED 主机超时、BLS 匿名配额耗尽、Nasdaq 日历 API 超时、Stooq 404、CoinDesk RSS 429、Reddit 403、ETF flows 无免 key 源。补 CPI/失业率、WSB、ETF 流仍需 FRED/BLS key、Reddit 登录态或订阅源，按现有 `fetch_*` + `run()` 模式加段即可。
+
+2026-12-18 探针（蜂群 SourceScout，SHA 04bb59b）：USGS ✅ 已接（上表 quakes）；Open-Meteo AQ ✅ 已接；CoinGecko ping/price ✅ 200 但免费层限流未实测、与 Yahoo BTC-USD 重复，未接；NASA NeoWs 需 DEMO_KEY（共享演示额度），未接；EIA 周报页仅 HTML 门户（数值在关联 CSV/JSON 子链接），未接；open.er-api.com 汇率 ✅ 但与 ECB 段重复，未接。

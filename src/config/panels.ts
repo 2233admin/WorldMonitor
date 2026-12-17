@@ -32,6 +32,8 @@ const LIVE_MEDIA_PANELS_ENABLED = typeof import.meta.env === 'undefined'
 // headlines; specialist trackers and correlation panels are opt-in (one click
 // away via "+ Add panels" / Settings and enabled by Mission presets).
 const FULL_PANELS: Record<string, PanelConfig> = {
+  'aggregated-sources': { name: '公开源聚合', enabled: true, priority: 1 },
+  'local-weather': { name: '主要城市天气', enabled: true, priority: 1 },
   map: { name: 'Global Map', enabled: true, priority: 1 },
   // Starter Row 1-2: core news, AI synthesis, country risk, markets
   politics: { name: 'World News', enabled: true, priority: 1 },
@@ -308,6 +310,8 @@ const FULL_MOBILE_MAP_LAYERS: MapLayers = {
 // TECH VARIANT (Tech/AI/Startups)
 // ============================================
 const TECH_PANELS: Record<string, PanelConfig> = {
+  'aggregated-sources': { name: '公开源聚合', enabled: true, priority: 1 },
+  'local-weather': { name: '主要城市天气', enabled: true, priority: 1 },
   map: { name: 'Global Tech Map', enabled: true, priority: 1 },
   'live-news': { name: 'Tech Headlines', enabled: LIVE_MEDIA_PANELS_ENABLED, priority: 1 },
   'live-webcams': { name: 'Live Webcams', enabled: LIVE_MEDIA_PANELS_ENABLED, priority: 2 },
@@ -707,6 +711,8 @@ const FINANCE_MOBILE_MAP_LAYERS: MapLayers = {
 // HAPPY VARIANT (Good News & Progress)
 // ============================================
 const HAPPY_PANELS: Record<string, PanelConfig> = {
+  'aggregated-sources': { name: '公开源聚合', enabled: true, priority: 1 },
+  'local-weather': { name: '主要城市天气', enabled: true, priority: 1 },
   map: { name: 'Good News Map', enabled: true, priority: 1 },
   'positive-feed': { name: 'Good News Feed', enabled: true, priority: 1 },
   progress: { name: 'Human Progress', enabled: true, priority: 1 },
@@ -856,6 +862,8 @@ const HAPPY_MOBILE_MAP_LAYERS: MapLayers = {
 // COMMODITY VARIANT (Mining, Metals, Energy)
 // ============================================
 const COMMODITY_PANELS: Record<string, PanelConfig> = {
+  'aggregated-sources': { name: '公开源聚合', enabled: true, priority: 1 },
+  'local-weather': { name: '主要城市天气', enabled: true, priority: 1 },
   map: { name: 'Commodity Map', enabled: true, priority: 1 },
   'live-news': { name: 'Commodity Headlines', enabled: LIVE_MEDIA_PANELS_ENABLED, priority: 1 },
   insights: { name: 'AI Commodity Insights', enabled: true, priority: 1 },
@@ -1037,6 +1045,8 @@ const COMMODITY_MOBILE_MAP_LAYERS: MapLayers = {
 // See docs/internal/global-energy-flow-parity-and-surpass.md (not committed).
 // ============================================
 const ENERGY_PANELS: Record<string, PanelConfig> = {
+  'aggregated-sources': { name: '公开源聚合', enabled: true, priority: 1 },
+  'local-weather': { name: '主要城市天气', enabled: true, priority: 1 },
   map: { name: 'Energy Atlas Map', enabled: true, priority: 1 },
   'energy-risk-overview': { name: 'Global Energy Risk Overview', enabled: true, priority: 1 },
   'grid-disruption-clock': { name: 'US States Grid Disruption Clock', enabled: false, priority: 2 },
@@ -1629,7 +1639,7 @@ const PANEL_CATEGORY_MAP_DEF = {
   },
   marketsFinance: {
     labelKey: 'header.panelCatMarketsFinance',
-    panelKeys: ['commodities', 'energy-complex', 'energy-risk-overview', 'pipeline-status', 'storage-facility-map', 'oil-inventories', 'fuel-prices', 'chokepoint-strip', 'fuel-shortages', 'energy-disruptions', 'hormuz-tracker', 'energy-crisis', 'markets', 'economic', 'global-procurement', 'trade-policy', 'sanctions-pressure', 'supply-chain', 'china-corridors', 'china-activity-nowcast', 'finance', 'polymarket', 'macro-signals', 'gulf-economies', 'etf-flows', 'stablecoins', 'crypto', 'heatmap', 'aaii-sentiment', 'cot-positioning', 'earnings-calendar', 'material-events', 'economic-calendar', 'fear-greed', 'fsi', 'macro-tiles', 'market-breadth', 'news-market-correlation', 'liquidity-shifts', 'national-debt', 'positioning-247', 'wsb-ticker-scanner', 'yield-curve', 'gold-intelligence', 'bigmac', 'fx', 'market-implications'],
+    panelKeys: ['commodities', 'energy-complex', 'energy-risk-overview', 'pipeline-status', 'storage-facility-map', 'oil-inventories', 'fuel-prices', 'chokepoint-strip', 'fuel-shortages', 'energy-disruptions', 'hormuz-tracker', 'energy-crisis', 'markets', 'economic', 'global-procurement', 'trade-policy', 'sanctions-pressure', 'supply-chain', 'china-corridors', 'china-activity-nowcast', 'finance', 'polymarket', 'macro-signals', 'gulf-economies', 'etf-flows', 'stablecoins', 'crypto', 'heatmap', 'aaii-sentiment', 'cot-positioning', 'earnings-calendar', 'material-events', 'economic-calendar', 'fear-greed', 'fsi', 'macro-tiles', 'market-breadth', 'news-market-correlation', 'liquidity-shifts', 'national-debt', 'positioning-247', 'wsb-ticker-scanner', 'yield-curve', 'gold-intelligence', 'bigmac', 'fx', 'market-implications', 'aggregated-sources', 'local-weather'],
     variants: ['full', 'energy'],
   },
   topical: {
@@ -1661,7 +1671,7 @@ const PANEL_CATEGORY_MAP_DEF = {
   },
   techMarkets: {
     labelKey: 'header.panelCatMarkets',
-    panelKeys: ['markets', 'finance', 'crypto', 'economic', 'global-procurement', 'sanctions-pressure', 'polymarket', 'macro-signals', 'etf-flows', 'stablecoins', 'layoffs', 'monitors', 'world-clock'],
+    panelKeys: ['markets', 'finance', 'crypto', 'economic', 'global-procurement', 'sanctions-pressure', 'polymarket', 'macro-signals', 'etf-flows', 'stablecoins', 'layoffs', 'monitors', 'world-clock', 'aggregated-sources', 'local-weather'],
     variants: ['tech'],
   },
 
@@ -1705,7 +1715,7 @@ const PANEL_CATEGORY_MAP_DEF = {
   // Commodity variant
   commodityPrices: {
     labelKey: 'header.panelCatCommodityPrices',
-    panelKeys: ['commodities', 'energy-complex', 'gold-silver', 'energy', 'base-metals', 'critical-minerals', 'markets', 'heatmap', 'macro-signals'],
+    panelKeys: ['commodities', 'energy-complex', 'gold-silver', 'energy', 'base-metals', 'critical-minerals', 'markets', 'heatmap', 'macro-signals', 'aggregated-sources', 'local-weather'],
     variants: ['commodity'],
   },
   miningIndustry: {
@@ -1722,7 +1732,7 @@ const PANEL_CATEGORY_MAP_DEF = {
   // Happy variant
   happyNews: {
     labelKey: 'header.panelCatHappyNews',
-    panelKeys: ['positive-feed', 'progress', 'counters', 'spotlight', 'breakthroughs', 'digest'],
+    panelKeys: ['positive-feed', 'progress', 'counters', 'spotlight', 'breakthroughs', 'digest', 'aggregated-sources', 'local-weather'],
     variants: ['happy'],
   },
   happyPlanet: {

@@ -104,6 +104,14 @@ interface MaterialRow {
   date: string;
 }
 
+interface QuakeRow {
+  mag: number | null;
+  place: string;
+  time: string;
+  url: string;
+  tsunami: number;
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -116,6 +124,7 @@ interface AggregatePayload {
     stablecoins?: StablecoinRow[];
     aaii?: AaiiSection;
     materialEvents?: MaterialRow[];
+    quakes?: QuakeRow[];
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -293,6 +302,20 @@ function materialSection(rows: MaterialRow[]): string {
   return `<div>${sectionTitle('SEC 8-K 重大事件（最新 10 份）')}${body}</div>`;
 }
 
+function quakesSection(rows: QuakeRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:none;font-weight:var(--fw-strong);color:${(r.mag ?? 0) >= 6 ? 'var(--error,#e05c5c)' : 'var(--accent,#e8b33d)'}">M${r.mag ?? '—'}</span>` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.place)}${r.tsunami ? ' · 海啸预警' : ''}</span>` +
+        `<span style="flex:none;color:var(--text-dim)">${escapeHtml(r.time)}</span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('近月强震（USGS，M4.5+ 前 15）')}${body}</div>`;
+}
+
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
 
@@ -325,7 +348,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -339,6 +362,7 @@ export class AggregatePanel extends Panel {
       ${s.stablecoins ? stablecoinsSection(s.stablecoins) : ''}
       ${s.calendar ? calendarSection(s.calendar) : ''}
       ${s.materialEvents ? materialSection(s.materialEvents) : ''}
+      ${s.quakes ? quakesSection(s.quakes) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}
     </div>`;

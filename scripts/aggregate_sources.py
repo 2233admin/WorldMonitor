@@ -28,11 +28,16 @@ QUOTES = [
     ("AAPL", "苹果"), ("MSFT", "微软"), ("NVDA", "英伟达"), ("0700.HK", "腾讯"), ("9988.HK", "阿里巴巴"),
     ("EURUSD=X", "欧元/美元"), ("USDJPY=X", "美元/日元"), ("USDCNY=X", "美元/人民币"),
     ("GC=F", "黄金"), ("CL=F", "原油WTI"), ("BTC-USD", "比特币"), ("ETH-USD", "以太坊"),
+    ("NG=F", "天然气"), ("HG=F", "铜"), ("SI=F", "白银"),
 ]
 
 RSS_FEEDS = [
     ("CNBC Markets", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114"),
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories"),
+    ("TechCrunch", "https://techcrunch.com/feed/"),
+    ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+    ("Good News Network", "https://www.goodnewsnetwork.org/feed/"),
+    ("Guardian Science", "https://www.theguardian.com/science/rss"),
 ]
 
 YIELDS = [("^IRX", "13周美债"), ("^FVX", "5年美债"), ("^TNX", "10年美债"), ("^TYX", "30年美债")]
@@ -259,18 +264,28 @@ def fetch_stablecoins():
 
 
 def fetch_aaii():
-    req = urllib.request.Request("https://www.aaii.com/sentiment-survey", headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9", "Referer": "https://www.aaii.com/"})
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        txt = resp.read().decode("utf-8", "replace")
-    txt = re.sub(r"<script.*?</script>", " ", txt, flags=re.S)
-    txt = re.sub(r"<[^>]+>", " ", txt)
-    txt = re.sub(r"\s+", " ", txt)
-    m = re.search(r"Week ending (\w+ \d+, \d+) Bullish ([\d.]+)% Avg ([\d.]+)% Neutral ([\d.]+)% Avg ([\d.]+)% Bearish ([\d.]+)% Avg ([\d.]+)%", txt)
-    if not m:
-        raise ValueError("AAII sentiment values not found on page")
-    keys = ("weekEnding", "bullish", "bullishAvg", "neutral", "neutralAvg", "bearish", "bearishAvg")
-    out = {k: (v if i == 0 else float(v)) for i, (k, v) in enumerate(zip(keys, m.groups(), strict=True))}
-    return out
+    from datetime import datetime
+    last_err = None
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request("https://r.jina.ai/https://www.aaii.com/sentiment-survey", headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=40) as resp:
+                txt = re.sub(r"\s+", " ", resp.read().decode("utf-8", "replace"))
+            m = re.search(r"Recent weekly results Week Ending Sentiment Votes Bullish Neutral Bearish (\d{2}/\d{2}/\d{4}) ([\d.]+)% ([\d.]+)% ([\d.]+)%", txt)
+            h = re.search(r"Historical Averages ([\d.]+)% ([\d.]+)% ([\d.]+)%", txt)
+            if not m or not h:
+                raise ValueError("AAII sentiment values not found in reader output")
+            week = datetime.strptime(m.group(1), "%m/%d/%Y").strftime("%b %d, %Y")
+            return {
+                "weekEnding": week,
+                "bullish": float(m.group(2)), "bullishAvg": float(h.group(1)),
+                "neutral": float(m.group(3)), "neutralAvg": float(h.group(2)),
+                "bearish": float(m.group(4)), "bearishAvg": float(h.group(3)),
+            }
+        except Exception as e:
+            last_err = e
+            time.sleep(10)
+    raise last_err
 
 
 def fetch_material():
@@ -284,6 +299,20 @@ def fetch_material():
         title = re.sub(r"^8-K - ", "", e.findtext("a:title", default="", namespaces=ns))
         title = re.sub(r"\s*\(Filer\)\s*$", "", title)
         out.append({"title": title, "date": e.findtext("a:updated", default="", namespaces=ns)[:10]})
+    return out
+
+def fetch_quakes():
+    req = urllib.request.Request("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson", headers={"User-Agent": "worldmonitor-local aggregator"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8", "replace"))
+    feats = data.get("features", [])
+    feats.sort(key=lambda f: (f.get("properties") or {}).get("mag") or 0, reverse=True)
+    out = []
+    for f in feats[:15]:
+        p = f.get("properties") or {}
+        t = p.get("time")
+        iso = datetime.fromtimestamp(t / 1000, timezone.utc).strftime("%m-%d %H:%M") if t else ""
+        out.append({"mag": p.get("mag"), "place": p.get("place", ""), "time": iso, "url": p.get("url", ""), "tsunami": 1 if p.get("tsunami") else 0})
     return out
 
 def run(name, fn):
@@ -306,6 +335,7 @@ def main() -> int:
         "stablecoins": fetch_stablecoins,
         "aaii": fetch_aaii,
         "materialEvents": fetch_material,
+        "quakes": fetch_quakes,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -335,6 +365,7 @@ def main() -> int:
             "aaii": "AAII sentiment survey page (www.aaii.com/sentiment-survey, weekly %)",
             "materialEvents": "SEC EDGAR latest 8-K filings Atom feed (www.sec.gov, declared UA per fair access)",
             "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events) + StockAnalysis earnings calendar & IPO list tables; Nasdaq earnings/IPO API unreachable from this network (3x timeout, 60s)",
+            "quakes": "USGS earthquake GeoJSON feed (4.5+ past month, top 15 by magnitude)",
         },
         "sections": sections,
         "errors": errors,

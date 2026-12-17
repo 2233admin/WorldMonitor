@@ -29,6 +29,11 @@ API = (
     "&timezone={tz}&forecast_days=2"
 )
 
+AQ_API = (
+    "https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lon}"
+    "&current=pm2_5,us_aqi&forecast_days=1"
+)
+
 
 def main() -> int:
     out = Path(__file__).resolve().parent.parent / "public" / "data" / "local-weather.json"
@@ -41,6 +46,14 @@ def main() -> int:
         cur = data["current"]
         daily = data["daily"]
         fetched_at = max(fetched_at, cur["time"])
+        aqi = None
+        try:
+            with urllib.request.urlopen(AQ_API.format(lat=lat, lon=lon), timeout=15) as resp:
+                acur = (json.loads(resp.read().decode("utf-8")).get("current") or {})
+            if acur.get("us_aqi") is not None:
+                aqi = {"pm25": acur.get("pm2_5"), "usAqi": acur.get("us_aqi")}
+        except Exception:
+            pass
         cities.append({
             "name": name,
             "temp": cur["temperature_2m"],
@@ -50,6 +63,7 @@ def main() -> int:
             "min": daily["temperature_2m_min"][0],
             "precipProb": daily["precipitation_probability_max"][0],
             "time": cur["time"],
+            "aqi": aqi,
         })
         print(f"{name}: {cur['temperature_2m']}C code={cur['weather_code']}")
     payload = {"source": "Open-Meteo (api.open-meteo.com)", "fetchedAt": fetched_at, "cities": cities}

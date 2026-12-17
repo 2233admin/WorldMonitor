@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T16:11:12.085134+00:00",
+ "generatedAt": "2026-12-17T16:34:42.061680+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
@@ -10,37 +10,38 @@
   "stablecoins": "DeFiLlama stablecoins API (top 8 by circulating USD)",
   "aaii": "AAII sentiment survey page (www.aaii.com/sentiment-survey, weekly %)",
   "materialEvents": "SEC EDGAR latest 8-K filings Atom feed (www.sec.gov, declared UA per fair access)",
-  "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events) + StockAnalysis earnings calendar & IPO list tables; Nasdaq earnings/IPO API unreachable from this network (3x timeout, 60s)"
+  "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events) + StockAnalysis earnings calendar & IPO list tables; Nasdaq earnings/IPO API unreachable from this network (3x timeout, 60s)",
+  "quakes": "USGS earthquake GeoJSON feed (4.5+ past month, top 15 by magnitude)"
  },
  "sections": {
   "quotes": [
    {
     "symbol": "^GSPC",
     "label": "标普500",
-    "price": 7134.78,
+    "price": 7157.68,
     "prevClose": 7046.57,
-    "changePct": 1.25
+    "changePct": 1.58
    },
    {
     "symbol": "^DJI",
     "label": "道琼斯",
-    "price": 48653.14,
+    "price": 48769.17,
     "prevClose": 49148.59,
-    "changePct": -1.01
+    "changePct": -0.77
    },
    {
     "symbol": "^IXIC",
     "label": "纳斯达克",
-    "price": 24167.895,
+    "price": 24266.54,
     "prevClose": 23334.34,
-    "changePct": 3.57
+    "changePct": 3.99
    },
    {
     "symbol": "^VIX",
     "label": "VIX",
-    "price": 21.16,
+    "price": 20.98,
     "prevClose": 23.25,
-    "changePct": -8.99
+    "changePct": -9.76
    },
    {
     "symbol": "^HSI",
@@ -66,23 +67,23 @@
    {
     "symbol": "AAPL",
     "label": "苹果",
-    "price": 327.535,
+    "price": 328.89,
     "prevClose": 341.43,
-    "changePct": -4.07
+    "changePct": -3.67
    },
    {
     "symbol": "MSFT",
     "label": "微软",
-    "price": 438.36,
+    "price": 440.61,
     "prevClose": 441.6,
-    "changePct": -0.73
+    "changePct": -0.22
    },
    {
     "symbol": "NVDA",
     "label": "英伟达",
-    "price": 134.38,
+    "price": 135.45,
     "prevClose": 125.57,
-    "changePct": 7.02
+    "changePct": 7.87
    },
    {
     "symbol": "0700.HK",
@@ -101,16 +102,16 @@
    {
     "symbol": "EURUSD=X",
     "label": "欧元/美元",
-    "price": 1.0704,
+    "price": 1.0714,
     "prevClose": 1.0762,
-    "changePct": -0.54
+    "changePct": -0.45
    },
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.538,
+    "price": 161.588,
     "prevClose": 161.56,
-    "changePct": -0.01
+    "changePct": 0.02
    },
    {
     "symbol": "USDCNY=X",
@@ -122,30 +123,51 @@
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3693.4,
+    "price": 3696.9,
     "prevClose": 3689.6,
-    "changePct": 0.1
+    "changePct": 0.2
    },
    {
     "symbol": "CL=F",
     "label": "原油WTI",
-    "price": 80.63,
+    "price": 80.9,
     "prevClose": 77.52,
-    "changePct": 4.01
+    "changePct": 4.36
    },
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 45469.09,
+    "price": 45552.86,
     "prevClose": 47585.773,
-    "changePct": -4.45
+    "changePct": -4.27
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1464.76,
+    "price": 1466.89,
     "prevClose": 1469.5276,
-    "changePct": -0.32
+    "changePct": -0.18
+   },
+   {
+    "symbol": "NG=F",
+    "label": "天然气",
+    "price": 3.604,
+    "prevClose": 3.939,
+    "changePct": -8.5
+   },
+   {
+    "symbol": "HG=F",
+    "label": "铜",
+    "price": 5.472,
+    "prevClose": 5.235,
+    "changePct": 4.53
+   },
+   {
+    "symbol": "SI=F",
+    "label": "白银",
+    "price": 43.355,
+    "prevClose": 41.73,
+    "changePct": 3.89
    }
   ],
   "ecbFx": {
@@ -200,44 +222,44 @@
   ],
   "polymarket": [
    {
+    "question": "Counter-Strike: fnatic vs magic (BO3) - ESL Challenger League Europe Finals Playoffs",
+    "yesPct": null,
+    "volume24hr": 1075853.294966
+   },
+   {
     "question": "Counter-Strike: fnatic vs magic - Map 2 Winner",
     "yesPct": null,
-    "volume24hr": 1072880.141467
+    "volume24hr": 1074272.401467
    },
    {
     "question": "Will Katie Britt win the 2028 Republican presidential nomination?",
     "yesPct": 0.1,
-    "volume24hr": 1000474.210665
-   },
-   {
-    "question": "Counter-Strike: fnatic vs magic (BO3) - ESL Challenger League Europe Finals Playoffs",
-    "yesPct": null,
-    "volume24hr": 962047.83612
+    "volume24hr": 1000472.494999
    },
    {
     "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
     "yesPct": 1.4,
-    "volume24hr": 677759.160301
+    "volume24hr": 650943.310383
    },
    {
     "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
     "yesPct": 82.5,
-    "volume24hr": 653222.321567
-   },
-   {
-    "question": "Counter-Strike: Envy vs Eternal Fire (BO3) - DraculaN Playoffs",
-    "yesPct": null,
-    "volume24hr": 403584.25687
+    "volume24hr": 636023.977161
    },
    {
     "question": "Will Spider-Man: Brand New Day be the top grossing movie of 2026?",
     "yesPct": 98.6,
-    "volume24hr": 403569.188161
+    "volume24hr": 389210.313917
    },
    {
     "question": "Counter-Strike: B8 vs Monte (BO3) - DraculaN Playoffs",
     "yesPct": null,
-    "volume24hr": 367693.583098
+    "volume24hr": 368424.933098
+   },
+   {
+    "question": "Will François Hollande win the 2027 French presidential election?",
+    "yesPct": 2.6,
+    "volume24hr": 265582.659781
    }
   ],
   "macro": {
@@ -259,7 +281,7 @@
      "symbol": "^TNX",
      "label": "10年美债",
      "yield": 4.97,
-     "changeBp": 8
+     "changeBp": 9
     },
     {
      "symbol": "^TYX",
@@ -642,7 +664,7 @@
      "symbol": "RACV",
      "company": "Research Alliance Corporation V",
      "price": "$10.00",
-     "current": "$10.44",
+     "current": "$10.39",
      "return": "4.40%"
     },
     {
@@ -650,7 +672,7 @@
      "symbol": "ANT",
      "company": "Anthropic, PBC",
      "price": "$83.00",
-     "current": "$133.16",
+     "current": "$134.81",
      "return": "57.71%"
     },
     {
@@ -658,7 +680,7 @@
      "symbol": "MDRN",
      "company": "Modern Mining Technology Corp.",
      "price": "$4.25",
-     "current": "$2.35",
+     "current": "$2.38",
      "return": "-44.24%"
     },
     {
@@ -666,7 +688,7 @@
      "symbol": "VVVV",
      "company": "vVARDIS Holding AG",
      "price": "$18.00",
-     "current": "$17.09",
+     "current": "$17.25",
      "return": "-1.00%"
     },
     {
@@ -674,7 +696,7 @@
      "symbol": "WWB",
      "company": "Windward Bio Group AG",
      "price": "$17.00",
-     "current": "$26.02",
+     "current": "$25.83",
      "return": "40.82%"
     },
     {
@@ -682,15 +704,15 @@
      "symbol": "ASPE",
      "company": "Aspen Neuroscience, Inc.",
      "price": "$15.00",
-     "current": "$15.90",
-     "return": "-2.33%"
+     "current": "$15.86",
+     "return": "6.00%"
     },
     {
      "date": "Oct 30, 2026",
      "symbol": "BBTX",
      "company": "Bambusa Therapeutics, Inc.",
      "price": "$16.00",
-     "current": "$17.19",
+     "current": "$16.92",
      "return": "8.13%"
     },
     {
@@ -778,7 +800,7 @@
    }
   ],
   "aaii": {
-   "weekEnding": "December 16, 2026",
+   "weekEnding": "Dec 16, 2026",
    "bullish": 39.2,
    "bullishAvg": 37.5,
    "neutral": 20.6,
@@ -787,6 +809,14 @@
    "bearishAvg": 31.5
   },
   "materialEvents": [
+   {
+    "title": "House of Doge Inc. (0001903595)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "Federal Home Loan Bank of Cincinnati (0001326771)",
+    "date": "2026-12-17"
+   },
    {
     "title": "Transglobal Management Group, Inc. (0001434601)",
     "date": "2026-12-17"
@@ -818,14 +848,113 @@
    {
     "title": "STEEL DYNAMICS INC (0001022671)",
     "date": "2026-12-17"
+   }
+  ],
+  "quakes": [
+   {
+    "mag": 7.4,
+    "place": "295 km ESE of Attu Station, Alaska",
+    "time": "11-30 03:07",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uee5",
+    "tsunami": 1
    },
    {
-    "title": "MICROVISION, INC. (0000065770)",
-    "date": "2026-12-17"
+    "mag": 6.8,
+    "place": "3 km S of Nueva Palestina, Mexico",
+    "time": "11-30 13:35",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uei4",
+    "tsunami": 1
    },
    {
-    "title": "Xtant Medical Holdings, Inc. (0001453593)",
-    "date": "2026-12-17"
+    "mag": 6.8,
+    "place": "102 km NE of Lospalos, Timor Leste",
+    "time": "11-21 09:42",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucij",
+    "tsunami": 0
+   },
+   {
+    "mag": 6.7,
+    "place": "62 km NNW of Yelizovo, Russia",
+    "time": "11-28 13:15",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ue3p",
+    "tsunami": 1
+   },
+   {
+    "mag": 6.7,
+    "place": "13 km NE of Carhuamayo, Peru",
+    "time": "11-21 00:09",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucfm",
+    "tsunami": 1
+   },
+   {
+    "mag": 6.5,
+    "place": "Vanuatu region",
+    "time": "11-23 02:40",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ucvm",
+    "tsunami": 1
+   },
+   {
+    "mag": 6.4,
+    "place": "Fiji region",
+    "time": "12-04 22:15",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufsm",
+    "tsunami": 0
+   },
+   {
+    "mag": 6.4,
+    "place": "Mauritius - Reunion region",
+    "time": "11-24 11:06",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ud6h",
+    "tsunami": 0
+   },
+   {
+    "mag": 6,
+    "place": "southern East Pacific Rise",
+    "time": "12-05 05:49",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000ufvn",
+    "tsunami": 0
+   },
+   {
+    "mag": 6,
+    "place": "287 km ESE of Attu Station, Alaska",
+    "time": "11-30 03:12",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uee7",
+    "tsunami": 0
+   },
+   {
+    "mag": 6,
+    "place": "Pacific-Antarctic Ridge",
+    "time": "11-18 19:14",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tz37",
+    "tsunami": 0
+   },
+   {
+    "mag": 5.9,
+    "place": "western Indian-Antarctic Ridge",
+    "time": "12-09 14:49",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh7x",
+    "tsunami": 0
+   },
+   {
+    "mag": 5.9,
+    "place": "Balleny Islands region",
+    "time": "11-25 01:38",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udd1",
+    "tsunami": 0
+   },
+   {
+    "mag": 5.9,
+    "place": "89 km WNW of San Juan, Peru",
+    "time": "11-18 06:07",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tyy8",
+    "tsunami": 0
+   },
+   {
+    "mag": 5.8,
+    "place": "42 km NNE of Ruteng, Indonesia",
+    "time": "11-18 04:41",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tyxi",
+    "tsunami": 0
    }
   ],
   "news": [
@@ -835,17 +964,17 @@
      {
       "title": "Lutnick defends Commerce's pace on restricting chip sales to Megaspeed: Live updates",
       "link": "https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-live-updates.html",
-      "pubDate": "Thu, 17 Dec 2026 16:10:43 GMT"
+      "pubDate": "Thu, 17 Dec 2026 16:20:13 GMT"
      },
      {
       "title": "House votes to override Trump veto of Epstein files bill",
       "link": "https://www.cnbc.com/2026/12/17/trump-vetoes-epstein-files-bill.html",
-      "pubDate": "Thu, 17 Dec 2026 15:55:22 GMT"
+      "pubDate": "Thu, 17 Dec 2026 16:32:44 GMT"
      },
      {
       "title": "Charles Schwab says Thinkorswim outage caused by suspicious activity found during cybersecurity review",
       "link": "https://www.cnbc.com/2026/12/17/schwab-says-thinkorswim-outage-is-due-to-suspicious-activity-found-during-cybersecurity-review.html",
-      "pubDate": "Thu, 17 Dec 2026 15:40:36 GMT"
+      "pubDate": "Thu, 17 Dec 2026 16:17:21 GMT"
      },
      {
       "title": "S&P 500 surges 2%, Nasdaq jumps nearly 3% as tech stock comeback gains steam: Live updates",
@@ -855,7 +984,7 @@
      {
       "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
       "link": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
-      "pubDate": "Thu, 17 Dec 2026 14:32:08 GMT"
+      "pubDate": "Thu, 17 Dec 2026 16:27:31 GMT"
      },
      {
       "title": "JPMorgan says banks are trading like there’s a recession coming",
@@ -863,20 +992,30 @@
       "pubDate": "Thu, 17 Dec 2026 15:20:01 GMT"
      },
      {
-      "title": "Peterson: The financial system’s biggest cyber risk is the Fed’s $5 trillion-a-day Venmo on steroids",
-      "link": "https://www.cnbc.com/2026/12/17/fedwire-outage-bank-payments-cyber-risk-ai.html",
-      "pubDate": "Thu, 17 Dec 2026 16:02:48 GMT"
+      "title": "Congress passes bill banning Chinese vehicles in U.S., sends to Trump",
+      "link": "https://www.cnbc.com/2026/12/17/connected-vehicle-security-act-china-us-car-restrictions.html",
+      "pubDate": "Thu, 17 Dec 2026 16:18:27 GMT"
      },
      {
-      "title": "New York City Council votes on delivery bill Amazon has fought for months",
-      "link": "https://www.cnbc.com/2026/12/17/nyc-delivery-protection-act-amazon-delivery.html",
-      "pubDate": "Thu, 17 Dec 2026 14:39:23 GMT"
+      "title": "Oil prices surge 3% as Iran escalates attacks on Middle East tankers",
+      "link": "https://www.cnbc.com/2026/12/17/oil-price-iran-war-strait-hormuz-tanker-attack.html",
+      "pubDate": "Thu, 17 Dec 2026 16:04:38 GMT"
      }
     ]
    },
    {
     "source": "MarketWatch",
     "items": [
+     {
+      "title": "Why AMD and Broadcom are among Wells Fargo’s top chip stocks for next year — but Micron isn’t",
+      "link": "https://www.marketwatch.com/story/why-amd-and-broadcom-are-among-wells-fargos-top-chip-stocks-for-next-year-but-micron-isnt-d9cadfe7?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 16:28:00 GMT"
+     },
+     {
+      "title": "Why the E.U. just fined TikTok $2 billion for acting like a ‘slot machine’ — and ordered it to kill infinite scroll",
+      "link": "https://www.marketwatch.com/story/why-the-e-u-just-fined-tiktok-2-billion-for-acting-like-a-slot-machine-and-ordered-it-to-kill-infinite-scroll-a0166743?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 16:11:00 GMT"
+     },
      {
       "title": "Gen Z and millennials are saving in their 401(k)s earlier than any generation before them. So why are they raiding them?",
       "link": "https://www.marketwatch.com/story/gen-z-and-millennials-are-saving-in-their-401-k-s-earlier-than-any-generation-before-them-so-why-are-they-raiding-them-ab4a207e?mod=mw_rss_topstories",
@@ -906,16 +1045,186 @@
       "title": "‘We’ll never run out of money’: My husband and I are retired with $3 million. Why do I feel guilty about our good fortune?",
       "link": "https://www.marketwatch.com/story/well-never-run-out-of-money-my-husband-and-i-are-retired-with-3-million-why-do-i-feel-guilty-about-our-success-80faf790?mod=mw_rss_topstories",
       "pubDate": "Thu, 17 Dec 2026 15:15:00 GMT"
+     }
+    ]
+   },
+   {
+    "source": "TechCrunch",
+    "items": [
+     {
+      "title": "Marathon Fusion wants to build a gold-spewing power plant, but first it plans to treat cancer",
+      "link": "https://techcrunch.com/2026/12/17/marathon-fusion-wants-to-build-a-gold-spewing-power-plant-but-first-it-plans-to-treat-cancer/",
+      "pubDate": "Thu, 17 Dec 2026 16:00:00 +0000"
      },
      {
-      "title": "Are you wealthy for your age? Here’s the net worth that puts you in the top 10% for your age group.",
-      "link": "https://www.marketwatch.com/story/are-you-wealthy-for-your-age-heres-the-net-worth-that-puts-you-in-the-top-10-for-your-age-group-f1526928?mod=mw_rss_topstories",
-      "pubDate": "Thu, 17 Dec 2026 15:10:00 GMT"
+      "title": "Frontier labs aren’t opening up AI chatbots for user safety testing",
+      "link": "https://techcrunch.com/2026/12/17/frontier-labs-arent-opening-up-ai-chatbots-for-user-safety-testing/",
+      "pubDate": "Thu, 17 Dec 2026 15:21:16 +0000"
      },
      {
-      "title": "Moderna’s stock rallies as vaccine developed with Merck shows ‘encouraging’ results in bladder cancer",
-      "link": "https://www.marketwatch.com/story/modernas-stock-soars-25-as-cancer-vaccine-developde-with-merck-shows-encouraging-results-in-bladder-cancer-092db6b4?mod=mw_rss_topstories",
-      "pubDate": "Thu, 17 Dec 2026 15:08:00 GMT"
+      "title": "TikTok fined $2B by EU over harmful impact of its ‘addictive design’",
+      "link": "https://techcrunch.com/2026/12/17/tiktok-fined-2b-by-eu-over-harmful-impact-of-its-addictive-design/",
+      "pubDate": "Thu, 17 Dec 2026 15:14:50 +0000"
+     },
+     {
+      "title": "Crux raises $100M Series C to help finance energy for the AI buildout",
+      "link": "https://techcrunch.com/2026/12/17/crux-raises-100m-series-c-to-help-finance-energy-for-the-ai-buildout/",
+      "pubDate": "Thu, 17 Dec 2026 15:00:00 +0000"
+     },
+     {
+      "title": "Spotify now lets users upload and stream their own audio across devices",
+      "link": "https://techcrunch.com/2026/12/17/spotify-now-lets-users-upload-and-stream-their-own-audio-across-devices/",
+      "pubDate": "Thu, 17 Dec 2026 14:39:21 +0000"
+     },
+     {
+      "title": "Lutnick testifies on Megaspeed delay as senators ask, ‘Who knew what and when?’",
+      "link": "https://techcrunch.com/2026/12/17/lutnick-testifies-on-megaspeed-delay-as-senators-ask-who-knew-what-and-when/",
+      "pubDate": "Thu, 17 Dec 2026 14:30:22 +0000"
+     },
+     {
+      "title": "Cybersecurity leaders are not alright",
+      "link": "https://techcrunch.com/2026/12/17/cybersecurity-leaders-are-not-alright/",
+      "pubDate": "Thu, 17 Dec 2026 13:45:00 +0000"
+     },
+     {
+      "title": "How Higgsfield built a fast-growing business around AI video",
+      "link": "https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video/",
+      "pubDate": "Thu, 17 Dec 2026 04:53:24 +0000"
+     }
+    ]
+   },
+   {
+    "source": "BBC World",
+    "items": [
+     {
+      "title": "Sara Duterte ousted as Philippines vice-president and banned from politics",
+      "link": "https://www.bbc.co.uk/news/articles/ck9d77qdlw15o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 11:20:14 GMT"
+     },
+     {
+      "title": "Israel's new government condemned for advancing plans for 3,000 settler homes",
+      "link": "https://www.bbc.co.uk/news/articles/c5gm3327y983o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 15:55:52 GMT"
+     },
+     {
+      "title": "Trump saying Ukraine doesn't want peace deal is 'nonsense', Zelensky says",
+      "link": "https://www.bbc.co.uk/news/articles/ckj0552m0816o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 14:55:05 GMT"
+     },
+     {
+      "title": "TikTok fined €1.9bn and told to stop 'addictive features'",
+      "link": "https://www.bbc.co.uk/news/articles/cqe8770kw60go?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 14:03:48 GMT"
+     },
+     {
+      "title": "Sicily to offer €500 a month to stop young people leaving",
+      "link": "https://www.bbc.co.uk/news/articles/cmp3vvkwred1o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 15:54:00 GMT"
+     },
+     {
+      "title": "Pilots were warned of bad weather before fatal Florida jet crash",
+      "link": "https://www.bbc.co.uk/news/articles/c51k99vy4dgjo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 13:52:29 GMT"
+     },
+     {
+      "title": "Teacher fined for taping children's mouths in Swedish preschool class",
+      "link": "https://www.bbc.co.uk/news/articles/c6vg229zdqk1o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 12:55:51 GMT"
+     },
+     {
+      "title": "Mitch McConnell portrait unveiled as veteran senator bows out of politics",
+      "link": "https://www.bbc.co.uk/news/articles/cwvg229jekv9o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 10:12:48 GMT"
+     }
+    ]
+   },
+   {
+    "source": "Good News Network",
+    "items": [
+     {
+      "title": "Meet the 105-Year-Old Prom Queen. See How Her Community Came Together to Celebrate her Big Day",
+      "link": "https://www.goodnewsnetwork.org/105-year-old-winter-wonderland-prom-germantown/",
+      "pubDate": "Thu, 17 Dec 2026 15:22:24 +0000"
+     },
+     {
+      "title": "Congress Clears Way for Pet Shelters to Receive Donations That Would Otherwise Be Thrown Out",
+      "link": "https://www.goodnewsnetwork.org/congress-clears-way-for-pet-shelters-to-receive-donations-that-would-otherwise-be-thrown-out/",
+      "pubDate": "Thu, 17 Dec 2026 14:00:31 +0000"
+     },
+     {
+      "title": "‘Sistine Chapel of the Andes’ and its Sumptuous Murals Reopen Following Years of Restoration",
+      "link": "https://www.goodnewsnetwork.org/sistine-chapel-of-the-andes-and-its-sumptuous-murals-reopen-following-years-of-restoration/",
+      "pubDate": "Thu, 17 Dec 2026 12:30:08 +0000"
+     },
+     {
+      "title": "First Responders Execute Daring Road Tunnel Rescue Moments Before Massive Fireball",
+      "link": "https://www.goodnewsnetwork.org/first-responders-execute-daring-road-tunnel-rescue-moments-before-massive-fireball/",
+      "pubDate": "Wed, 16 Dec 2026 16:44:29 +0000"
+     },
+     {
+      "title": "Food Banks Nationwide See Millions of Dollars After Mackenzie Scott’s Record $1 Billion Donation",
+      "link": "https://www.goodnewsnetwork.org/mackenzie-scott-feeding-america-food-banks/",
+      "pubDate": "Wed, 16 Dec 2026 16:05:41 +0000"
+     },
+     {
+      "title": "Food Allergy Rates Have Fallen by One-Third 10 Years After New Infant Guidelines",
+      "link": "https://www.goodnewsnetwork.org/food-allergy-rates-have-fallen-by-one-third-10-years-after-new-infant-guidelines/",
+      "pubDate": "Wed, 16 Dec 2026 14:00:25 +0000"
+     },
+     {
+      "title": "Australian Outback Ranch to Become Vast Wildlife Sanctuary After UK-Based Family’s Donation",
+      "link": "https://www.goodnewsnetwork.org/australian-outback-land-to-become-vast-wildlife-sanctuary-after-uk-based-familys-donation/",
+      "pubDate": "Wed, 16 Dec 2026 12:30:31 +0000"
+     },
+     {
+      "title": "Good News in History, December 16",
+      "link": "https://www.goodnewsnetwork.org/events061216/",
+      "pubDate": "Wed, 16 Dec 2026 08:00:00 +0000"
+     }
+    ]
+   },
+   {
+    "source": "Guardian Science",
+    "items": [
+     {
+      "title": "‘Billions of pixels’: zoom in and explore Nasa’s astounding new images of the cosmos",
+      "link": "https://www.theguardian.com/science/ng-interactive/2026/dec/17/billions-of-pixels-zoom-in-and-explore-nasas-astounding-new-images-of-the-cosmos",
+      "pubDate": "Thu, 17 Dec 2026 08:55:55 GMT"
+     },
+     {
+      "title": "What the 500m-year-old ‘penis worm’ reveals about the tree of life",
+      "link": "https://www.theguardian.com/science/2026/dec/16/what-the-500m-year-old-penis-worm-reveals-about-tree-of-life-research",
+      "pubDate": "Wed, 16 Dec 2026 19:11:48 GMT"
+     },
+     {
+      "title": "Time travel is possible. Here’s how - podcast",
+      "link": "https://www.theguardian.com/science/audio/2026/dec/17/science-time-royal-institution-christmas-lectures-interstellar-podcast",
+      "pubDate": "Thu, 17 Dec 2026 05:00:05 GMT"
+     },
+     {
+      "title": "Popular anti-flu drug does not improve survival of critically ill patients, study finds",
+      "link": "https://www.theguardian.com/science/2026/dec/16/tamiflu-influenza-flu-critically-ill-patients-study",
+      "pubDate": "Wed, 16 Dec 2026 23:30:57 GMT"
+     },
+     {
+      "title": "How London’s foxes learned to outfox their country cousins and urban rivals",
+      "link": "https://www.theguardian.com/environment/2026/dec/16/how-londons-foxes-learned-to-outfox-their-country-cousins-and-urban-rivals",
+      "pubDate": "Wed, 16 Dec 2026 18:11:18 GMT"
+     },
+     {
+      "title": "Europe takes €260m step towards becoming independent space power",
+      "link": "https://www.theguardian.com/science/2026/dec/15/europe-space-flight-independent-power-esa",
+      "pubDate": "Tue, 15 Dec 2026 18:24:28 GMT"
+     },
+     {
+      "title": "‘A repository for knowledge’: rare Jurassic fossils from Dorset saved for UK",
+      "link": "https://www.theguardian.com/science/2026/dec/16/rare-jurassic-fossils--dorset-saved-for-uk",
+      "pubDate": "Wed, 16 Dec 2026 06:00:31 GMT"
+     },
+     {
+      "title": "‘Deepfake’ and ‘AI slop’ among new terms added to British Sign Language",
+      "link": "https://www.theguardian.com/society/2026/dec/16/deepfake-ai-slop-new-terms-british-sign-language",
+      "pubDate": "Wed, 16 Dec 2026 11:08:31 GMT"
      }
     ]
    }
