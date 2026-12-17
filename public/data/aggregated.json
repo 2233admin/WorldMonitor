@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T15:54:32.306573+00:00",
+ "generatedAt": "2026-12-17T16:11:12.085134+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
@@ -7,6 +7,9 @@
   "polymarket": "Polymarket Gamma API",
   "news": "CNBC / MarketWatch RSS",
   "macro": "Yahoo ^TNX/^FVX/^IRX/^TYX yields + CFTC COT Socrata (6dca-aqww); FRED unreachable from this network, BLS anonymous quota exhausted",
+  "stablecoins": "DeFiLlama stablecoins API (top 8 by circulating USD)",
+  "aaii": "AAII sentiment survey page (www.aaii.com/sentiment-survey, weekly %)",
+  "materialEvents": "SEC EDGAR latest 8-K filings Atom feed (www.sec.gov, declared UA per fair access)",
   "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events) + StockAnalysis earnings calendar & IPO list tables; Nasdaq earnings/IPO API unreachable from this network (3x timeout, 60s)"
  },
  "sections": {
@@ -14,30 +17,30 @@
    {
     "symbol": "^GSPC",
     "label": "标普500",
-    "price": 7133.35,
+    "price": 7134.78,
     "prevClose": 7046.57,
-    "changePct": 1.23
+    "changePct": 1.25
    },
    {
     "symbol": "^DJI",
     "label": "道琼斯",
-    "price": 48668.76,
+    "price": 48653.14,
     "prevClose": 49148.59,
-    "changePct": -0.98
+    "changePct": -1.01
    },
    {
     "symbol": "^IXIC",
     "label": "纳斯达克",
-    "price": 24155.043,
+    "price": 24167.895,
     "prevClose": 23334.34,
-    "changePct": 3.52
+    "changePct": 3.57
    },
    {
     "symbol": "^VIX",
     "label": "VIX",
-    "price": 21.31,
+    "price": 21.16,
     "prevClose": 23.25,
-    "changePct": -8.34
+    "changePct": -8.99
    },
    {
     "symbol": "^HSI",
@@ -63,23 +66,23 @@
    {
     "symbol": "AAPL",
     "label": "苹果",
-    "price": 326.62,
+    "price": 327.535,
     "prevClose": 341.43,
-    "changePct": -4.34
+    "changePct": -4.07
    },
    {
     "symbol": "MSFT",
     "label": "微软",
-    "price": 438.653,
+    "price": 438.36,
     "prevClose": 441.6,
-    "changePct": -0.67
+    "changePct": -0.73
    },
    {
     "symbol": "NVDA",
     "label": "英伟达",
-    "price": 134.0,
+    "price": 134.38,
     "prevClose": 125.57,
-    "changePct": 6.71
+    "changePct": 7.02
    },
    {
     "symbol": "0700.HK",
@@ -98,14 +101,14 @@
    {
     "symbol": "EURUSD=X",
     "label": "欧元/美元",
-    "price": 1.0702,
+    "price": 1.0704,
     "prevClose": 1.0762,
-    "changePct": -0.56
+    "changePct": -0.54
    },
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.548,
+    "price": 161.538,
     "prevClose": 161.56,
     "changePct": -0.01
    },
@@ -119,30 +122,30 @@
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3687.3,
+    "price": 3693.4,
     "prevClose": 3689.6,
-    "changePct": -0.06
+    "changePct": 0.1
    },
    {
     "symbol": "CL=F",
     "label": "原油WTI",
-    "price": 80.56,
+    "price": 80.63,
     "prevClose": 77.52,
-    "changePct": 3.92
+    "changePct": 4.01
    },
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 45453.23,
+    "price": 45469.09,
     "prevClose": 47585.773,
-    "changePct": -4.48
+    "changePct": -4.45
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1465.26,
+    "price": 1464.76,
     "prevClose": 1469.5276,
-    "changePct": -0.29
+    "changePct": -0.32
    }
   ],
   "ecbFx": {
@@ -199,42 +202,42 @@
    {
     "question": "Counter-Strike: fnatic vs magic - Map 2 Winner",
     "yesPct": null,
-    "volume24hr": 1071805.851467
+    "volume24hr": 1072880.141467
    },
    {
     "question": "Will Katie Britt win the 2028 Republican presidential nomination?",
     "yesPct": 0.1,
-    "volume24hr": 1000471.599665
+    "volume24hr": 1000474.210665
    },
    {
     "question": "Counter-Strike: fnatic vs magic (BO3) - ESL Challenger League Europe Finals Playoffs",
     "yesPct": null,
-    "volume24hr": 936267.334973
+    "volume24hr": 962047.83612
    },
    {
     "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
     "yesPct": 1.4,
-    "volume24hr": 677792.446015
+    "volume24hr": 677759.160301
    },
    {
     "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
     "yesPct": 82.5,
-    "volume24hr": 662217.258233
-   },
-   {
-    "question": "Will Spider-Man: Brand New Day be the top grossing movie of 2026?",
-    "yesPct": 98.6,
-    "volume24hr": 405403.391612
+    "volume24hr": 653222.321567
    },
    {
     "question": "Counter-Strike: Envy vs Eternal Fire (BO3) - DraculaN Playoffs",
     "yesPct": null,
-    "volume24hr": 403563.95687
+    "volume24hr": 403584.25687
+   },
+   {
+    "question": "Will Spider-Man: Brand New Day be the top grossing movie of 2026?",
+    "yesPct": 98.6,
+    "volume24hr": 403569.188161
    },
    {
     "question": "Counter-Strike: B8 vs Monte (BO3) - DraculaN Playoffs",
     "yesPct": null,
-    "volume24hr": 366168.103098
+    "volume24hr": 367693.583098
    }
   ],
   "macro": {
@@ -249,20 +252,20 @@
     {
      "symbol": "^FVX",
      "label": "5年美债",
-     "yield": 4.79,
-     "changeBp": 6
+     "yield": 4.8,
+     "changeBp": 7
     },
     {
      "symbol": "^TNX",
      "label": "10年美债",
-     "yield": 4.96,
+     "yield": 4.97,
      "changeBp": 8
     },
     {
      "symbol": "^TYX",
      "label": "30年美债",
-     "yield": 5.35,
-     "changeBp": 8
+     "yield": 5.36,
+     "changeBp": 9
     }
    ],
    "cot": [
@@ -623,7 +626,7 @@
      "symbol": "LIS",
      "company": "LIS Technologies Inc.",
      "price": "$6.00",
-     "current": "$8.51",
+     "current": "$8.88",
      "return": "17.17%"
     },
     {
@@ -647,7 +650,7 @@
      "symbol": "ANT",
      "company": "Anthropic, PBC",
      "price": "$83.00",
-     "current": "$132.63",
+     "current": "$133.16",
      "return": "57.71%"
     },
     {
@@ -663,7 +666,7 @@
      "symbol": "VVVV",
      "company": "vVARDIS Holding AG",
      "price": "$18.00",
-     "current": "$17.02",
+     "current": "$17.09",
      "return": "-1.00%"
     },
     {
@@ -671,7 +674,7 @@
      "symbol": "WWB",
      "company": "Windward Bio Group AG",
      "price": "$17.00",
-     "current": "$25.73",
+     "current": "$26.02",
      "return": "40.82%"
     },
     {
@@ -687,7 +690,7 @@
      "symbol": "BBTX",
      "company": "Bambusa Therapeutics, Inc.",
      "price": "$16.00",
-     "current": "$17.56",
+     "current": "$17.19",
      "return": "8.13%"
     },
     {
@@ -708,24 +711,141 @@
     }
    ]
   },
+  "stablecoins": [
+   {
+    "symbol": "USDT",
+    "name": "Tether",
+    "price": 0.99891,
+    "circulating": 171323569566.1485,
+    "change1dPct": -0.54,
+    "change7dPct": -0.49
+   },
+   {
+    "symbol": "USDC",
+    "name": "USD Coin",
+    "price": 0.9998440504999999,
+    "circulating": 69175317675.82628,
+    "change1dPct": 0.2,
+    "change7dPct": -1.03
+   },
+   {
+    "symbol": "USDe",
+    "name": "Ethena USDe",
+    "price": 0.9997441559999999,
+    "circulating": 4699168289.845205,
+    "change1dPct": -0.34,
+    "change7dPct": 2.22
+   },
+   {
+    "symbol": "USDS",
+    "name": "Sky Dollar",
+    "price": 1.0000212297718,
+    "circulating": 4422591980.264799,
+    "change1dPct": 0.21,
+    "change7dPct": 9.34
+   },
+   {
+    "symbol": "DAI",
+    "name": "Dai",
+    "price": 1.0001185909975407,
+    "circulating": 3576066440.5549383,
+    "change1dPct": 0.08,
+    "change7dPct": -0.4
+   },
+   {
+    "symbol": "RLUSD",
+    "name": "Ripple USD",
+    "price": 0.9999439449999998,
+    "circulating": 2862751768.5321517,
+    "change1dPct": -1.77,
+    "change7dPct": -5.62
+   },
+   {
+    "symbol": "USDG",
+    "name": "Global Dollar",
+    "price": 1.00002191975,
+    "circulating": 2578286568.6492243,
+    "change1dPct": -0.31,
+    "change7dPct": 2.25
+   },
+   {
+    "symbol": "PYUSD",
+    "name": "PayPal USD",
+    "price": 0.9996442614999999,
+    "circulating": 2525660581.300889,
+    "change1dPct": -0.19,
+    "change7dPct": 1.69
+   }
+  ],
+  "aaii": {
+   "weekEnding": "December 16, 2026",
+   "bullish": 39.2,
+   "bullishAvg": 37.5,
+   "neutral": 20.6,
+   "neutralAvg": 31.0,
+   "bearish": 40.2,
+   "bearishAvg": 31.5
+  },
+  "materialEvents": [
+   {
+    "title": "Transglobal Management Group, Inc. (0001434601)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "Federal Home Loan Bank of Topeka (0001325878)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "ExchangeRight Income Fund (0001771514)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "JLL Income Property Trust, Inc. (0001314152)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "Federal Home Loan Bank of Chicago (0001331451)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "Federal Home Loan Bank of Pittsburgh (0001330399)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "Federal Home Loan Bank of Dallas (0001331757)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "STEEL DYNAMICS INC (0001022671)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "MICROVISION, INC. (0000065770)",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "Xtant Medical Holdings, Inc. (0001453593)",
+    "date": "2026-12-17"
+   }
+  ],
   "news": [
    {
     "source": "CNBC Markets",
     "items": [
      {
-      "title": "Lutnick says he expects Alice Huang to be indicted ‘very soon’: Live updates",
+      "title": "Lutnick defends Commerce's pace on restricting chip sales to Megaspeed: Live updates",
       "link": "https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-live-updates.html",
-      "pubDate": "Thu, 17 Dec 2026 15:49:25 GMT"
+      "pubDate": "Thu, 17 Dec 2026 16:10:43 GMT"
      },
      {
       "title": "House votes to override Trump veto of Epstein files bill",
       "link": "https://www.cnbc.com/2026/12/17/trump-vetoes-epstein-files-bill.html",
-      "pubDate": "Thu, 17 Dec 2026 15:50:40 GMT"
+      "pubDate": "Thu, 17 Dec 2026 15:55:22 GMT"
      },
      {
-      "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
-      "link": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
-      "pubDate": "Thu, 17 Dec 2026 14:32:08 GMT"
+      "title": "Charles Schwab says Thinkorswim outage caused by suspicious activity found during cybersecurity review",
+      "link": "https://www.cnbc.com/2026/12/17/schwab-says-thinkorswim-outage-is-due-to-suspicious-activity-found-during-cybersecurity-review.html",
+      "pubDate": "Thu, 17 Dec 2026 15:40:36 GMT"
      },
      {
       "title": "S&P 500 surges 2%, Nasdaq jumps nearly 3% as tech stock comeback gains steam: Live updates",
@@ -733,9 +853,9 @@
       "pubDate": "Thu, 17 Dec 2026 15:39:03 GMT"
      },
      {
-      "title": "Peterson: The financial system’s biggest cyber risk is the Fed’s $5 trillion-a-day Venmo on steroids",
-      "link": "https://www.cnbc.com/2026/12/17/fedwire-outage-bank-payments-cyber-risk-ai.html",
-      "pubDate": "Thu, 17 Dec 2026 13:53:21 GMT"
+      "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
+      "link": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
+      "pubDate": "Thu, 17 Dec 2026 14:32:08 GMT"
      },
      {
       "title": "JPMorgan says banks are trading like there’s a recession coming",
@@ -743,9 +863,9 @@
       "pubDate": "Thu, 17 Dec 2026 15:20:01 GMT"
      },
      {
-      "title": "Charles Schwab says Thinkorswim outage caused by suspicious activity found during cybersecurity review",
-      "link": "https://www.cnbc.com/2026/12/17/schwab-says-thinkorswim-outage-is-due-to-suspicious-activity-found-during-cybersecurity-review.html",
-      "pubDate": "Thu, 17 Dec 2026 15:40:36 GMT"
+      "title": "Peterson: The financial system’s biggest cyber risk is the Fed’s $5 trillion-a-day Venmo on steroids",
+      "link": "https://www.cnbc.com/2026/12/17/fedwire-outage-bank-payments-cyber-risk-ai.html",
+      "pubDate": "Thu, 17 Dec 2026 16:02:48 GMT"
      },
      {
       "title": "New York City Council votes on delivery bill Amazon has fought for months",
@@ -757,6 +877,16 @@
    {
     "source": "MarketWatch",
     "items": [
+     {
+      "title": "Gen Z and millennials are saving in their 401(k)s earlier than any generation before them. So why are they raiding them?",
+      "link": "https://www.marketwatch.com/story/gen-z-and-millennials-are-saving-in-their-401-k-s-earlier-than-any-generation-before-them-so-why-are-they-raiding-them-ab4a207e?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 16:00:00 GMT"
+     },
+     {
+      "title": "AI boom is driving up the cost of critical U.S. imports at the fastest pace on record",
+      "link": "https://www.marketwatch.com/story/ai-boom-is-driving-up-the-cost-of-critical-u-s-imports-at-the-fastest-pace-on-record-fc3c0416?mod=mw_rss_topstories",
+      "pubDate": "Thu, 17 Dec 2026 15:57:00 GMT"
+     },
      {
       "title": "Lutnick hit with bipartisan backlash as he defends his handling of Nvidia’s advanced chips at Senate hearing",
       "link": "https://www.marketwatch.com/story/lutnick-defends-his-handling-of-nvidias-advanced-chips-at-senate-hearing-touting-his-much-much-stronger-rules-dfeff4d5?mod=mw_rss_topstories",
@@ -786,16 +916,6 @@
       "title": "Moderna’s stock rallies as vaccine developed with Merck shows ‘encouraging’ results in bladder cancer",
       "link": "https://www.marketwatch.com/story/modernas-stock-soars-25-as-cancer-vaccine-developde-with-merck-shows-encouraging-results-in-bladder-cancer-092db6b4?mod=mw_rss_topstories",
       "pubDate": "Thu, 17 Dec 2026 15:08:00 GMT"
-     },
-     {
-      "title": "My best friend paused paying off her $61,000 in student loans for years. Here’s what experts say she should do.",
-      "link": "https://www.marketwatch.com/story/my-best-friend-paused-paying-off-her-61-000-in-student-loans-for-years-heres-what-experts-say-she-should-do-86bbb067?mod=mw_rss_topstories",
-      "pubDate": "Thu, 17 Dec 2026 15:07:00 GMT"
-     },
-     {
-      "title": "They landed jobs in one of the worst markets for new grads in years. Here’s how they did it.",
-      "link": "https://www.marketwatch.com/story/they-landed-jobs-in-one-of-the-worst-markets-for-new-grads-in-years-heres-how-they-did-it-ce63733d?mod=mw_rss_topstories",
-      "pubDate": "Thu, 17 Dec 2026 15:04:00 GMT"
      }
     ]
    }

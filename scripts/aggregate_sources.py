@@ -12,6 +12,8 @@ Usage: python scripts/aggregate_sources.py
 """
 import json
 import urllib.request
+import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -212,11 +214,14 @@ def fetch_ipos():
 def fetch_calendar():
     events = []
     for name in ("thisweek", "nextweek"):
-        try:
-            events.extend(json.loads(fetch(f"https://nfs.faireconomy.media/ff_calendar_{name}.json")))
-        except Exception:
-            if name == "thisweek":
-                raise
+        for attempt in range(3):
+            try:
+                events.extend(json.loads(fetch(f"https://nfs.faireconomy.media/ff_calendar_{name}.json")))
+                break
+            except Exception:
+                if name == "thisweek" and attempt == 2:
+                    raise
+                time.sleep(20 * (attempt + 1))
     day_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     out = []
     for e in sorted(events, key=lambda x: x.get("date", "")):
@@ -233,6 +238,53 @@ def fetch_calendar():
     earnings, _ = run("earnings", fetch_earnings)
     ipos, _ = run("ipos", fetch_ipos)
     return {"events": out, "earnings": earnings or [], "ipos": ipos or []}
+
+def fetch_stablecoins():
+    data = json.loads(fetch("https://stablecoins.llama.fi/stablecoins?includePrices=true"))
+    rows = []
+    for a in data.get("peggedAssets", []):
+        circ = (a.get("circulating") or {}).get("peggedUSD")
+        if not circ:
+            continue
+        prev_day = (a.get("circulatingPrevDay") or {}).get("peggedUSD") or circ
+        prev_week = (a.get("circulatingPrevWeek") or {}).get("peggedUSD") or circ
+        rows.append({
+            "symbol": a.get("symbol", ""), "name": a.get("name", ""),
+            "price": a.get("price"), "circulating": circ,
+            "change1dPct": round((circ / prev_day - 1) * 100, 2),
+            "change7dPct": round((circ / prev_week - 1) * 100, 2),
+        })
+    rows.sort(key=lambda r: r["circulating"], reverse=True)
+    return rows[:8]
+
+
+def fetch_aaii():
+    req = urllib.request.Request("https://www.aaii.com/sentiment-survey", headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9", "Referer": "https://www.aaii.com/"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        txt = resp.read().decode("utf-8", "replace")
+    txt = re.sub(r"<script.*?</script>", " ", txt, flags=re.S)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    txt = re.sub(r"\s+", " ", txt)
+    m = re.search(r"Week ending (\w+ \d+, \d+) Bullish ([\d.]+)% Avg ([\d.]+)% Neutral ([\d.]+)% Avg ([\d.]+)% Bearish ([\d.]+)% Avg ([\d.]+)%", txt)
+    if not m:
+        raise ValueError("AAII sentiment values not found on page")
+    keys = ("weekEnding", "bullish", "bullishAvg", "neutral", "neutralAvg", "bearish", "bearishAvg")
+    out = {k: (v if i == 0 else float(v)) for i, (k, v) in enumerate(zip(keys, m.groups(), strict=True))}
+    return out
+
+
+def fetch_material():
+    url = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&count=10&output=atom"
+    req = urllib.request.Request(url, headers={"User-Agent": "worldmonitor-local aggregator admin@example.com"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        root = ET.fromstring(resp.read())
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    out = []
+    for e in root.findall("a:entry", ns):
+        title = re.sub(r"^8-K - ", "", e.findtext("a:title", default="", namespaces=ns))
+        title = re.sub(r"\s*\(Filer\)\s*$", "", title)
+        out.append({"title": title, "date": e.findtext("a:updated", default="", namespaces=ns)[:10]})
+    return out
 
 def run(name, fn):
     try:
@@ -251,6 +303,9 @@ def main() -> int:
         "polymarket": fetch_polymarket,
         "macro": fetch_macro,
         "calendar": fetch_calendar,
+        "stablecoins": fetch_stablecoins,
+        "aaii": fetch_aaii,
+        "materialEvents": fetch_material,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -276,6 +331,9 @@ def main() -> int:
             "polymarket": "Polymarket Gamma API",
             "news": "CNBC / MarketWatch RSS",
             "macro": "Yahoo ^TNX/^FVX/^IRX/^TYX yields + CFTC COT Socrata (6dca-aqww); FRED unreachable from this network, BLS anonymous quota exhausted",
+            "stablecoins": "DeFiLlama stablecoins API (top 8 by circulating USD)",
+            "aaii": "AAII sentiment survey page (www.aaii.com/sentiment-survey, weekly %)",
+            "materialEvents": "SEC EDGAR latest 8-K filings Atom feed (www.sec.gov, declared UA per fair access)",
             "calendar": "faireconomy ForexFactory calendar JSON (this+next week, next 20 events) + StockAnalysis earnings calendar & IPO list tables; Nasdaq earnings/IPO API unreachable from this network (3x timeout, 60s)",
         },
         "sections": sections,

@@ -80,6 +80,30 @@ interface CalendarSection {
   ipos?: IpoRow[];
 }
 
+interface StablecoinRow {
+  symbol: string;
+  name: string;
+  price: number | null;
+  circulating: number;
+  change1dPct: number;
+  change7dPct: number;
+}
+
+interface AaiiSection {
+  weekEnding: string;
+  bullish: number;
+  bullishAvg: number;
+  neutral: number;
+  neutralAvg: number;
+  bearish: number;
+  bearishAvg: number;
+}
+
+interface MaterialRow {
+  title: string;
+  date: string;
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -89,6 +113,9 @@ interface AggregatePayload {
     polymarket?: PolymarketRow[];
     macro?: MacroSection;
     calendar?: CalendarSection;
+    stablecoins?: StablecoinRow[];
+    aaii?: AaiiSection;
+    materialEvents?: MaterialRow[];
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -232,6 +259,40 @@ function calendarSection(cal: CalendarSection): string {
     `</div>`;
 }
 
+function stablecoinsSection(rows: StablecoinRow[]): string {
+  const signedPct = (n: number) => (n >= 0 ? `+${n.toFixed(2)}%` : `${n.toFixed(2)}%`);
+  const color = (n: number) => (n >= 0 ? 'var(--success)' : 'var(--error)');
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;justify-content:space-between;gap:8px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${escapeHtml(r.symbol)}</b> ${escapeHtml(r.name)}</span>` +
+        `<span style="white-space:nowrap">${(r.circulating / 1e9).toFixed(1)}B ` +
+        `<span style="color:${color(r.change1dPct)}">${signedPct(r.change1dPct)}</span> ` +
+        `<span style="color:${color(r.change7dPct)}">${signedPct(r.change7dPct)}</span></span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('稳定币（DeFiLlama，前 8 市值）')}${body}</div>`;
+}
+
+function aaiiSection(a: AaiiSection): string {
+  return `<div>${sectionTitle(`AAII 散户情绪（截至 ${a.weekEnding}）`)}` +
+    `<div style="font-size:${FS};color:var(--text)">看涨 <b>${a.bullish}%</b> <span style="color:var(--text-dim)">(均值 ${a.bullishAvg}%)</span> · ` +
+    `中性 <b>${a.neutral}%</b> <span style="color:var(--text-dim)">(${a.neutralAvg}%)</span> · ` +
+    `看跌 <b>${a.bearish}%</b> <span style="color:var(--text-dim)">(${a.bearishAvg}%)</span></div></div>`;
+}
+
+function materialSection(rows: MaterialRow[]): string {
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="margin:2px 0;font-size:${FS};color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">` +
+        `<span style="color:var(--text-dim)">${escapeHtml(r.date)}</span> ${escapeHtml(r.title)}</div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('SEC 8-K 重大事件（最新 10 份）')}${body}</div>`;
+}
+
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
 
@@ -241,7 +302,7 @@ export class AggregatePanel extends Panel {
       title: '公开源聚合',
       showCount: true,
       infoTooltip:
-        '本地聚合的免费公开源静态快照（scripts/aggregate_sources.py）：Yahoo 行情、ECB 汇率、加密恐贪指数、Polymarket 热门市场、CNBC/MarketWatch RSS 头条、美债收益率与 CFTC COT 持仓、faireconomy 经济事件日历、StockAnalysis 今日财报与近期 IPO。本地 dev 下原生 /api 不可用，故用免 key 公开接口直取替代。',
+        '本地聚合的免费公开源静态快照（scripts/aggregate_sources.py）：Yahoo 行情、ECB 汇率、加密恐贪指数、AAII 散户情绪、Polymarket 热门市场、CNBC/MarketWatch RSS 头条、美债收益率与 CFTC COT 持仓、faireconomy 经济事件日历、StockAnalysis 今日财报与近期 IPO、DeFiLlama 稳定币市值、SEC 8-K 重大事件。本地 dev 下原生 /api 不可用，故用免 key 公开接口直取替代。',
     });
   }
 
@@ -264,7 +325,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -272,9 +333,12 @@ export class AggregatePanel extends Panel {
       </div>
       ${s.quotes ? quotesSection(s.quotes) : ''}
       ${s.fearGreed ? fearGreedSection(s.fearGreed) : ''}
+      ${s.aaii ? aaiiSection(s.aaii) : ''}
       ${s.ecbFx ? ecbSection(s.ecbFx) : ''}
       ${s.macro ? macroSection(s.macro) : ''}
+      ${s.stablecoins ? stablecoinsSection(s.stablecoins) : ''}
       ${s.calendar ? calendarSection(s.calendar) : ''}
+      ${s.materialEvents ? materialSection(s.materialEvents) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}
     </div>`;
