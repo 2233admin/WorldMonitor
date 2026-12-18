@@ -637,7 +637,6 @@
      "symbol": "WWB",
      "company": "Windward Bio Group AG",
      "price": "$17.00",
-     "current": "$26.70",
      "return": "57.06%"
     },
     {
@@ -1414,14 +1413,9 @@
     "upvotes": 82
    },
    {
-    "rank": 11,
-    "ticker": "NKE",
-    "name": "Nike",
     "mentions": 31,
     "mentions24hAgo": 1,
     "upvotes": 46
-   },
-   {
     "rank": 12,
     "ticker": "GOOG",
     "name": "Alphabet (Google)",
@@ -2135,69 +2129,33 @@
     "tags": [
      "公司"
     ]
-   },
-   {
     "time": "2026-12-18 18:03:48",
     "text": "【中集集团：12月18日回购55.27万股H股股份】中集集团公告称，2026年12月18日公司通过交易所回购552700股H股股份，回购价格区间为8.44港元/股至8.57港元/股，回购总金额为472.12万港元，所回购股份全部拟持作库存股份。本次回购股份占回购前已发行股份（不含库存股）的比例为0.0185%。截至2026年12月18日，公司已发行股份（不含库存股）为2993146195股，库存股为96691700股，已发行股份总数为3089837895股。",
-    "tags": [
      "公司"
-    ]
-   },
-   {
     "time": "2026-12-18 18:03:32",
     "text": "【中国中冶：12月18日回购908.93万股股份拟注销】中国中冶公告称，2026年12月18日，公司通过上海证券交易所回购A股股份788.93万股，回购价区间为2.53元-2.54元/股，耗资1997.90万元；通过港交所回购H股股份120万股，回购价区间为1.285港元-1.3港元/股，耗资154.86万港元。本次回购股份均拟用于注销，截至当日已回购拟注销A股股份合计3.50亿股、H股股份合计9783.70万股。",
-    "tags": [
      "公司"
-    ]
-   },
-   {
     "time": "2026-12-18 18:03:02",
     "text": "德国央行：德国经济2027年料增长1.1%，2028年料增长1%，2029年料增长0.9%。德国通胀率将从2026年的2.7%升至2027年的3.2%，将在2028年放缓至2.6%，2029年放缓至2.1%。",
-    "tags": [
      "其他"
-    ]
-   },
-   {
     "time": "2026-12-18 18:02:09",
     "text": "英国央行货币政策委员会委员曼恩：如果通胀风险偏向上行，那么即使这些上行风险并未成为现实，也有理由更早采取更紧缩的货币政策立场。",
-    "tags": [
      "其他"
-    ]
-   },
-   {
     "time": "2026-12-18 18:01:28",
     "text": "【中央军委主席习近平签署命令 发布《中外联合军事训练条例》】中央军委主席习近平日前签署命令，发布《中外联合军事训练条例》，自2027年1月1日起施行。《条例》坚持以习近平新时代中国特色社会主义思想为指导，深入贯彻习近平强军思想，深入贯彻习近平外交思想，深入贯彻新时代军事战略方针，着眼深化国际军事合作、提高军事训练实战化水平，对中外联合军事训练进行系统规范，是我军开展中外联合军事训练工作的重要依据。《条例》共9章82条，适应紧贴实战、体系练兵的需要，重点围绕中外联合军事训练工作的筹划准备、组织实施、总结评估、成果转化等环节，进一步厘清职责权限，规范程序方法，加强全流程管理，优化运行支撑机制，构建系列制度性安排，为提升中外联合军事训练质效、推动国际军事合作工作高质量发展提供有力保障。(新华社)",
-    "tags": [
      "其他"
-    ]
-   },
-   {
     "time": "2026-12-18 18:01:25",
     "text": "【火山引擎披露Seedance应用进展 视频生成模型加快向汽车、机器人领域拓展】火山引擎12月18日在2026 FORCE原动力大会上披露视频生成模型Seedance最新应用进展。除影视制作、广告营销、游戏等领域外，生成式AI的应用正向汽车设计验证、机器人训练数据生成、工业设备操作演示等环节延伸。",
-    "tags": [
      "其他"
-    ]
-   },
-   {
     "time": "2026-12-18 18:00:59",
     "text": "【中国核建：8-11月累计新增诉讼仲裁金额38.32亿元】中国核建公告称，2026年8月至2026年11月累计新增诉讼（仲裁）金额38.32亿元，其中结案2.37亿元，所涉事项主要为建设工程施工合同纠纷。单笔金额较大的案件涉案金额分别为1.94亿元、1.56亿元、1.03亿元，均处于审理中。部分案件尚未结案，对本期利润或期后利润的影响存在不确定性，公司将按会计准则进行会计处理，妥善处理相关事项。",
-    "tags": [
      "公司"
-    ]
-   },
-   {
     "time": "2026-12-18 18:00:29",
     "text": "【中国核建：子公司签署辽宁庄河核电一期土建工程合同】中国核建公告称，公司子公司中国核工业第二二建设有限公司近期签署辽宁庄河核电厂一期核岛及其配套BOP土建工程合同。",
-    "tags": [
      "公司"
-    ]
-   },
-   {
     "time": "2026-12-18 18:00:22",
     "text": "【沃尔德：向特定对象发行A股股票申请获上交所受理】沃尔德公告，公司于2026年12月18日收到上海证券交易所出具的《关于受理北京沃尔德金刚石工具股份有限公司科创板上市公司发行证券申请的通知》，上交所对公司报送的科创板上市公司发行证券的募集说明书及相关申请文件进行了核对，认为申请文件齐备，符合法定形式，决定予以受理并依法进行审核。本次向特定对象发行A股股票事项尚需通过上交所审核，并获得中国证监会同意注册的决定后方可实施。",
-    "tags": [
      "公司"
-    ]
    }
   ],
   "news": [
@@ -2565,6 +2523,16 @@
     "source": "NPR News",
     "items": [
      {
+      "title": "Congress passes long-awaited farm bill, with 2-year delay to federal SNAP cuts",
+      "link": "https://www.npr.org/2026/12/18/nx-s1-6076328/farm-bill-snap-food-assistance-delay-cuts",
+      "pubDate": "Fri, 18 Dec 2026 10:53:15 -0500"
+     },
+     {
+      "title": "Is cheaper gasoline on the way? Congress votes to make E15 legal year-round",
+      "link": "https://www.npr.org/2026/12/18/nx-s1-5823849/e15-cheaper-gasoline-ethanol-farm-bill",
+      "pubDate": "Fri, 18 Dec 2026 10:52:14 -0500"
+     },
+     {
       "title": "Lobster salads, famous Justins and a bucket — it's 2026's last news quiz!",
       "link": "https://www.npr.org/2026/12/18/g-s1-159716/news-quiz-hilton-talarico-timberlake-uncrustables-bucket",
       "pubDate": "Fri, 18 Dec 2026 05:00:00 -0500"
@@ -2593,13 +2561,9 @@
       "title": "Ahead of Luigi Mangione's sentencing, Brian Thompson's family voices sorrow and loss",
       "link": "https://www.npr.org/2026/12/18/nx-s1-6078622/mangione-sentencing-shooting-death-health-care-ceo",
       "pubDate": "Fri, 18 Dec 2026 05:00:00 -0500"
-     },
-     {
       "title": "Jacky Liang's family and community gather to mourn his death in Brooklyn",
       "link": "https://www.npr.org/2026/12/18/nx-s1-6081656/jacky-liang-funeral",
       "pubDate": "Fri, 18 Dec 2026 05:00:00 -0500"
-     },
-     {
       "title": "British Prime Minister proposes abolishing the unelected House of Lords",
       "link": "https://www.npr.org/2026/12/18/nx-s1-6083932/british-prime-minister-proposes-abolishing-house-of-lords",
       "pubDate": "Fri, 18 Dec 2026 04:06:24 -0500"
@@ -2655,6 +2619,16 @@
     "source": "The Hill",
     "items": [
      {
+      "title": "Consumer sentiment rises for second consecutive month despite sticky inflation",
+      "link": "https://thehill.com/business/6290752-university-michigan-consumer-sentiment-rises/",
+      "pubDate": "Fri, 18 Dec 2026 15:58:10 +0000"
+     },
+     {
+      "title": "Live updates: Senate approves massive farm bill; FISA extension, nominations await votes",
+      "link": "https://thehill.com/homenews/administration/6289766-live-trump-epstein-veto-senate-votes/",
+      "pubDate": "Fri, 18 Dec 2026 15:57:14 +0000"
+     },
+     {
       "title": "House Ethics panel refers Ogles to DOJ for ‘misreporting’ campaign finances",
       "link": "https://thehill.com/homenews/house/6289877-ogles-ethics-doj-referral/",
       "pubDate": "Fri, 18 Dec 2026 04:27:32 +0000"
@@ -2683,13 +2657,9 @@
       "title": "Texas Republican calls for firing of Pentagon’s No. 3 official",
       "link": "https://thehill.com/newsletters/defense-national-security/6289639-texas-republican-firing-pentagon-elbridge-colby/",
       "pubDate": "Fri, 18 Dec 2026 00:30:42 +0000"
-     },
-     {
       "title": "State Department takes systems offline over potential data breach: Report",
       "link": "https://thehill.com/policy/technology/6289554-state-department-systems-offline-potential-breach/",
       "pubDate": "Fri, 18 Dec 2026 00:01:21 +0000"
-     },
-     {
       "title": "Lutnick deflected blame for Nvidia’s chip scandal. Here is who he said was responsible",
       "link": "https://thehill.com/homenews/administration/6289629-senate-hears-lutnick-nvidia-chip-smuggling/",
       "pubDate": "Thu, 17 Dec 2026 23:57:23 +0000"

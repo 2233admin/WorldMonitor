@@ -907,36 +907,141 @@ def run(name, fn):
 
 
 WEATHER_CITIES = [
-    ("北京", 39.9, 116.4), ("上海", 31.23, 121.47), ("东京", 35.68, 139.69),
-    ("伦敦", 51.5, -0.12), ("纽约", 40.71, -74.0), ("洛杉矶", 34.05, -118.24),
+    ("北京", 39.9, 116.4), ("天津", 39.34, 117.36), ("石家庄", 38.04, 114.51),
+    ("太原", 37.87, 112.55), ("呼和浩特", 40.84, 111.75), ("沈阳", 41.8, 123.43),
+    ("长春", 43.89, 125.32), ("哈尔滨", 45.8, 126.53), ("上海", 31.23, 121.47),
+    ("南京", 32.06, 118.8), ("杭州", 30.27, 120.15), ("合肥", 31.82, 117.23),
+    ("福州", 26.08, 119.28), ("南昌", 28.68, 115.86), ("济南", 36.65, 117.12),
+    ("郑州", 34.75, 113.63), ("武汉", 30.59, 114.3), ("长沙", 28.23, 112.94),
+    ("广州", 23.13, 113.26), ("南宁", 22.82, 108.37), ("海口", 20.04, 110.32),
+    ("重庆", 29.56, 106.55), ("成都", 30.57, 104.07), ("贵阳", 26.65, 106.63),
+    ("昆明", 25.04, 102.71), ("拉萨", 29.65, 91.1), ("西安", 34.34, 108.94),
+    ("兰州", 36.06, 103.83), ("西宁", 36.62, 101.78), ("银川", 38.49, 106.23),
+    ("乌鲁木齐", 43.83, 87.62), ("台北", 25.03, 121.56), ("香港", 22.32, 114.17),
+    ("澳门", 22.19, 113.55),
 ]
+# CMA station ids verified 2026-12-19: returned location.name == city (weather.cma.cn/api/weather/view)
+CMA_STATIONS = {
+    "北京": "54511", "广州": "59287", "南京": "58238",
+    "杭州": "58457", "武汉": "57494", "沈阳": "54342", "长春": "54161",
+    "哈尔滨": "50953", "福州": "58847", "合肥": "58321", "南宁": "59431",
+    "海口": "59758", "贵阳": "57816", "昆明": "56778", "拉萨": "55591",
+    "兰州": "52889", "西宁": "52866", "乌鲁木齐": "51463",
+}
 WMO_LABELS = {0: "晴", 1: "晴间多云", 2: "多云", 3: "阴", 45: "雾", 48: "雾凇", 51: "小毛毛雨", 53: "毛毛雨", 55: "密毛毛雨", 61: "小雨", 63: "中雨", 65: "大雨", 71: "小雪", 73: "中雪", 75: "大雪", 80: "阵雨", 81: "阵雨", 82: "暴雨", 95: "雷暴"}
 
 
+def _city_cache(path):
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    if isinstance(raw, dict):
+        return {k: v for k, v in raw.items() if isinstance(v, dict)}
+    return {}
+
+
+def _save_city_cache(path, cache):
+    try:
+        path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def fetch_weather_now():
-    out = []
-    for city, lat, lon in WEATHER_CITIES:
+    cache_path = SCRIPT_DIR / "weather-cache.json"
+    cache = _city_cache(cache_path)
+    now_iso = datetime.now(timezone.utc).isoformat()
+    fresh = {}
+    for city, sid in CMA_STATIONS.items():
         try:
-            d = _jina_json(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,weather_code,wind_speed_10m&timezone=UTC")
+            d = _jina_json(f"https://weather.cma.cn/api/weather/view?stationid={sid}")
+            data = d.get("data") or {}
+            now = data.get("now") or {}
+            loc = data.get("location") or {}
+            if loc.get("name") != city or "temperature" not in now:
+                continue
+            daily = (data.get("daily") or [{}])[0]
+            fresh[city] = {"city": city, "temp": now.get("temperature"), "label": daily.get("dayText", ""), "wind": now.get("windSpeed"), "humidity": now.get("humidity"), "feelsLike": now.get("feelst"), "precip": now.get("precipitation"), "high": daily.get("high"), "low": daily.get("low"), "source": "cma"}
         except Exception:
             continue
-        cur = d.get("current") or {}
-        if "temperature_2m" in cur:
+    rest = [(c, la, lo) for c, la, lo in WEATHER_CITIES if c not in fresh]
+    if rest:
+        params = "current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=Asia%2FShanghai"
+        lats = ",".join(str(x[1]) for x in rest)
+        lons = ",".join(str(x[2]) for x in rest)
+        try:
+            d = _jina_json(f"https://api.open-meteo.com/v1/forecast?latitude={lats}&longitude={lons}&{params}")
+            items = d if isinstance(d, list) else [d]
+        except Exception:
+            items = []
+        if len(items) != len(rest):
+            items = []
+            for city, lat, lon in rest:
+                try:
+                    items.append(_jina_json(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&{params}"))
+                except Exception:
+                    items.append({})
+        for (city, _, _), d in zip(rest, items):
+            cur = (d or {}).get("current") or {}
+            if "temperature_2m" not in cur:
+                continue
             code = cur.get("weather_code")
-            out.append({"city": city, "temp": cur["temperature_2m"], "label": WMO_LABELS.get(code, str(code)), "wind": cur.get("wind_speed_10m")})
+            daily = (d or {}).get("daily") or {}
+            fresh[city] = {"city": city, "temp": cur["temperature_2m"], "label": WMO_LABELS.get(code, str(code)), "wind": cur.get("wind_speed_10m"), "humidity": cur.get("relative_humidity_2m"), "feelsLike": cur.get("apparent_temperature"), "precip": cur.get("precipitation"), "windDir": cur.get("wind_direction_10m"), "high": (daily.get("temperature_2m_max") or [None])[0], "low": (daily.get("temperature_2m_min") or [None])[0], "source": "open-meteo"}
+    out = []
+    for city, _, _ in WEATHER_CITIES:
+        if city in fresh:
+            row = dict(fresh[city])
+            row["fetchedAt"] = now_iso
+            row.pop("stale", None)
+            cache[city] = row
+            out.append(row)
+        elif city in cache:
+            row = dict(cache[city])
+            row["stale"] = True
+            out.append(row)
+    _save_city_cache(cache_path, cache)
     return out
 
 
 def fetch_air_quality():
-    out = []
-    for city, lat, lon in [("北京", 39.9, 116.4), ("上海", 31.23, 121.47), ("德里", 28.61, 77.2), ("洛杉矶", 34.05, -118.24)]:
-        try:
-            d = _jina_json(f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lon}&current=us_aqi,pm2_5")
-        except Exception:
+    cache_path = SCRIPT_DIR / "air-cache.json"
+    cache = _city_cache(cache_path)
+    now_iso = datetime.now(timezone.utc).isoformat()
+    fresh = {}
+    lats = ",".join(str(x[1]) for x in WEATHER_CITIES)
+    lons = ",".join(str(x[2]) for x in WEATHER_CITIES)
+    try:
+        d = _jina_json(f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lats}&longitude={lons}&current=us_aqi,pm2_5,pm10")
+        items = d if isinstance(d, list) else [d]
+    except Exception:
+        items = []
+    if len(items) != len(WEATHER_CITIES):
+        items = []
+        for city, lat, lon in WEATHER_CITIES:
+            try:
+                items.append(_jina_json(f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lon}&current=us_aqi,pm2_5,pm10"))
+            except Exception:
+                items.append({})
+    for (city, _, _), d in zip(WEATHER_CITIES, items):
+        cur = (d or {}).get("current") or {}
+        if "us_aqi" not in cur:
             continue
-        cur = d.get("current") or {}
-        if "us_aqi" in cur:
-            out.append({"city": city, "aqi": cur.get("us_aqi"), "pm25": cur.get("pm2_5")})
+        fresh[city] = {"city": city, "aqi": cur.get("us_aqi"), "pm25": cur.get("pm2_5"), "pm10": cur.get("pm10"), "source": "open-meteo-cams"}
+    out = []
+    for city, _, _ in WEATHER_CITIES:
+        if city in fresh:
+            row = dict(fresh[city])
+            row["fetchedAt"] = now_iso
+            row.pop("stale", None)
+            cache[city] = row
+            out.append(row)
+        elif city in cache:
+            row = dict(cache[city])
+            row["stale"] = True
+            out.append(row)
+    _save_city_cache(cache_path, cache)
     return out
 
 
@@ -1227,8 +1332,57 @@ def summarize(payload):
     w = secs.get("weatherNow")
     if isinstance(w, list) and w:
         handled.add("weatherNow")
-        first = w[0].get("label", "") if isinstance(w[0], dict) else ""
-        lines.append(f"天气：{first}（共 {len(w)} 个城市）")
+        first = w[0] if isinstance(w[0], dict) else {}
+        sample = f"{first.get('city', '')}{first.get('label', '')} {_num(first.get('temp'))}°C"
+        meta = (payload.get("meta") or {}).get("weatherNow") or {}
+        total = meta.get("totalSeries") or len(WEATHER_CITIES)
+        fresh_line = f"天气：{sample}（{len(w)}/{total}城市"
+        try:
+            gen = datetime.fromisoformat(payload.get("generatedAt", ""))
+            ages = []
+            for it in w:
+                if isinstance(it, dict) and it.get("fetchedAt"):
+                    ages.append((gen - datetime.fromisoformat(it["fetchedAt"])).total_seconds() / 60)
+            if ages:
+                oldest = max(ages)
+                age_txt = f"{oldest / 1440:.1f}天前" if oldest >= 1440 else (f"{oldest / 60:.0f}小时前" if oldest >= 120 else f"{oldest:.0f}分钟前")
+                fresh_line += f"，最老{age_txt}"
+        except ValueError:
+            pass
+        missing = meta.get("missingSeriesIds") or []
+        if missing:
+            fresh_line += f"，缺{len(missing)}个"
+        stale_ids = meta.get("staleSeriesIds") or []
+        if stale_ids:
+            fresh_line += f"，保底{len(stale_ids)}个"
+        lines.append(fresh_line + "）")
+    aq = secs.get("airQuality")
+    if isinstance(aq, list) and aq:
+        handled.add("airQuality")
+        first = aq[0] if isinstance(aq[0], dict) else {}
+        sample = f"{first.get('city', '')} AQI {_num(first.get('aqi'))}"
+        meta = (payload.get("meta") or {}).get("airQuality") or {}
+        total = meta.get("totalSeries") or len(WEATHER_CITIES)
+        fresh_line = f"空气质量：{sample}（{len(aq)}/{total}城市"
+        try:
+            gen = datetime.fromisoformat(payload.get("generatedAt", ""))
+            ages = []
+            for it in aq:
+                if isinstance(it, dict) and it.get("fetchedAt"):
+                    ages.append((gen - datetime.fromisoformat(it["fetchedAt"])).total_seconds() / 60)
+            if ages:
+                oldest = max(ages)
+                age_txt = f"{oldest / 1440:.1f}天前" if oldest >= 1440 else (f"{oldest / 60:.0f}小时前" if oldest >= 120 else f"{oldest:.0f}分钟前")
+                fresh_line += f"，最老{age_txt}"
+        except ValueError:
+            pass
+        missing = meta.get("missingSeriesIds") or []
+        if missing:
+            fresh_line += f"，缺{len(missing)}个"
+        stale_ids = meta.get("staleSeriesIds") or []
+        if stale_ids:
+            fresh_line += f"，保底{len(stale_ids)}个"
+        lines.append(fresh_line + "）")
     rest = []
     for k, v in secs.items():
         if k not in handled:
@@ -1319,9 +1473,27 @@ def main() -> int:
         "staleSeriesIds": [f"{r['code']}:{r['cc']}" for r in imf_rows if r.get("stale") and r.get("code") and r.get("cc")],
         "fetchedAt": {f"{r['code']}:{r['cc']}": r.get("fetchedAt") for r in imf_rows if r.get("code") and r.get("cc")},
     }
+    weather_rows = [r for r in (sections.get("weatherNow") or []) if isinstance(r, dict)]
+    weather_keys = {r.get("city") for r in weather_rows if r.get("city")}
+    weather_meta = {
+        "seriesCount": sum(1 for r in weather_rows if not r.get("stale")),
+        "totalSeries": len(WEATHER_CITIES),
+        "missingSeriesIds": [c for c, _, _ in WEATHER_CITIES if c not in weather_keys],
+        "staleSeriesIds": [r["city"] for r in weather_rows if r.get("stale") and r.get("city")],
+        "fetchedAt": {r["city"]: r.get("fetchedAt") for r in weather_rows if r.get("city")},
+    }
+    air_rows = [r for r in (sections.get("airQuality") or []) if isinstance(r, dict)]
+    air_keys = {r.get("city") for r in air_rows if r.get("city")}
+    air_meta = {
+        "seriesCount": sum(1 for r in air_rows if not r.get("stale")),
+        "totalSeries": len(WEATHER_CITIES),
+        "missingSeriesIds": [c for c, _, _ in WEATHER_CITIES if c not in air_keys],
+        "staleSeriesIds": [r["city"] for r in air_rows if r.get("stale") and r.get("city")],
+        "fetchedAt": {r["city"]: r.get("fetchedAt") for r in air_rows if r.get("city")},
+    }
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "meta": {"fred": fred_meta, "imf": imf_meta},
+        "meta": {"fred": fred_meta, "imf": imf_meta, "weatherNow": weather_meta, "airQuality": air_meta},
         "sources": {
             "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
             "ecbFx": "ECB eurofxref daily",
@@ -1347,8 +1519,8 @@ def main() -> int:
             "github": "GitHub Trending daily HTML scrape (article.Box-row repo/stars-today/description, top 10; no key)",
             "progress": "Our World in Data grapher CSVs (World latest row: life-expectancy / child-mortality / extreme-poverty-rate; per-indicator isolation)",
             "worldclock": "Local computation via zoneinfo (6 cities, generatedAt instant; no network)",
-            "weatherNow": "Open-Meteo forecast API current weather for 6 cities (temperature_2m/weather_code mapped to CN labels/wind_speed_10m; per-city isolation, no key)",
-            "airQuality": "Open-Meteo air-quality API (us_aqi/pm2_5 current) for Beijing/Shanghai/Delhi/Los Angeles; per-city isolation, no key",
+            "weatherNow": "China nationwide weather for 34 provincial-level cities: CMA weather.cma.cn station now/daily for 19 name-verified stations (source=cma) + Open-Meteo forecast batch for the rest (source=open-meteo); per-city last-good cache (weather-cache.json), meta.weatherNow freshness; no key",
+            "airQuality": "Open-Meteo CAMS air-quality (us_aqi/pm2_5/pm10) batch for the same 34 China cities; per-city last-good cache (air-cache.json), meta.airQuality; no key",
             "disasters": "NASA EONET events API status=open&limit=8 (title/category/first geometry date; no key)",
             "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)",
             "digest": "Locally composed in main() from aggregated sections (first 4 news feeds x2 headlines + first 4 FRED latest values; template lines, no LLM, no extra network)",
