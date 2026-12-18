@@ -175,3 +175,9 @@ RSS 19 → 28 源，`errors={}`、news 段 28 源可见。新源（均 200 实�
 - 已抓：2026-12-08→12-18 缺口 1451 行；2025-01-01→2026-12-07 back catalog 进行中（tgb-scraper 另有已核对索引 72329 行：2025 39088 + 2026 33241，fetch 时自动跳过）。
 - 清洗：`build_clean_corpus.py` 把 TDX 行（标题当 body、infoType 当 tag、日粒度时间）与 sina 历史库同构并入 clean-corpus.jsonl。
 - OpenForesight（HF nikhilchandak/OpenForesight，MIT）为下一层参照：文章+可解析问题+答案三件套，中文化改造，不含 K 线。
+
+## OpenForesight 式问题+答案层（2026-12-18 接入）
+
+- 生成：`scripts/build_qa_layer.py` 离线读 `data/clean-corpus.jsonl`（80061 行）+ `data/split.json`，纯模板抽取，无网络、无 K 线对齐 → `data/qa-layer.jsonl`（39031 条，来自 31484 行语料，覆盖率 39.3%；48577 行无可抽取事实被跳过并计数）。
+- 字段（中文化对齐 OpenForesight）：question_title（模板问题）/ background / resolution_criteria（答案以 article_maintext 原文为准）/ answer / article_maintext / article_publish_date / data_source / resolution_date / pattern / evidence / qa_id / split（继承语料 seed42 切分：train 35079 / val 3952）。
+- 模式与计数：涨跌幅 18176 / 金额 14828 / 政策主体 5357 / 政策发布 389 / 利率动作 198 / 回购 50 / 数据发布 33。正文无可解析数值/实体/机构的行不产 QA，行数在运行输出中报告。
