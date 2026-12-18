@@ -135,6 +135,30 @@ interface NasaRow {
   velocityKms: number | null;
 }
 
+interface FredRow {
+  id: string;
+  label: string;
+  date: string;
+  value: number;
+}
+
+interface CgSymbol {
+  symbol: string;
+  name: string;
+  price: number | null;
+  oi: number | null;
+  oi24hPct: number | null;
+  funding: number | null;
+}
+
+interface CoinGlassSection {
+  totalOi: number | null;
+  oi24hPct: number | null;
+  volUsd: number | null;
+  vol24hPct: number | null;
+  symbols: CgSymbol[];
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -152,6 +176,8 @@ interface AggregatePayload {
     worldbank?: WbRow[];
     nasa?: NasaRow[];
     imf?: WbRow[];
+    fred?: FredRow[];
+    coinglass?: CoinGlassSection;
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -402,6 +428,44 @@ function imfSection(rows: WbRow[]): string {
   return `<div>${sectionTitle('IMF 宏观指标（最新实际年，预测年份已排除）')}${body}</div>`;
 }
 
+function fredSection(rows: FredRow[]): string {
+  if (!rows.length) return '';
+  const fmt = (v: number): string =>
+    Math.abs(v) >= 10000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v.toFixed(2);
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.label)}</span>` +
+        `<span style="flex:none;text-align:right"><b>${fmt(r.value)}</b> <span style="color:var(--text-dim)">(${escapeHtml(r.date)})</span></span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('FRED 最新观测（经中转取系列页，8 序列）')}${body}</div>`;
+}
+
+function coinglassSection(cg: CoinGlassSection): string {
+  if (!cg.symbols?.length) return '';
+  const usdB = (v: number | null): string => (v === null ? '—' : `$${(v / 1e9).toFixed(2)}B`);
+  const pct = (v: number | null): string => (v === null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`);
+  const pctColor = (v: number | null): string =>
+    v === null ? 'var(--text-dim)' : v >= 0 ? 'var(--success)' : 'var(--error)';
+  const body = cg.symbols
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="width:64px;flex:none"><b>${escapeHtml(r.symbol)}</b> <span style="color:var(--text-dim)">${escapeHtml(r.name)}</span></span>` +
+        `<span style="flex:none">${r.price === null ? '—' : `$${r.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`}</span>` +
+        `<span style="flex:none;text-align:right">OI ${usdB(r.oi)}</span>` +
+        `<span style="flex:none;text-align:right;color:${pctColor(r.oi24hPct)}">${pct(r.oi24hPct)}</span>` +
+        `<span style="flex:none;text-align:right;color:var(--text-dim)">费率 ${r.funding === null ? '—' : `${r.funding.toFixed(4)}%`}</span></div>`,
+    )
+    .join('');
+  const head =
+    `<div style="margin:2px 0 4px;font-size:${FS};color:var(--text)">全市场未平仓 <b>${usdB(cg.totalOi)}</b> ` +
+    `<span style="color:${pctColor(cg.oi24hPct)}">24h ${pct(cg.oi24hPct)}</span></div>`;
+  return `<div>${sectionTitle('CoinGlass 未平仓与资金费率（页面抓取）')}${head}${body}</div>`;
+}
+
 
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
@@ -435,7 +499,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -453,6 +517,8 @@ export class AggregatePanel extends Panel {
       ${s.coingecko ? coingeckoSection(s.coingecko) : ''}
       ${s.worldbank ? worldbankSection(s.worldbank) : ''}
       ${s.imf ? imfSection(s.imf) : ''}
+      ${s.fred ? fredSection(s.fred) : ''}
+      ${s.coinglass ? coinglassSection(s.coinglass) : ''}
       ${s.nasa ? nasaSection(s.nasa) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}

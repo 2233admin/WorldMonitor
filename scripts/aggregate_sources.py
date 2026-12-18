@@ -442,6 +442,79 @@ def fetch_imf():
 
 
 
+def _jina_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return resp.read().decode("utf-8-sig", "replace")
+
+
+FRED_SERIES = [
+    ("DGS10", "10年美债收益率%"),
+    ("DGS2", "2年美债收益率%"),
+    ("T10Y2Y", "10Y-2Y利差%"),
+    ("PAYEMS", "非农就业(千人,季调)"),
+    ("CPIAUCSL", "CPI指数(季调)"),
+    ("UNRATE", "失业率%(季调)"),
+    ("WALCL", "美联储总资产(百万,周)"),
+    ("M2SL", "M2货币供应(十亿美元,季调)"),
+]
+
+
+def fetch_fred():
+    # FRED needs its own route: fred.stlouisfed.org times out directly from this
+    # network, the reader refuses the CSV download (content-type), and DBnomics
+    # has no FRED provider. The series HTML page via r.jina.ai works and carries
+    # the latest observation in a stable "DATE: VALUE | Units..." line.
+    out = []
+    for sid, label in FRED_SERIES:
+        try:
+            text = _jina_text(f"https://r.jina.ai/https://fred.stlouisfed.org/series/{sid}")
+            m = re.search(r"(?m)^(\d{4}-\d{2}-\d{2}|[A-Z][a-z]{2} \d{4}):\s*([\d,]+(?:\.\d+)?)\s*\|", text)
+            if m:
+                out.append({"id": sid, "label": label, "date": m.group(1), "value": float(m.group(2).replace(",", ""))})
+        except Exception:
+            continue
+        time.sleep(1)
+    return out
+
+
+def fetch_coinglass():
+    # CoinGlass official API needs a key (401 "API key missing", probed 2026-12-18),
+    # but the open-interest page server-renders __NEXT_DATA__ with the full market
+    # summary and per-symbol rows, so plain HTTP scraping works without a browser.
+    req = urllib.request.Request(
+        "https://www.coinglass.com/open-interest",
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"},
+    )
+    with urllib.request.urlopen(req, timeout=40) as resp:
+        html = resp.read().decode("utf-8", "replace")
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+    if not m:
+        raise ValueError("CoinGlass __NEXT_DATA__ not found")
+    data = json.loads(m.group(1))
+    initial = data["props"]["pageProps"]["initial"]
+    market = initial["summary"]["market"]
+    rows = initial["markets"]["list"]
+    rows = sorted(rows, key=lambda r: r.get("openInterest") or 0, reverse=True)[:10]
+    return {
+        "totalOi": market.get("openInterest"),
+        "oi24hPct": market.get("oiH24Chain"),
+        "volUsd": market.get("volUsd"),
+        "vol24hPct": market.get("volH24Chain"),
+        "symbols": [
+            {
+                "symbol": r.get("symbol"),
+                "name": r.get("name"),
+                "price": r.get("price"),
+                "oi": r.get("openInterest"),
+                "oi24hPct": r.get("h24OiChangePercent"),
+                "funding": r.get("avgFundingRateByOi"),
+            }
+            for r in rows
+        ],
+    }
+
+
 def run(name, fn):
     try:
         return fn(), None
@@ -467,6 +540,8 @@ def main() -> int:
         "worldbank": fetch_worldbank,
         "nasa": fetch_nasa,
         "imf": fetch_imf,
+        "fred": fetch_fred,
+        "coinglass": fetch_coinglass,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -501,6 +576,8 @@ def main() -> int:
             "worldbank": "World Bank API v2 (FP.CPI.TOTL.ZG / NY.GDP.MKTP.KD.ZG / SL.UEM.TOTL.ZS, latest 2019-2026 per country; FRED-substitute, direct route slow ~60s)",
             "nasa": "NASA NeoWs feed (api.nasa.gov, DEMO_KEY shared quota, top 8 by diameter; degrades via run())",
             "imf": "IMF DataMapper via r.jina.ai (NGDP_RPCH / LUR / BCA_NGDPD all-countries, five majors, latest actual year <=2026, forecasts excluded; direct 403; CPI indicator empty via reader, covered by worldbank)",
+            "fred": "FRED series pages via r.jina.ai (DGS10/DGS2/T10Y2Y/PAYEMS/CPIAUCSL/UNRATE/WALCL/M2SL latest observation; loosened route: direct host timeout, reader refuses fredgraph.csv, DBnomics has no FRED provider — probed 2026-12-18)",
+            "coinglass": "CoinGlass open-interest page SSR __NEXT_DATA__ scrape (api.coinglass.com/open-api-v4 needs CG-API-KEY, probed 401; page JSON carries summary.market + markets.list per-symbol OI/funding, no browser needed)",
         },
         "sections": sections,
         "errors": errors,
