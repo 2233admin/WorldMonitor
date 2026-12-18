@@ -566,6 +566,32 @@ def fetch_fred():
                 out.append({"id": "M2SL", "label": labels["M2SL"], "date": f"{year}-{mon.get(name[:4] if name[:4] in mon else name[:3], '')}", "value": float(m2v)})
     except Exception:
         pass
+    # Keyed FRED direct fill: series the keyless routes missed this run get the
+    # official API value (same series id/unit). Key from repo .env, never logged.
+    import urllib.parse
+    try:
+        env_kv = dict(re.findall(r"^([A-Z0-9_]+)=(.*)$", (SCRIPT_DIR.parent / ".env").read_text(encoding="utf-8"), re.M))
+    except Exception:
+        env_kv = {}
+    fred_key = env_kv.get("FRED_API_KEY", "").strip()
+    if fred_key:
+        have = {r["id"] for r in out}
+        for sid, _lab in FRED_SERIES:
+            if sid in have or sid == "T10Y2Y":
+                continue
+            try:
+                q = urllib.parse.urlencode({"series_id": sid, "file_type": "json", "sort_order": "desc", "limit": 5, "api_key": fred_key})
+                with urllib.request.urlopen(f"https://api.stlouisfed.org/fred/series/observations?{q}", timeout=30) as resp:
+                    obs = json.load(resp).get("observations") or []
+                row = next((o for o in obs if o.get("value") not in (".", None, "")), None)
+                if row:
+                    out.append({"id": sid, "label": labels[sid], "source": "fred-api", "date": row.get("date", ""), "value": float(row["value"])})
+            except Exception:
+                continue
+        have = {r["id"] for r in out}
+        if "T10Y2Y" not in have and {"DGS10", "DGS2"} <= have:
+            by_id = {r["id"]: r for r in out}
+            out.append({"id": "T10Y2Y", "label": labels["T10Y2Y"], "source": "computed", "date": by_id["DGS10"].get("date", ""), "value": round(by_id["DGS10"]["value"] - by_id["DGS2"]["value"], 2)})
     got = {r["id"] for r in out}
     for sid in ("DGS10", "DGS2", "T10Y2Y", "M2SL"):
         if sid in got:
