@@ -12,10 +12,11 @@ Usage: python scripts/aggregate_sources.py
 """
 import json
 import urllib.request
+import urllib.parse
 import re
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from html.parser import HTMLParser
 
@@ -828,6 +829,16 @@ def fetch_arxiv():
 
 
 def fetch_github_trending():
+    # GitHub REST search (official, no key) first; the trending HTML page as fallback.
+    since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
+    try:
+        d = json.loads(fetch(f"https://api.github.com/search/repositories?q=created:%3E{since}&sort=stars&order=desc&per_page=10"))
+        api_out = [{"repo": it.get("full_name"), "starsToday": str(it.get("stargazers_count")), "desc": (it.get("description") or "")[:90]}
+                   for it in d.get("items") or [] if it.get("full_name")]
+        if api_out:
+            return api_out
+    except Exception:
+        pass
     req = urllib.request.Request(
         "https://github.com/trending?since=daily",
         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"},
@@ -1157,6 +1168,32 @@ def fetch_china_macro():
     # network; release pages stay as manual cross-check). M2/M1/social financing: parsed
     # from the PBOC monthly monetary report page (title link discovered via reader).
     out = {}
+    NBS_QUERY = "https://data.stats.gov.cn/dg/website/publicrelease/web/external/query?search={}&code=&pagenum=1&pageSize=100"
+    nbs = {}
+    for term, want in [
+        ("居民消费价格指数", {"cpi_same": "居民消费价格指数 (上年同月=100)", "cpi_seq": "居民消费价格指数 (上月=100)"}),
+        ("工业生产者出厂价格指数", {"ppi_same": "工业生产者出厂价格指数 (上年同月=100)"}),
+        ("制造业采购经理指数", {"pmi_make": "制造业采购经理指数 (%)", "pmi_nmake": "非制造业商务活动指数 (%)"}),
+        ("国内生产总值", {"gdp_idx": "国内生产总值指数 (上年同期=100) 累计值", "gdp_base": "国内生产总值累计值 (亿元)"}),
+    ]:
+        try:
+            d = json.loads(fetch(NBS_QUERY.format(urllib.parse.quote(term))))
+            for r in (d.get("data") or {}).get("data") or []:
+                if r.get("da_name") != "全国":
+                    continue
+                for k, exact in want.items():
+                    if k not in nbs and (r.get("show_name") or "").strip() == exact:
+                        nbs[k] = (r.get("dt_name"), float(r.get("value")))
+        except Exception:
+            continue
+    if "cpi_same" in nbs:
+        out["cpi"] = {"same": round(nbs["cpi_same"][1] - 100, 1), "seq": round(nbs["cpi_seq"][1] - 100, 1) if "cpi_seq" in nbs else None, "period": nbs["cpi_same"][0], "source": "nbs"}
+    if "ppi_same" in nbs:
+        out["ppi"] = {"same": round(nbs["ppi_same"][1] - 100, 1), "period": nbs["ppi_same"][0], "source": "nbs"}
+    if "pmi_make" in nbs:
+        out["pmi"] = {"make": nbs["pmi_make"][1], "nmake": nbs.get("pmi_nmake", (None, None))[1], "period": nbs["pmi_make"][0], "source": "nbs"}
+    if "gdp_idx" in nbs:
+        out["gdp"] = {"sum": round(nbs["gdp_idx"][1] - 100, 1), "base": nbs.get("gdp_base", (None, None))[1], "period": nbs["gdp_idx"][0], "source": "nbs"}
     try:
         d = json.loads(fetch("https://www.chinamoney.com.cn/ags/ms/cm-u-bk-currency/LprHis?lang=CN&startDate=2026-10-01&endDate=2026-12-18"))
         recs = d.get("records") or []
@@ -1175,7 +1212,7 @@ def fetch_china_macro():
             d = json.loads(fetch(
                 f"https://datacenter-web.eastmoney.com/api/data/v1/get?reportName={rpt}&columns=ALL&pageSize=1&pageNumber=1&sortColumns=REPORT_DATE&sortTypes=-1"))
             row = ((d.get("result") or {}).get("data") or [None])[0]
-            if row:
+            if row and key not in out:
                 vals = {k: row[v] for k, v in fields.items() if v and row.get(v) is not None}
                 if vals:
                     vals["period"] = row.get("TIME")
@@ -1606,7 +1643,7 @@ def main() -> int:
             "etfFlows": "CoinGlass BTC ETF flows via r.jina.ai reader (USD table; reader collapses cells so raw display tokens kept, Total = last column; official CoinGlass API needs key)",
             "hn": "Hacker News front page via Algolia search API (tags=front_page hitsPerPage=10, points/comments; no key)",
             "arxiv": "arXiv cs.AI newest via export.arxiv.org Atom API (submittedDate desc, max_results=8; no key)",
-            "github": "GitHub Trending daily HTML scrape (article.Box-row repo/stars-today/description, top 10; no key)",
+            "github": "GitHub REST search API (api.github.com, official, no key: repos created in the last 7 days by stars; starsToday carries total stars) with the Trending daily HTML scrape (article.Box-row) as fallback",
             "progress": "Our World in Data grapher CSVs (World latest row: life-expectancy / child-mortality / extreme-poverty-rate; per-indicator isolation)",
             "worldclock": "Local computation via zoneinfo (6 cities, generatedAt instant; no network)",
             "weatherNow": "China nationwide weather for 34 provincial-level cities: CMA weather.cma.cn station now/daily for 19 name-verified stations (source=cma) + Open-Meteo forecast batch for the rest (source=open-meteo); per-city last-good cache (weather-cache.json), meta.weatherNow freshness; no key",
@@ -1615,7 +1652,7 @@ def main() -> int:
             "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)",
             "digest": "Locally composed in main() from aggregated sections (first 4 news feeds x2 headlines + first 4 FRED latest values; template lines, no LLM, no extra network)",
             "cnMarkets": "Sina hq.sinajs.cn batch quotes, GBK + finance Referer required (probed 2026-12-18: no Referer -> 403; push2.eastmoney.com drops connection). A-share indices with turnover, HSI, CGB bond index/10Y ETF proxy, USDCNY onshore, SHFE/DCE main futures (change vs prev settle)",
-            "chinaMacro": "LPR from chinamoney LprHis JSON (direct); CPI/PPI/PMI/GDP from eastmoney datacenter reportName mirrors of NBS series (stats.gov.cn easyquery still 403s even with a home-page cookie, probed 2026-12-19); M2/M1/social financing parsed from the PBOC monthly monetary report page fetched directly from pbc.gov.cn (reader fallback); per-item last-good cache (china-macro-cache.json) + meta.chinaMacro",
+            "chinaMacro": "LPR from chinamoney LprHis JSON (direct); CPI/PPI/PMI/GDP from the official NBS data API (data.stats.gov.cn/dg/website/publicrelease/web/external/query, the endpoint the 国家数据 app itself uses; the old easyquery.htm is 403-blocked) with the eastmoney datacenter mirror as fallback; M2/M1/social financing parsed from the PBOC monthly monetary report page fetched directly from pbc.gov.cn (reader fallback); per-item last-good cache (china-macro-cache.json) + meta.chinaMacro",
             "cnNews": "Sina 7x24 live feed zhibo API (zhibo_id=152, 40 latest, official multi-label tags kept verbatim for downstream cleaning/training; last-good cache cn-news-cache.json + meta.cnNews; wallstcn SSL EOF, cls telegraph 404 probed)",
         },
         "sections": sections,
