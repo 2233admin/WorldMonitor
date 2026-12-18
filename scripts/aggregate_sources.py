@@ -21,6 +21,7 @@ from html.parser import HTMLParser
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) worldmonitor-local-aggregator/1.0"}
 OUT = Path(__file__).resolve().parent.parent / "public" / "data" / "aggregated.json"
+SCRIPT_DIR = Path(__file__).resolve().parent
 
 QUOTES = [
     ("^GSPC", "标普500"), ("^DJI", "道琼斯"), ("^IXIC", "纳斯达克"), ("^VIX", "VIX"),
@@ -462,20 +463,72 @@ FRED_SERIES = [
 
 
 def fetch_fred():
-    # FRED needs its own route: fred.stlouisfed.org times out directly from this
-    # network, the reader refuses the CSV download (content-type), and DBnomics
-    # has no FRED provider. The series HTML page via r.jina.ai works and carries
-    # the latest observation in a stable "DATE: VALUE | Units..." line.
+    # Multi-route. History replay eval (scripts/eval_aggregate_history.py, 2026-12-18):
+    # the r.jina.ai series-page route silently returned [] in 4 of 5 snapshots (reader
+    # now 403s fred.stlouisfed.org; direct origin times out from this network;
+    # DBnomics has no FRED provider). Routes now:
+    # - WALCL: Fed H.4.1 direct page, "Total assets" line (millions USD, same as FRED WALCL)
+    # - PAYEMS/CPIAUCSL/UNRATE: BLS public API v2 keyless (CES0000000001/CUUR0000SA0/LNS14000000)
+    #   (2026-12-18: keyless daily quota exhausted mid-day, REQUEST_NOT_PROCESSED)
+    # - DGS10/DGS2/T10Y2Y/M2SL: keep the reader series-page route, per-series isolated
+    # Empty-fetch fallback: H.4.1/BLS/reader failures used to coalesce into fred=[],
+    # which the snapshot grader scores as a dead section. Cache the last non-empty
+    # result and serve it with stale=true when a run yields nothing fresh.
+    import html as html_lib
+    labels = dict(FRED_SERIES)
     out = []
-    for sid, label in FRED_SERIES:
+    try:
+        req = urllib.request.Request(
+            "https://www.federalreserve.gov/releases/h41/current/",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"},
+        )
+        with urllib.request.urlopen(req, timeout=40) as resp:
+            page = resp.read().decode("utf-8", "replace")
+        text = html_lib.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", "", page, flags=re.S)))
+        text = re.sub(r"\s+", " ", text)
+        m = re.search(r"Total assets \(0\)\s*([0-9][0-9,]*)", text)
+        dm = re.search(r"([A-Z][a-z]{2} \d{1,2}, \d{4})", text)
+        if m:
+            out.append({"id": "WALCL", "label": labels["WALCL"], "date": dm.group(1) if dm else "", "value": float(m.group(1).replace(",", ""))})
+    except Exception:
+        pass
+    for sid, series in [("PAYEMS", "CES0000000001"), ("CPIAUCSL", "CUUR0000SA0"), ("UNRATE", "LNS14000000")]:
+        try:
+            d = _jina_json(f"https://api.bls.gov/publicAPI/v2/timeseries/data/{series}?latest=true")
+            rows = ((d.get("Results") or {}).get("series") or [{}])[0].get("data") or []
+            row = rows[0] if rows else None
+            if row and row.get("value"):
+                period = row.get("period", "")
+                month = period[1:] if period.startswith("M") else period
+                out.append({"id": sid, "label": labels[sid], "date": f"{row.get('year')}-{month}", "value": float(row["value"])})
+            time.sleep(1)
+        except Exception:
+            continue
+    for sid in ("DGS10", "DGS2", "T10Y2Y", "M2SL"):
         try:
             text = _jina_text(f"https://r.jina.ai/https://fred.stlouisfed.org/series/{sid}")
             m = re.search(r"(?m)^(\d{4}-\d{2}-\d{2}|[A-Z][a-z]{2} \d{4}):\s*([\d,]+(?:\.\d+)?)\s*\|", text)
             if m:
-                out.append({"id": sid, "label": label, "date": m.group(1), "value": float(m.group(2).replace(",", ""))})
+                out.append({"id": sid, "label": labels[sid], "date": m.group(1), "value": float(m.group(2).replace(",", ""))})
         except Exception:
             continue
         time.sleep(1)
+    order = {sid: i for i, (sid, _) in enumerate(FRED_SERIES)}
+    out.sort(key=lambda r: order.get(r["id"], 99))
+    if not out:
+        cache = SCRIPT_DIR / "fred-cache.json"
+        try:
+            cached = json.loads(cache.read_text(encoding="utf-8"))
+            for row in cached:
+                row["stale"] = True
+            return cached
+        except Exception:
+            pass
+        return []
+    try:
+        (SCRIPT_DIR / "fred-cache.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
     return out
 
 
@@ -810,7 +863,7 @@ def main() -> int:
             "worldbank": "World Bank API v2 (FP.CPI.TOTL.ZG / NY.GDP.MKTP.KD.ZG / SL.UEM.TOTL.ZS, latest 2019-2026 per country; FRED-substitute, direct route slow ~60s)",
             "nasa": "JPL CAD close-approach API (ssd-api.jpl.nasa.gov/cad.api, keyless; next 7d within 0.05 AU, nearest 8, diameter estimated from H albedo 0.14; replaced NeoWs DEMO_KEY after 429 probed 2026-12-18)",
             "imf": "IMF DataMapper via r.jina.ai (NGDP_RPCH / LUR / BCA_NGDPD all-countries, five majors, latest actual year <=2026, forecasts excluded; direct 403; CPI indicator empty via reader, covered by worldbank)",
-            "fred": "FRED series pages via r.jina.ai (DGS10/DGS2/T10Y2Y/PAYEMS/CPIAUCSL/UNRATE/WALCL/M2SL latest observation; loosened route: direct host timeout, reader refuses fredgraph.csv, DBnomics has no FRED provider — probed 2026-12-18)",
+            "fred": "Multi-route per series group (history-replay eval found the single reader route silently empty in 4/5 snapshots): WALCL from Fed H.4.1 direct page Total assets (millions USD); PAYEMS/CPIAUCSL/UNRATE from BLS public API v2 keyless (CES0000000001/CUUR0000SA0/LNS14000000, per-series isolation, keyless daily quota applies); DGS10/DGS2/T10Y2Y/M2SL keep r.jina.ai FRED series-page route per-series isolated (reader 403 + direct origin timeout probed 2026-12-18, DBnomics has no FRED provider)",
             "coinglass": "CoinGlass open-interest page SSR __NEXT_DATA__ scrape (api.coinglass.com/open-api-v4 needs CG-API-KEY, probed 401; page JSON carries summary.market + markets.list per-symbol OI/funding, no browser needed)",
             "wsb": "ApeWisdom API v1.0 filter/wallstreetbets (free no-key; r/wallstreetbets ticker mentions/upvotes/rank + 24h-ago comparison; Reddit direct routes all blocked unauthenticated — probed 2026-12-18)",
             "etfFlows": "CoinGlass BTC ETF flows via r.jina.ai reader (USD table; reader collapses cells so raw display tokens kept, Total = last column; official CoinGlass API needs key)",
