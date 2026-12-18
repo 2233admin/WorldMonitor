@@ -151,6 +151,7 @@ interface AggregatePayload {
     coingecko?: CoinGeckoRow[];
     worldbank?: WbRow[];
     nasa?: NasaRow[];
+    imf?: WbRow[];
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -387,6 +388,21 @@ function nasaSection(rows: NasaRow[]): string {
   return `<div>${sectionTitle('今日近地小行星（NASA，按直径前 8）')}${body}</div>`;
 }
 
+function imfSection(rows: WbRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="width:118px;flex:none;color:var(--text-dim)">${escapeHtml(r.indicator)}</span>` +
+        `<span style="width:52px;flex:none">${escapeHtml(r.country)}</span>` +
+        `<span style="flex:none;text-align:right"><b>${r.value}%</b> <span style="color:var(--text-dim)">(${escapeHtml(r.year)})</span></span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('IMF 宏观指标（最新实际年，预测年份已排除）')}${body}</div>`;
+}
+
+
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
 
@@ -419,7 +435,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -436,6 +452,7 @@ export class AggregatePanel extends Panel {
       ${s.quakes ? quakesSection(s.quakes) : ''}
       ${s.coingecko ? coingeckoSection(s.coingecko) : ''}
       ${s.worldbank ? worldbankSection(s.worldbank) : ''}
+      ${s.imf ? imfSection(s.imf) : ''}
       ${s.nasa ? nasaSection(s.nasa) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}

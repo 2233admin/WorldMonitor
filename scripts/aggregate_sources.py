@@ -405,6 +405,43 @@ def fetch_nasa():
     return out
 
 
+def _jina_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        text = resp.read().decode("utf-8-sig", "replace")
+    i = text.find("{")
+    return json.JSONDecoder().raw_decode(text[i:])[0]
+
+
+IMF_COUNTRIES = [("USA", "美国"), ("CHN", "中国"), ("JPN", "日本"), ("DEU", "德国"), ("GBR", "英国")]
+
+
+def fetch_imf():
+    # Via r.jina.ai reader (direct datamapper returns 403 from this network). The reader
+    # drops the country filter and returns all countries; pick the five majors and the
+    # latest actual year (<=2026), excluding IMF forecast years beyond it. The CPI
+    # indicator returns no values via the reader (probed 2026-12-18); inflation is
+    # already covered by the World Bank section.
+    out = []
+    indicators = [
+        ("NGDP_RPCH", "实际GDP增长%"),
+        ("LUR", "失业率%"),
+        ("BCA_NGDPD", "经常账户/GDP%"),
+    ]
+    for code, ilabel in indicators:
+        d = _jina_json(f"https://r.jina.ai/https://www.imf.org/external/datamapper/api/v1/{code}")
+        per = d.get("values", {}).get(code, {})
+        for cc, label in IMF_COUNTRIES:
+            series = per.get(cc, {})
+            years = [(int(y), v) for y, v in series.items() if v is not None and int(y) <= 2026]
+            if years:
+                y, v = max(years)
+                out.append({"indicator": ilabel, "country": label, "year": str(y), "value": round(v, 2)})
+    return out
+
+
+
+
 def run(name, fn):
     try:
         return fn(), None
@@ -429,6 +466,7 @@ def main() -> int:
         "coingecko": fetch_coingecko,
         "worldbank": fetch_worldbank,
         "nasa": fetch_nasa,
+        "imf": fetch_imf,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -462,6 +500,7 @@ def main() -> int:
             "coingecko": "CoinGecko public markets API (top 10 by market cap, no key; free-tier rate limit degrades via run())",
             "worldbank": "World Bank API v2 (FP.CPI.TOTL.ZG / NY.GDP.MKTP.KD.ZG / SL.UEM.TOTL.ZS, latest 2019-2026 per country; FRED-substitute, direct route slow ~60s)",
             "nasa": "NASA NeoWs feed (api.nasa.gov, DEMO_KEY shared quota, top 8 by diameter; degrades via run())",
+            "imf": "IMF DataMapper via r.jina.ai (NGDP_RPCH / LUR / BCA_NGDPD all-countries, five majors, latest actual year <=2026, forecasts excluded; direct 403; CPI indicator empty via reader, covered by worldbank)",
         },
         "sections": sections,
         "errors": errors,
