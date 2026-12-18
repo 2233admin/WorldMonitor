@@ -47,6 +47,10 @@ RSS_FEEDS = [
     ("SCMP", "https://www.scmp.com/rss/91/feed"),
     ("OilPrice", "https://oilprice.com/rss/main"),
     ("Mining.com", "https://www.mining.com/feed/"),
+    ("BBC Europe", "https://feeds.bbci.co.uk/news/world/europe/rss.xml"),
+    ("BBC Middle East", "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml"),
+    ("BBC Asia", "https://feeds.bbci.co.uk/news/world/asia/rss.xml"),
+    ("BBC US&Canada", "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml"),
 ]
 
 YIELDS = [("^IRX", "13周美债"), ("^FVX", "5年美债"), ("^TNX", "10年美债"), ("^TYX", "30年美债")]
@@ -378,31 +382,26 @@ def fetch_worldbank():
 
 
 def fetch_nasa():
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    url = f"https://api.nasa.gov/neo/rest/v1/feed?start_date={today}&end_date={today}&api_key=DEMO_KEY"
-    req = urllib.request.Request(url, headers={"User-Agent": "worldmonitor-local aggregator"})
-    with urllib.request.urlopen(req, timeout=35) as resp:
-        data = json.loads(resp.read().decode("utf-8", "replace"))
-    objs = []
-    for day in data.get("near_earth_objects", {}).values():
-        objs.extend(day)
-    def diam(o):
-        try:
-            return o["estimated_diameter"]["kilometers"]["estimated_diameter_max"]
-        except Exception:
-            return 0
-    objs.sort(key=diam, reverse=True)
+    # JPL CAD (keyless): close approaches next 7 days within 0.05 AU, nearest 8.
+    # NeoWs DEMO_KEY shared quota exhausted (429 and no-key 403 probed 2026-12-18); diameter estimated from H assuming albedo 0.14.
+    import math
+    from datetime import timedelta
+    now = datetime.now(timezone.utc)
+    url = f"https://ssd-api.jpl.nasa.gov/cad.api?dist-max=0.05&date-min={now.strftime('%Y-%m-%d')}&date-max={(now + timedelta(days=7)).strftime('%Y-%m-%d')}"
+    d = _jina_json(url)
+    fields = d.get("fields") or []
+    rows = [dict(zip(fields, r)) for r in d.get("data", [])]
+    rows.sort(key=lambda r: float(r.get("dist") or 9))
     out = []
-    for o in objs[:8]:
-        ca = (o.get("close_approach_data") or [{}])[0]
-        md = (ca.get("miss_distance") or {}).get("kilometers")
-        rv = (ca.get("relative_velocity") or {}).get("kilometers_per_second")
+    for r in rows[:8]:
+        h = float(r.get("h") or 25)
+        diam_km = 1329 / math.sqrt(0.14) * 10 ** (-0.2 * h)
         out.append({
-            "name": o.get("name", ""),
-            "diameterKm": round(diam(o), 3),
-            "hazardous": bool(o.get("is_potentially_hazardous_asteroid")),
-            "missKm": round(float(md)) if md else None,
-            "velocityKms": round(float(rv), 1) if rv else None,
+            "name": r.get("des", ""),
+            "diameterKm": round(diam_km, 3),
+            "hazardous": diam_km >= 0.14,
+            "missKm": round(float(r.get("dist") or 0) * 149597870.7),
+            "velocityKms": round(float(r.get("v_rel") or 0), 1) or None,
         })
     return out
 
@@ -675,6 +674,65 @@ def run(name, fn):
         return None, f"{type(e).__name__}: {e}"
 
 
+WEATHER_CITIES = [
+    ("北京", 39.9, 116.4), ("上海", 31.23, 121.47), ("东京", 35.68, 139.69),
+    ("伦敦", 51.5, -0.12), ("纽约", 40.71, -74.0), ("洛杉矶", 34.05, -118.24),
+]
+WMO_LABELS = {0: "晴", 1: "晴间多云", 2: "多云", 3: "阴", 45: "雾", 48: "雾凇", 51: "小毛毛雨", 53: "毛毛雨", 55: "密毛毛雨", 61: "小雨", 63: "中雨", 65: "大雨", 71: "小雪", 73: "中雪", 75: "大雪", 80: "阵雨", 81: "阵雨", 82: "暴雨", 95: "雷暴"}
+
+
+def fetch_weather_now():
+    out = []
+    for city, lat, lon in WEATHER_CITIES:
+        try:
+            d = _jina_json(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,weather_code,wind_speed_10m&timezone=UTC")
+        except Exception:
+            continue
+        cur = d.get("current") or {}
+        if "temperature_2m" in cur:
+            code = cur.get("weather_code")
+            out.append({"city": city, "temp": cur["temperature_2m"], "label": WMO_LABELS.get(code, str(code)), "wind": cur.get("wind_speed_10m")})
+    return out
+
+
+def fetch_air_quality():
+    out = []
+    for city, lat, lon in [("北京", 39.9, 116.4), ("上海", 31.23, 121.47), ("德里", 28.61, 77.2), ("洛杉矶", 34.05, -118.24)]:
+        try:
+            d = _jina_json(f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lon}&current=us_aqi,pm2_5")
+        except Exception:
+            continue
+        cur = d.get("current") or {}
+        if "us_aqi" in cur:
+            out.append({"city": city, "aqi": cur.get("us_aqi"), "pm25": cur.get("pm2_5")})
+    return out
+
+
+def fetch_disasters():
+    d = _jina_json("https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=8")
+    out = []
+    for e in d.get("events", [])[:8]:
+        cats = e.get("categories") or []
+        geom = (e.get("geometry") or [{}])[0]
+        title = (e.get("title") or "").strip()
+        if title:
+            out.append({"title": title, "category": (cats[0].get("title") if cats else ""), "date": (geom.get("date") or "")[:10]})
+    return out
+
+
+def fetch_service_status():
+    out = []
+    for name, url in [("GitHub", "https://www.githubstatus.com/api/v2/status.json"), ("Cloudflare", "https://www.cloudflarestatus.com/api/v2/status.json")]:
+        try:
+            d = _jina_json(url)
+        except Exception:
+            continue
+        st = d.get("status") or {}
+        if st:
+            out.append({"name": name, "indicator": st.get("indicator", ""), "desc": st.get("description", "")})
+    return out
+
+
 def main() -> int:
     sections = {}
     errors = {}
@@ -702,16 +760,23 @@ def main() -> int:
         "github": fetch_github_trending,
         "progress": fetch_progress,
         "worldclock": fetch_worldclock,
+        "weatherNow": fetch_weather_now,
+        "airQuality": fetch_air_quality,
+        "disasters": fetch_disasters,
+        "serviceStatus": fetch_service_status,
     }
-    for key, fn in jobs.items():
-        value, err = run(key, fn)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        results = list(ex.map(lambda kv: (kv[0], run(kv[0], kv[1])), jobs.items()))
+    for key, (value, err) in results:
         if err:
             errors[key] = err
         else:
             sections[key] = value
     news = []
-    for name, url in RSS_FEEDS:
-        items, err = run(name, lambda u=url: fetch_rss(name, u))
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        rss_results = list(ex.map(lambda nu: (nu[0], run(nu[0], lambda u=nu[1]: fetch_rss(nu[0], u))), RSS_FEEDS))
+    for name, (items, err) in rss_results:
         if err:
             errors[name] = err
         elif items:
@@ -734,7 +799,7 @@ def main() -> int:
             "quakes": "USGS earthquake GeoJSON feed (4.5+ past month, top 15 by magnitude)",
             "coingecko": "CoinGecko public markets API (top 10 by market cap, no key; free-tier rate limit degrades via run())",
             "worldbank": "World Bank API v2 (FP.CPI.TOTL.ZG / NY.GDP.MKTP.KD.ZG / SL.UEM.TOTL.ZS, latest 2019-2026 per country; FRED-substitute, direct route slow ~60s)",
-            "nasa": "NASA NeoWs feed (api.nasa.gov, DEMO_KEY shared quota, top 8 by diameter; degrades via run())",
+            "nasa": "JPL CAD close-approach API (ssd-api.jpl.nasa.gov/cad.api, keyless; next 7d within 0.05 AU, nearest 8, diameter estimated from H albedo 0.14; replaced NeoWs DEMO_KEY after 429 probed 2026-12-18)",
             "imf": "IMF DataMapper via r.jina.ai (NGDP_RPCH / LUR / BCA_NGDPD all-countries, five majors, latest actual year <=2026, forecasts excluded; direct 403; CPI indicator empty via reader, covered by worldbank)",
             "fred": "FRED series pages via r.jina.ai (DGS10/DGS2/T10Y2Y/PAYEMS/CPIAUCSL/UNRATE/WALCL/M2SL latest observation; loosened route: direct host timeout, reader refuses fredgraph.csv, DBnomics has no FRED provider — probed 2026-12-18)",
             "coinglass": "CoinGlass open-interest page SSR __NEXT_DATA__ scrape (api.coinglass.com/open-api-v4 needs CG-API-KEY, probed 401; page JSON carries summary.market + markets.list per-symbol OI/funding, no browser needed)",
@@ -745,6 +810,10 @@ def main() -> int:
             "github": "GitHub Trending daily HTML scrape (article.Box-row repo/stars-today/description, top 10; no key)",
             "progress": "Our World in Data grapher CSVs (World latest row: life-expectancy / child-mortality / extreme-poverty-rate; per-indicator isolation)",
             "worldclock": "Local computation via zoneinfo (6 cities, generatedAt instant; no network)",
+            "weatherNow": "Open-Meteo forecast API current weather for 6 cities (temperature_2m/weather_code mapped to CN labels/wind_speed_10m; per-city isolation, no key)",
+            "airQuality": "Open-Meteo air-quality API (us_aqi/pm2_5 current) for Beijing/Shanghai/Delhi/Los Angeles; per-city isolation, no key",
+            "disasters": "NASA EONET events API status=open&limit=8 (title/category/first geometry date; no key)",
+            "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)",
         },
         "sections": sections,
         "errors": errors,

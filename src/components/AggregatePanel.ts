@@ -212,6 +212,31 @@ interface ClockRow {
   date: string;
 }
 
+interface WeatherRow {
+  city: string;
+  temp: number;
+  label: string;
+  wind: number | null;
+}
+
+interface AqRow {
+  city: string;
+  aqi: number | null;
+  pm25: number | null;
+}
+
+interface DisasterRow {
+  title: string;
+  category: string;
+  date: string;
+}
+
+interface StatusRow {
+  name: string;
+  indicator: string;
+  desc: string;
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -238,6 +263,10 @@ interface AggregatePayload {
     github?: GhRow[];
     progress?: ProgressRow[];
     worldclock?: ClockRow[];
+    weatherNow?: WeatherRow[];
+    airQuality?: AqRow[];
+    disasters?: DisasterRow[];
+    serviceStatus?: StatusRow[];
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -471,7 +500,7 @@ function nasaSection(rows: NasaRow[]): string {
         `<span style="flex:none;color:var(--text-dim)">Ø${r.diameterKm}km${r.velocityKms !== null ? ` · ${r.velocityKms}km/s` : ''}</span></div>`,
     )
     .join('');
-  return `<div>${sectionTitle('今日近地小行星（NASA，按直径前 8）')}${body}</div>`;
+  return `<div>${sectionTitle('未来7日近地小行星（JPL CAD，按距离前 8）')}${body}</div>`;
 }
 
 function imfSection(rows: WbRow[]): string {
@@ -632,6 +661,55 @@ function clockSection(rows: ClockRow[]): string {
   return `<div>${sectionTitle('世界时钟（本地计算）')}<div>${body}</div></div>`;
 }
 
+function weatherNowSection(rows: WeatherRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<span style="display:inline-block;margin:2px 8px 2px 0;font-size:${FS};color:var(--text)">${escapeHtml(r.city)} <b>${r.temp}°</b> ${escapeHtml(r.label)} <span style="color:var(--text-dim)">风${r.wind ?? '-'}km/h</span></span>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('六城天气（Open-Meteo 实时）')}<div>${body}</div></div>`;
+}
+
+function airQualitySection(rows: AqRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<span style="display:inline-block;margin:2px 8px 2px 0;font-size:${FS};color:var(--text)">${escapeHtml(r.city)} AQI <b>${r.aqi ?? '-'}</b> <span style="color:var(--text-dim)">PM2.5 ${r.pm25 ?? '-'}</span></span>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('空气质量（Open-Meteo）')}<div>${body}</div></div>`;
+}
+
+function disastersSection(rows: DisasterRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:none;color:var(--text-dim)">${escapeHtml(r.date)}</span>` +
+        `<span style="flex:none;color:var(--error)">${escapeHtml(r.category)}</span>` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.title)}</span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('全球自然灾害事件（NASA EONET）')}${body}</div>`;
+}
+
+function serviceStatusSection(rows: StatusRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:none"><b>${escapeHtml(r.name)}</b></span>` +
+        `<span style="flex:none;color:${r.indicator === 'none' ? 'var(--success)' : 'var(--error)'}">${escapeHtml(r.desc)}</span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('服务状态（GitHub/Cloudflare）')}${body}</div>`;
+}
+
 
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
@@ -665,7 +743,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.wsb?.length ?? 0) + (s.etfFlows?.rows.length ?? 0) + (s.hn?.length ?? 0) + (s.arxiv?.length ?? 0) + (s.github?.length ?? 0) + (s.progress?.length ?? 0) + (s.worldclock?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.wsb?.length ?? 0) + (s.etfFlows?.rows.length ?? 0) + (s.hn?.length ?? 0) + (s.arxiv?.length ?? 0) + (s.github?.length ?? 0) + (s.progress?.length ?? 0) + (s.worldclock?.length ?? 0) + (s.weatherNow?.length ?? 0) + (s.airQuality?.length ?? 0) + (s.disasters?.length ?? 0) + (s.serviceStatus?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -692,6 +770,10 @@ export class AggregatePanel extends Panel {
       ${s.github ? githubSection(s.github) : ''}
       ${s.progress ? progressSection(s.progress) : ''}
       ${s.worldclock ? clockSection(s.worldclock) : ''}
+      ${s.weatherNow ? weatherNowSection(s.weatherNow) : ''}
+      ${s.airQuality ? airQualitySection(s.airQuality) : ''}
+      ${s.disasters ? disastersSection(s.disasters) : ''}
+      ${s.serviceStatus ? serviceStatusSection(s.serviceStatus) : ''}
       ${s.nasa ? nasaSection(s.nasa) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T05:04:07.080018+00:00",
+ "generatedAt": "2026-12-18T07:44:41.427761+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
@@ -14,7 +14,7 @@
   "quakes": "USGS earthquake GeoJSON feed (4.5+ past month, top 15 by magnitude)",
   "coingecko": "CoinGecko public markets API (top 10 by market cap, no key; free-tier rate limit degrades via run())",
   "worldbank": "World Bank API v2 (FP.CPI.TOTL.ZG / NY.GDP.MKTP.KD.ZG / SL.UEM.TOTL.ZS, latest 2019-2026 per country; FRED-substitute, direct route slow ~60s)",
-  "nasa": "NASA NeoWs feed (api.nasa.gov, DEMO_KEY shared quota, top 8 by diameter; degrades via run())",
+  "nasa": "JPL CAD close-approach API (ssd-api.jpl.nasa.gov/cad.api, keyless; next 7d within 0.05 AU, nearest 8, diameter estimated from H albedo 0.14; replaced NeoWs DEMO_KEY after 429 probed 2026-12-18)",
   "imf": "IMF DataMapper via r.jina.ai (NGDP_RPCH / LUR / BCA_NGDPD all-countries, five majors, latest actual year <=2026, forecasts excluded; direct 403; CPI indicator empty via reader, covered by worldbank)",
   "fred": "FRED series pages via r.jina.ai (DGS10/DGS2/T10Y2Y/PAYEMS/CPIAUCSL/UNRATE/WALCL/M2SL latest observation; loosened route: direct host timeout, reader refuses fredgraph.csv, DBnomics has no FRED provider — probed 2026-12-18)",
   "coinglass": "CoinGlass open-interest page SSR __NEXT_DATA__ scrape (api.coinglass.com/open-api-v4 needs CG-API-KEY, probed 401; page JSON carries summary.market + markets.list per-symbol OI/funding, no browser needed)",
@@ -24,7 +24,11 @@
   "arxiv": "arXiv cs.AI newest via export.arxiv.org Atom API (submittedDate desc, max_results=8; no key)",
   "github": "GitHub Trending daily HTML scrape (article.Box-row repo/stars-today/description, top 10; no key)",
   "progress": "Our World in Data grapher CSVs (World latest row: life-expectancy / child-mortality / extreme-poverty-rate; per-indicator isolation)",
-  "worldclock": "Local computation via zoneinfo (6 cities, generatedAt instant; no network)"
+  "worldclock": "Local computation via zoneinfo (6 cities, generatedAt instant; no network)",
+  "weatherNow": "Open-Meteo forecast API current weather for 6 cities (temperature_2m/weather_code mapped to CN labels/wind_speed_10m; per-city isolation, no key)",
+  "airQuality": "Open-Meteo air-quality API (us_aqi/pm2_5 current) for Beijing/Shanghai/Delhi/Los Angeles; per-city isolation, no key",
+  "disasters": "NASA EONET events API status=open&limit=8 (title/category/first geometry date; no key)",
+  "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)"
  },
  "sections": {
   "quotes": [
@@ -59,23 +63,23 @@
    {
     "symbol": "^HSI",
     "label": "恒生指数",
-    "price": 22054.65,
+    "price": 21953.7,
     "prevClose": 22227.41,
-    "changePct": -0.78
+    "changePct": -1.23
    },
    {
     "symbol": "000001.SS",
     "label": "上证指数",
-    "price": 3626.22,
+    "price": 3619.74,
     "prevClose": 3632.585,
-    "changePct": -0.18
+    "changePct": -0.35
    },
    {
     "symbol": "^N225",
     "label": "日经225",
-    "price": 60456.32,
+    "price": 60482.35,
     "prevClose": 58683.56,
-    "changePct": 3.02
+    "changePct": 3.07
    },
    {
     "symbol": "AAPL",
@@ -101,44 +105,44 @@
    {
     "symbol": "0700.HK",
     "label": "腾讯",
-    "price": 340.8,
+    "price": 339.8,
     "prevClose": 347.2,
-    "changePct": -1.84
+    "changePct": -2.13
    },
    {
     "symbol": "9988.HK",
     "label": "阿里巴巴",
-    "price": 81.0,
+    "price": 80.85,
     "prevClose": 84.4,
-    "changePct": -4.03
+    "changePct": -4.21
    },
    {
     "symbol": "EURUSD=X",
     "label": "欧元/美元",
-    "price": 1.0733,
+    "price": 1.0722,
     "prevClose": 1.0785,
-    "changePct": -0.48
+    "changePct": -0.58
    },
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.067,
+    "price": 161.226,
     "prevClose": 161.41,
-    "changePct": -0.21
+    "changePct": -0.11
    },
    {
     "symbol": "USDCNY=X",
     "label": "美元/人民币",
-    "price": 6.705,
+    "price": 6.7042,
     "prevClose": 6.6781,
-    "changePct": 0.4
+    "changePct": 0.39
    },
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3688.7,
+    "price": 3690.0,
     "prevClose": 3689.6,
-    "changePct": -0.02
+    "changePct": 0.01
    },
    {
     "symbol": "CL=F",
@@ -150,37 +154,37 @@
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 44595.35,
+    "price": 44724.7,
     "prevClose": 45696.64,
-    "changePct": -2.41
+    "changePct": -2.13
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1425.85,
+    "price": 1427.56,
     "prevClose": 1383.4368,
-    "changePct": 3.07
+    "changePct": 3.19
    },
    {
     "symbol": "NG=F",
     "label": "天然气",
-    "price": 3.608,
+    "price": 3.601,
     "prevClose": 3.939,
-    "changePct": -8.4
+    "changePct": -8.58
    },
    {
     "symbol": "HG=F",
     "label": "铜",
-    "price": 5.453,
+    "price": 5.461,
     "prevClose": 5.235,
-    "changePct": 4.16
+    "changePct": 4.32
    },
    {
     "symbol": "SI=F",
     "label": "白银",
-    "price": 42.885,
+    "price": 42.91,
     "prevClose": 41.73,
-    "changePct": 2.77
+    "changePct": 2.83
    }
   ],
   "ecbFx": {
@@ -197,6 +201,11 @@
    }
   },
   "fearGreed": [
+   {
+    "value": 10,
+    "label": "Extreme Fear",
+    "date": "1797552000"
+   },
    {
     "value": 8,
     "label": "Extreme Fear",
@@ -226,53 +235,48 @@
     "value": 7,
     "label": "Extreme Fear",
     "date": "1797033600"
-   },
-   {
-    "value": 5,
-    "label": "Extreme Fear",
-    "date": "1796947200"
    }
   ],
   "polymarket": [
    {
     "question": "Will Katie Britt win the 2028 Republican presidential nomination?",
     "yesPct": 0.2,
-    "volume24hr": 998987.090666
+    "volume24hr": 1001084.385333
    },
    {
     "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
     "yesPct": 82.5,
-    "volume24hr": 676387.650912
-   },
-   {
-    "question": "Hurricanes vs. Utah",
-    "yesPct": null,
-    "volume24hr": 430949.384477
-   },
-   {
-    "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
-    "yesPct": 1.5,
-    "volume24hr": 345283.015086
+    "volume24hr": 677721.57756
    },
    {
     "question": "Trump out as President before 2027?",
     "yesPct": 0.4,
-    "volume24hr": 304531.787923
+    "volume24hr": 272720.866755
+   },
+   {
+    "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
+    "yesPct": 1.1,
+    "volume24hr": 240432.48946
    },
    {
     "question": "Will the U.S. invade Cuba in 2026?",
-    "yesPct": 3.0,
-    "volume24hr": 225609.261747
+    "yesPct": 3.5,
+    "volume24hr": 219331.150242
    },
    {
-    "question": "Spread: Oregon Ducks (-15.5)",
-    "yesPct": null,
-    "volume24hr": 213016.80899
+    "question": "Will Kamala Harris win the 2028 Democratic presidential nomination?",
+    "yesPct": 5.0,
+    "volume24hr": 200414.309828
    },
    {
-    "question": "W50 Tauranga: Yuki Naito vs Astra Sharma",
-    "yesPct": null,
-    "volume24hr": 205935.654779
+    "question": "Will the Fed increase interest rates by 50+ bps after the January 2027 meeting?",
+    "yesPct": 0.9,
+    "volume24hr": 195509.967085
+   },
+   {
+    "question": "Will there be no change in Fed interest rates after the January 2027 meeting?",
+    "yesPct": 16.5,
+    "volume24hr": 182732.274277
    }
   ],
   "macro": {
@@ -734,64 +738,64 @@
    {
     "symbol": "USDT",
     "name": "Tether",
-    "price": 0.9985,
-    "circulating": 171397533504.51205,
+    "price": 0.99864,
+    "circulating": 171421565206.7055,
     "change1dPct": -0.02,
     "change7dPct": -0.38
    },
    {
     "symbol": "USDC",
     "name": "USD Coin",
-    "price": 0.9997680672,
-    "circulating": 69227334564.70357,
-    "change1dPct": 0.12,
-    "change7dPct": -0.53
+    "price": 0.9998134019999999,
+    "circulating": 69296622616.15842,
+    "change1dPct": 0.22,
+    "change7dPct": -0.44
    },
    {
     "symbol": "USDe",
     "name": "Ethena USDe",
-    "price": 0.9995883390000002,
-    "circulating": 4697164105.477268,
-    "change1dPct": -0.13,
-    "change7dPct": 2.14
+    "price": 0.9996500300000001,
+    "circulating": 4700155235.638051,
+    "change1dPct": -0.07,
+    "change7dPct": 2.2
    },
    {
     "symbol": "USDS",
     "name": "Sky Dollar",
-    "price": 0.9997880370000002,
-    "circulating": 4410032257.7536,
-    "change1dPct": 0.34,
-    "change7dPct": 9.12
+    "price": 0.9999,
+    "circulating": 4418225579.859926,
+    "change1dPct": 0.52,
+    "change7dPct": 9.31
    },
    {
     "symbol": "DAI",
     "name": "Dai",
-    "price": 0.9999832575313459,
-    "circulating": 3572755314.311217,
-    "change1dPct": -0.06,
-    "change7dPct": -0.11
+    "price": 1.0000665405176468,
+    "circulating": 3573449995.4597344,
+    "change1dPct": -0.05,
+    "change7dPct": -0.1
    },
    {
     "symbol": "RLUSD",
     "name": "Ripple USD",
-    "price": 0.9998878860000001,
-    "circulating": 2941857694.62273,
-    "change1dPct": 2.22,
-    "change7dPct": -1.33
+    "price": 0.9999382320000001,
+    "circulating": 2953005142.5493517,
+    "change1dPct": 2.6,
+    "change7dPct": -0.96
    },
    {
     "symbol": "USDG",
     "name": "Global Dollar",
-    "price": 0.9996881880000001,
-    "circulating": 2586923169.2072363,
+    "price": 0.999838368,
+    "circulating": 2587311794.5068192,
     "change1dPct": 0.37,
     "change7dPct": 2.91
    },
    {
     "symbol": "PYUSD",
     "name": "PayPal USD",
-    "price": 0.99948849,
-    "circulating": 2548074676.4798336,
+    "price": 0.9995387759999999,
+    "circulating": 2548202876.5366874,
     "change1dPct": 0.48,
     "change7dPct": 2.53
    }
@@ -927,6 +931,13 @@
    },
    {
     "mag": 5.9,
+    "place": "76 km SSW of Ende, Indonesia",
+    "time": "12-18 07:06",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u6yx",
+    "tsunami": 0
+   },
+   {
+    "mag": 5.9,
     "place": "western Indian-Antarctic Ridge",
     "time": "12-09 14:49",
     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000uh7x",
@@ -937,13 +948,6 @@
     "place": "Balleny Islands region",
     "time": "11-25 01:38",
     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000udd1",
-    "tsunami": 0
-   },
-   {
-    "mag": 5.9,
-    "place": "89 km WNW of San Juan, Peru",
-    "time": "11-18 06:07",
-    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tyy8",
     "tsunami": 0
    },
    {
@@ -958,72 +962,72 @@
    {
     "symbol": "BTC",
     "name": "Bitcoin",
-    "price": 44578,
-    "change24hPct": -0.87159,
-    "marketCap": 897088419980
+    "price": 44807,
+    "change24hPct": -0.8187,
+    "marketCap": 901718146977
    },
    {
     "symbol": "ETH",
     "name": "Ethereum",
-    "price": 1425.24,
-    "change24hPct": 2.14695,
-    "marketCap": 174302552531
+    "price": 1428.44,
+    "change24hPct": 1.51676,
+    "marketCap": 174725296912
    },
    {
     "symbol": "USDT",
     "name": "Tether",
-    "price": 0.998845,
-    "change24hPct": -0.02316,
-    "marketCap": 171526307690
+    "price": 0.998901,
+    "change24hPct": -0.024,
+    "marketCap": 171535286186
    },
    {
     "symbol": "USDC",
     "name": "USDC",
-    "price": 0.99942,
-    "change24hPct": -0.01971,
-    "marketCap": 69239682153
+    "price": 0.999432,
+    "change24hPct": -0.01169,
+    "marketCap": 69321144294
    },
    {
     "symbol": "BNB",
     "name": "BNB",
-    "price": 432.14,
-    "change24hPct": -0.20478,
-    "marketCap": 56825613907
+    "price": 432.35,
+    "change24hPct": -0.48059,
+    "marketCap": 56854639891
    },
    {
     "symbol": "XRP",
     "name": "XRP",
-    "price": 0.76139,
-    "change24hPct": 2.37534,
-    "marketCap": 48535628527
+    "price": 0.761008,
+    "change24hPct": 0.69582,
+    "marketCap": 48506365243
    },
    {
     "symbol": "SOL",
     "name": "Solana",
-    "price": 55.45,
-    "change24hPct": -0.06523,
-    "marketCap": 33025365581
+    "price": 55.6,
+    "change24hPct": -0.96231,
+    "marketCap": 33112156506
    },
    {
     "symbol": "FIGR_HELOC",
     "name": "Figure Heloc",
     "price": 1.014,
-    "change24hPct": 0.9776,
-    "marketCap": 28704975385
+    "change24hPct": -3.14131,
+    "marketCap": 28704804618
    },
    {
     "symbol": "TRX",
     "name": "TRON",
-    "price": 0.279375,
-    "change24hPct": -0.05511,
-    "marketCap": 26566044779
+    "price": 0.280129,
+    "change24hPct": 0.37448,
+    "marketCap": 26639437059
    },
    {
     "symbol": "HYPE",
     "name": "Hyperliquid",
-    "price": 63.01,
-    "change24hPct": -4.34973,
-    "marketCap": 14965088881
+    "price": 63.54,
+    "change24hPct": -3.35255,
+    "marketCap": 14955843771
    }
   ],
   "worldbank": [
@@ -1120,53 +1124,60 @@
   ],
   "nasa": [
    {
-    "name": "(2018 LG16)",
-    "diameterKm": 0.583,
-    "hazardous": true,
-    "missKm": 19931999,
-    "velocityKms": 14.3
+    "name": "2026 XC10",
+    "diameterKm": 0.015,
+    "hazardous": false,
+    "missKm": 2123996,
+    "velocityKms": 7.3
    },
    {
-    "name": "(2015 BF4)",
-    "diameterKm": 0.472,
+    "name": "2026 XS9",
+    "diameterKm": 0.056,
     "hazardous": false,
-    "missKm": 35364910,
-    "velocityKms": 4.4
+    "missKm": 2399420,
+    "velocityKms": 13.0
    },
    {
-    "name": "(2012 AW)",
-    "diameterKm": 0.234,
+    "name": "2026 YG",
+    "diameterKm": 0.014,
     "hazardous": false,
-    "missKm": 63346274,
-    "velocityKms": 10.4
+    "missKm": 3132822,
+    "velocityKms": 7.4
    },
    {
-    "name": "(2017 NR6)",
-    "diameterKm": 0.218,
+    "name": "2026 YF",
+    "diameterKm": 0.011,
     "hazardous": false,
-    "missKm": 37341420,
-    "velocityKms": 10.7
+    "missKm": 3222654,
+    "velocityKms": 9.4
    },
    {
-    "name": "(2015 YG)",
-    "diameterKm": 0.131,
+    "name": "2026 XE5",
+    "diameterKm": 0.02,
     "hazardous": false,
-    "missKm": 19028881,
-    "velocityKms": 11.8
+    "missKm": 3481688,
+    "velocityKms": 7.7
    },
    {
-    "name": "(2017 XQ60)",
-    "diameterKm": 0.075,
+    "name": "2026 XT6",
+    "diameterKm": 0.021,
     "hazardous": false,
-    "missKm": 20725243,
-    "velocityKms": 17.5
+    "missKm": 5113925,
+    "velocityKms": 7.2
    },
    {
-    "name": "(2016 JX24)",
-    "diameterKm": 0.049,
+    "name": "2026 XW2",
+    "diameterKm": 0.034,
     "hazardous": false,
-    "missKm": 44199682,
-    "velocityKms": 9.8
+    "missKm": 5130566,
+    "velocityKms": 13.1
+   },
+   {
+    "name": "2026 XJ9",
+    "diameterKm": 0.028,
+    "hazardous": false,
+    "missKm": 5873068,
+    "velocityKms": 7.5
    }
   ],
   "imf": [
@@ -1263,90 +1274,90 @@
   ],
   "fred": [],
   "coinglass": {
-   "totalOi": 93486475198,
-   "oi24hPct": 0.31,
-   "volUsd": 195378431581,
-   "vol24hPct": 1.1,
+   "totalOi": 93970521503,
+   "oi24hPct": -0.21,
+   "volUsd": 195397601739,
+   "vol24hPct": 1.99,
    "symbols": [
     {
      "symbol": "BTC",
      "name": "Bitcoin",
-     "price": 44614,
-     "oi": 35217820320.7606,
-     "oi24hPct": -2.02,
-     "funding": 0.006539
+     "price": 44832.2,
+     "oi": 35489110676.5549,
+     "oi24hPct": -2.12,
+     "funding": 0.003968
     },
     {
      "symbol": "ETH",
      "name": "Ethereum",
-     "price": 1427.09,
-     "oi": 19136864559.6437,
-     "oi24hPct": 4.83,
-     "funding": 0.003564
+     "price": 1430.11,
+     "oi": 19208648422.4351,
+     "oi24hPct": 3.21,
+     "funding": 0.001496
     },
     {
      "symbol": "SOL",
      "name": "Solana",
-     "price": 55.46,
-     "oi": 3131654448.2569,
-     "oi24hPct": -0.45,
-     "funding": 0.007438
+     "price": 55.65,
+     "oi": 3142910672.2727,
+     "oi24hPct": -1.9,
+     "funding": 0.006287
     },
     {
      "symbol": "HYPE",
      "name": "Hyperliquid",
-     "price": 63.11,
-     "oi": 2622437651.6752,
-     "oi24hPct": -1.04,
-     "funding": 0.004128
+     "price": 63.513,
+     "oi": 2643062199.7584,
+     "oi24hPct": -0.48,
+     "funding": 0.005448
     },
     {
      "symbol": "ZEC",
      "name": "Zcash",
-     "price": 648.42,
-     "oi": 1350260738.1418,
-     "oi24hPct": -2.64,
-     "funding": 0.009984
+     "price": 645.62,
+     "oi": 1362162808.8374,
+     "oi24hPct": -3.53,
+     "funding": 0.009685
     },
     {
      "symbol": "XRP",
      "name": "XRP",
-     "price": 0.761,
-     "oi": 1271064073.3389,
-     "oi24hPct": 1.43,
-     "funding": 0.004853
+     "price": 0.7621,
+     "oi": 1274175914.0264,
+     "oi24hPct": -0.4,
+     "funding": 0.003729
     },
     {
      "symbol": "BNB",
      "name": "BNB",
-     "price": 433.2,
-     "oi": 868465698.3562,
-     "oi24hPct": 3.31,
-     "funding": 0.008239
+     "price": 433.04,
+     "oi": 872221016.953,
+     "oi24hPct": 3.15,
+     "funding": 0.008705
     },
     {
      "symbol": "DOGE",
      "name": "Dogecoin",
-     "price": 0.04558,
-     "oi": 554618166.8109,
-     "oi24hPct": -2.47,
-     "funding": 0.009295
+     "price": 0.04603,
+     "oi": 556125912.5755,
+     "oi24hPct": -2.89,
+     "funding": 0.00947
     },
     {
      "symbol": "XAUT",
      "name": "Tether Gold",
-     "price": 3656.57,
-     "oi": 544904487.4732,
-     "oi24hPct": 0.29,
-     "funding": 0.003237
+     "price": 3653.2,
+     "oi": 547205390.4166,
+     "oi24hPct": 0.18,
+     "funding": 0.003533
     },
     {
      "symbol": "NEAR",
      "name": "NEAR Protocol",
-     "price": 2.251,
-     "oi": 530563366.7303,
-     "oi24hPct": -2.79,
-     "funding": 0.004228
+     "price": 2.273,
+     "oi": 536362537.871,
+     "oi24hPct": -1.51,
+     "funding": -0.000457
     }
    ]
   },
@@ -1355,41 +1366,41 @@
     "rank": 1,
     "ticker": "MU",
     "name": "Micron Technology",
-    "mentions": 987,
-    "mentions24hAgo": 282,
-    "upvotes": 2777
+    "mentions": 1010,
+    "mentions24hAgo": 281,
+    "upvotes": 2857
    },
    {
     "rank": 2,
     "ticker": "NVDA",
     "name": "NVIDIA",
-    "mentions": 705,
-    "mentions24hAgo": 773,
-    "upvotes": 2068
+    "mentions": 693,
+    "mentions24hAgo": 748,
+    "upvotes": 2062
    },
    {
     "rank": 3,
     "ticker": "SPY",
     "name": "SPDR S&P 500 ETF Trust",
-    "mentions": 414,
+    "mentions": 407,
     "mentions24hAgo": 339,
-    "upvotes": 915
+    "upvotes": 886
    },
    {
     "rank": 4,
     "ticker": "QQQ",
     "name": "Invesco QQQ ETF",
-    "mentions": 146,
-    "mentions24hAgo": 144,
-    "upvotes": 269
+    "mentions": 152,
+    "mentions24hAgo": 135,
+    "upvotes": 268
    },
    {
     "rank": 5,
     "ticker": "AMD",
     "name": "AMD",
-    "mentions": 114,
-    "mentions24hAgo": 84,
-    "upvotes": 560
+    "mentions": 118,
+    "mentions24hAgo": 78,
+    "upvotes": 596
    },
    {
     "rank": 6,
@@ -1404,48 +1415,48 @@
     "ticker": "SNDK",
     "name": "Sandisk",
     "mentions": 56,
-    "mentions24hAgo": 25,
-    "upvotes": 125
+    "mentions24hAgo": 26,
+    "upvotes": 126
    },
    {
     "rank": 8,
     "ticker": "DTE",
     "name": "DTE Energy",
-    "mentions": 52,
-    "mentions24hAgo": 41,
-    "upvotes": 264
+    "mentions": 53,
+    "mentions24hAgo": 42,
+    "upvotes": 270
    },
    {
     "rank": 9,
-    "ticker": "SOXL",
-    "name": "Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share",
-    "mentions": 46,
-    "mentions24hAgo": 32,
-    "upvotes": 88
+    "ticker": "ET",
+    "name": "Energy Transfer Partners",
+    "mentions": 45,
+    "mentions24hAgo": 39,
+    "upvotes": 62
    },
    {
     "rank": 10,
-    "ticker": "ET",
-    "name": "Energy Transfer Partners",
-    "mentions": 43,
-    "mentions24hAgo": 40,
-    "upvotes": 60
+    "ticker": "SOXL",
+    "name": "Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share",
+    "mentions": 45,
+    "mentions24hAgo": 34,
+    "upvotes": 83
    },
    {
     "rank": 11,
-    "ticker": "GOOG",
-    "name": "Alphabet (Google)",
-    "mentions": 31,
-    "mentions24hAgo": 58,
-    "upvotes": 58
-   },
-   {
-    "rank": 12,
     "ticker": "NKE",
     "name": "Nike",
     "mentions": 31,
     "mentions24hAgo": 1,
     "upvotes": 46
+   },
+   {
+    "rank": 12,
+    "ticker": "GOOG",
+    "name": "Alphabet (Google)",
+    "mentions": 29,
+    "mentions24hAgo": 59,
+    "upvotes": 49
    }
   ],
   "etfFlows": {
@@ -1467,10 +1478,10 @@
    "rows": [
     {
      "date": "2026-12-17",
-     "total": "-1.20K",
-     "GBTC": null,
-     "IBIT": null,
-     "FBTC": null
+     "total": "-2.03K",
+     "GBTC": "-1.41K",
+     "IBIT": "-826.89",
+     "FBTC": "-749.65"
     },
     {
      "date": "2026-12-16",
@@ -1514,86 +1525,86 @@
   "hn": [
    {
     "title": "Internet Friends",
-    "points": 2268,
-    "comments": 454
+    "points": 2556,
+    "comments": 534
    },
    {
     "title": "Own Your Phone",
-    "points": 1772,
-    "comments": 510
+    "points": 1798,
+    "comments": 513
    },
    {
     "title": "Bill C-22's passage is a generational mistake",
-    "points": 1374,
-    "comments": 379
+    "points": 1447,
+    "comments": 397
    },
    {
     "title": "Mistral 5 Nano and Flash",
-    "points": 1125,
-    "comments": 311
+    "points": 1246,
+    "comments": 332
    },
    {
     "title": "Goodbye Electron: Native desktop and web on Rune",
-    "points": 865,
-    "comments": 501
+    "points": 902,
+    "comments": 522
    },
    {
     "title": "Ask HN: Google disabled my company's billing mail out of the blue",
-    "points": 663,
-    "comments": 256
-   },
-   {
-    "title": "Claude Conjectures",
-    "points": 539,
-    "comments": 316
+    "points": 690,
+    "comments": 271
    },
    {
     "title": "Unshredding the Epstein Files",
-    "points": 523,
-    "comments": 202
+    "points": 601,
+    "comments": 226
    },
    {
-    "title": "Reflections on xkcd's “Internet Friends”",
-    "points": 483,
-    "comments": 341
+    "title": "Claude Conjectures",
+    "points": 565,
+    "comments": 333
    },
    {
     "title": "Google Search now forcing login after 30 results",
-    "points": 427,
-    "comments": 239
+    "points": 469,
+    "comments": 266
+   },
+   {
+    "title": "1Password autofill leaked name, email and partial card numbers",
+    "points": 438,
+    "comments": 213
    }
   ],
   "arxiv": [
    {
-    "title": "Stability of deep test-time-training memories: divergence and silent collapse",
+    "title": "Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring",
     "date": "2026-12-17"
    },
    {
-    "title": "CryptoBench-SC: A Benchmark for Verifiable Evaluation of Agents in Symmetric Cryptanalysis",
+    "title": "Joint Discrete Diffusion",
     "date": "2026-12-17"
    },
    {
-    "title": "Detecting microplate batch effects during closed-loop experiments in AI self-driving laboratories",
+    "title": "FrontierCutBench: Benchmarking AI Agents for Professional Video Editing and Creation",
     "date": "2026-12-17"
    },
    {
-    "title": "Modelling Templates: an open, object-oriented modelling language for engineers and agents",
+    "title": "Tokens Where it Matters: Surprise-Driven Adaptive Tokenization for 3D Masked Autoencoding",
     "date": "2026-12-17"
    },
    {
-    "title": "When One Sequence Stops: Stopping Semantics and Batched Expert Computation in Diffusion Language Model Serving",
+    "title": "Executable annotations of SAE features",
     "date": "2026-12-17"
    },
    {
-    "title": "Usersonas: How Language Models Hold and Use Information About the User",
+    "title": "What Your Policy Cannot See: Robot Data Curation via Observability Estimation",
     "date": "2026-12-17"
    },
    {
-    "title": "MemDirector: Instance-Conditioned Policy Routing for Adaptive Long-Term Memory Management",
+    "title": "Ask Twice: Bidirectional Cross-Encoder Scoring for Faithfulness Evaluation",
     "date": "2026-12-17"
    },
    {
-    "title": "What Does Logit Distillation Preserve in Pre-Trained Class-Incremental Learning?",
+    "title": "Minimal Front-Door Adjustment Sets: Fast Algorithms for a Generalized Complete Criterion",
     "date": "2026-12-17"
    }
   ],
@@ -1664,33 +1675,147 @@
   "worldclock": [
    {
     "city": "北京",
-    "time": "13:03",
+    "time": "15:42",
     "date": "12-18"
    },
    {
     "city": "东京",
-    "time": "14:03",
+    "time": "16:42",
     "date": "12-18"
    },
    {
     "city": "伦敦",
-    "time": "05:03",
+    "time": "07:42",
     "date": "12-18"
    },
    {
     "city": "纽约",
-    "time": "00:03",
+    "time": "02:42",
     "date": "12-18"
    },
    {
     "city": "洛杉矶",
-    "time": "21:03",
+    "time": "23:42",
     "date": "12-17"
    },
    {
     "city": "悉尼",
-    "time": "16:03",
+    "time": "18:42",
     "date": "12-18"
+   }
+  ],
+  "weatherNow": [
+   {
+    "city": "北京",
+    "temp": -0.3,
+    "label": "多云",
+    "wind": 5.3
+   },
+   {
+    "city": "上海",
+    "temp": 8.0,
+    "label": "小毛毛雨",
+    "wind": 10.9
+   },
+   {
+    "city": "东京",
+    "temp": 13.3,
+    "label": "晴",
+    "wind": 6.1
+   },
+   {
+    "city": "伦敦",
+    "temp": 9.8,
+    "label": "小毛毛雨",
+    "wind": 20.2
+   },
+   {
+    "city": "纽约",
+    "temp": 0.7,
+    "label": "晴",
+    "wind": 7.1
+   },
+   {
+    "city": "洛杉矶",
+    "temp": 13.3,
+    "label": "晴",
+    "wind": 12.1
+   }
+  ],
+  "airQuality": [
+   {
+    "city": "北京",
+    "aqi": 147,
+    "pm25": 32.4
+   },
+   {
+    "city": "上海",
+    "aqi": 175,
+    "pm25": 44.9
+   },
+   {
+    "city": "德里",
+    "aqi": 172,
+    "pm25": 39.5
+   },
+   {
+    "city": "洛杉矶",
+    "aqi": 67,
+    "pm25": 23.9
+   }
+  ],
+  "disasters": [
+   {
+    "title": "Tropical Cyclone Yani",
+    "category": "Severe Storms",
+    "date": "2026-12-11"
+   },
+   {
+    "title": "Wildfire Marsh 2, Yuma, Arizona",
+    "category": "Wildfires",
+    "date": "2026-12-11"
+   },
+   {
+    "title": "Prescribed Fire NP RX - KINGS LAKE TS, Pend Oreille, Washington",
+    "category": "Wildfires",
+    "date": "2026-12-10"
+   },
+   {
+    "title": "Prescribed Fire SL RX - CEDAR SMACKOUT, Pend Oreille, Washington",
+    "category": "Wildfires",
+    "date": "2026-12-08"
+   },
+   {
+    "title": "Prescribed Fire RX - Race Piles, Rio Grande, Colorado",
+    "category": "Wildfires",
+    "date": "2026-12-08"
+   },
+   {
+    "title": "Karangtang Volcano, Indonesia",
+    "category": "Volcanoes",
+    "date": "2026-12-08"
+   },
+   {
+    "title": "Prescribed Fire BRR FY 27 Butterfly RX, Brazoria, Texas",
+    "category": "Wildfires",
+    "date": "2026-12-07"
+   },
+   {
+    "title": "Prescribed Fire NP RX - KALISPEL MOON TS, Pend Oreille, Washington",
+    "category": "Wildfires",
+    "date": "2026-12-03"
+   }
+  ],
+  "serviceStatus": [
+   {
+    "name": "GitHub",
+    "indicator": "none",
+    "desc": "All Systems Operational"
+   },
+   {
+    "name": "Cloudflare",
+    "indicator": "minor",
+    "desc": "Partially Degraded Service"
    }
   ],
   "news": [
@@ -1705,12 +1830,12 @@
      {
       "title": "Nasdaq-100 futures slide, dragged lower by Micron’s post-earnings slump: Live updates",
       "link": "https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html",
-      "pubDate": "Fri, 18 Dec 2026 01:39:40 GMT"
+      "pubDate": "Fri, 18 Dec 2026 06:52:15 GMT"
      },
      {
-      "title": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
-      "link": "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html",
-      "pubDate": "Fri, 18 Dec 2026 03:58:03 GMT"
+      "title": "Why South Korea’s central bank is staring at a potential strike for the first time in 76 years",
+      "link": "https://www.cnbc.com/2026/12/18/bok-south-korea-central-bank-strike.html",
+      "pubDate": "Fri, 18 Dec 2026 06:19:28 GMT"
      },
      {
       "title": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
@@ -1718,14 +1843,14 @@
       "pubDate": "Thu, 17 Dec 2026 23:21:06 GMT"
      },
      {
-      "title": "FDA approves Novo's next-generation obesity injection, Glemway",
-      "link": "https://www.cnbc.com/2026/12/17/fda-approves-novos-next-generation-obesity-injection-glemway.html",
-      "pubDate": "Thu, 17 Dec 2026 23:15:12 GMT"
+      "title": "CD sales are surging — here's why Gen Z are driving a physical music revival",
+      "link": "https://www.cnbc.com/2026/12/18/cd-sales-us-physical-music-revival.html",
+      "pubDate": "Fri, 18 Dec 2026 07:24:26 GMT"
      },
      {
-      "title": "Friday's big stock stories: What’s likely to move the market in the next trading session",
-      "link": "https://www.cnbc.com/2026/12/17/fridays-big-stock-stories-whats-likely-to-move-the-market.html",
-      "pubDate": "Thu, 17 Dec 2026 23:53:32 GMT"
+      "title": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
+      "link": "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html",
+      "pubDate": "Fri, 18 Dec 2026 03:58:03 GMT"
      },
      {
       "title": "Congress overrides Trump veto of Epstein files bill; Blanche says DOJ plans legal challenge",
@@ -1733,9 +1858,9 @@
       "pubDate": "Thu, 17 Dec 2026 19:15:04 GMT"
      },
      {
-      "title": "How managers can coach their teams as AI changes the job",
-      "link": "https://www.cnbc.com/2026/12/18/manager-coaching-teams-ai-adoption.html",
-      "pubDate": "Fri, 18 Dec 2026 05:01:01 GMT"
+      "title": "FDA approves Novo's next-generation obesity injection, Glemway",
+      "link": "https://www.cnbc.com/2026/12/17/fda-approves-novos-next-generation-obesity-injection-glemway.html",
+      "pubDate": "Thu, 17 Dec 2026 23:15:12 GMT"
      }
     ]
    },
@@ -1833,9 +1958,24 @@
     "source": "BBC World",
     "items": [
      {
-      "title": "New Epstein files bill becomes law after US Congress overrides Trump veto",
+      "title": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto",
       "link": "https://www.bbc.co.uk/news/articles/cqj9mmre7v1mo?at_medium=RSS&at_campaign=rss",
-      "pubDate": "Thu, 17 Dec 2026 23:57:19 GMT"
+      "pubDate": "Fri, 18 Dec 2026 05:44:39 GMT"
+     },
+     {
+      "title": "Extra counter-terror resources could not have prevented Bondi attack, antisemitism inquiry says",
+      "link": "https://www.bbc.co.uk/news/articles/cqdj11emnmpno?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 05:18:13 GMT"
+     },
+     {
+      "title": "'Chaos phase of cyber-security is here' - how one AI tool is supercharging hacking",
+      "link": "https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 00:32:48 GMT"
+     },
+     {
+      "title": "Anthropic unveils hundreds of potential biological AI discoveries",
+      "link": "https://www.bbc.co.uk/news/articles/cq8e00j065nro?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 07:06:04 GMT"
      },
      {
       "title": "Board of Peace and Cairo sign deal to train new Gaza police force in Egypt",
@@ -1843,19 +1983,9 @@
       "pubDate": "Fri, 18 Dec 2026 02:02:10 GMT"
      },
      {
-      "title": "US commerce secretary rejects blame for Nvidia chips going to China in fiery hearing",
-      "link": "https://www.bbc.co.uk/news/articles/c5dj11rl8jz9o?at_medium=RSS&at_campaign=rss",
-      "pubDate": "Thu, 17 Dec 2026 23:22:33 GMT"
-     },
-     {
-      "title": "'Chaos phase of cyber security is here' - how one AI tool is supercharging hacking",
-      "link": "https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss",
-      "pubDate": "Fri, 18 Dec 2026 00:32:48 GMT"
-     },
-     {
-      "title": "Five countries first to receive cash from UN loss and damage climate fund",
-      "link": "https://www.bbc.co.uk/news/articles/c699eeg377vgo?at_medium=RSS&at_campaign=rss",
-      "pubDate": "Thu, 17 Dec 2026 16:38:34 GMT"
+      "title": "Sara Duterte says she accepts verdict ousting her as Philippines Vice President",
+      "link": "https://www.bbc.co.uk/news/articles/c6e9kkejj9gzo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 07:05:36 GMT"
      },
      {
       "title": "Police sent to HQ of Spain's far-right Vox party in EU fraud inquiry",
@@ -1863,14 +1993,9 @@
       "pubDate": "Thu, 17 Dec 2026 22:13:02 GMT"
      },
      {
-      "title": "Sara Duterte ousted as Philippines vice-president and banned from politics",
-      "link": "https://www.bbc.co.uk/news/articles/ck9d77qdlw15o?at_medium=RSS&at_campaign=rss",
-      "pubDate": "Thu, 17 Dec 2026 11:20:14 GMT"
-     },
-     {
-      "title": "At least 13 killed by mudslide in Peruvian Andes",
-      "link": "https://www.bbc.co.uk/news/articles/cmz6qq8qlj59o?at_medium=RSS&at_campaign=rss",
-      "pubDate": "Thu, 17 Dec 2026 20:51:07 GMT"
+      "title": "Luigi Mangione faces up to life in prison at Friday sentencing",
+      "link": "https://www.bbc.co.uk/news/articles/cm3eglnlvn8po?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 03:13:59 GMT"
      }
     ]
    },
@@ -1968,50 +2093,55 @@
     "source": "Al Jazeera",
     "items": [
      {
-      "title": "Israelis block roads in violent anti-government protests",
-      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/18/israelis-block-roads-in-violent-anti-government-protests?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 03:53:14 +0000"
+      "title": "US military strike on boat in the Caribbean kills three people",
+      "link": "https://www.aljazeera.com/news/2026/12/18/us-military-strike-on-boat-in-the-caribbean-kills-three-people?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 07:23:53 +0000"
      },
      {
-      "title": "Cuba strengthens defences as US military pressure mounts",
-      "link": "https://www.aljazeera.com/news/2026/12/18/cuba-strengthens-defences-as-us-military-pressure-mounts?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 03:46:28 +0000"
+      "title": "What’s behind Pakistan’s claim of Indian, Afghan support for Baloch rebels?",
+      "link": "https://www.aljazeera.com/news-analysis/2026/12/18/whats-behind-pakistans-claim-of-indian-afghan-support-for-baloch-rebels?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 07:20:47 +0000"
      },
      {
-      "title": "Romania says it foiled multiple Russian-linked sabotage attempts",
-      "link": "https://www.aljazeera.com/news/2026/12/18/romania-says-it-foiled-multiple-russian-linked-sabotage-attempts?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 03:39:16 +0000"
+      "title": "Death toll from India coal mine explosion rises to 42",
+      "link": "https://www.aljazeera.com/news/2026/12/18/death-toll-from-india-coal-mine-explosion-rises-to-42?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 06:40:21 +0000"
      },
      {
-      "title": "Zimbabwe’s diamond crisis leaves workers unpaid and families struggling",
-      "link": "https://www.aljazeera.com/news/2026/12/18/zimbabwes-diamond-crisis-leaves-workers-unpaid-and-families-struggling?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 03:11:46 +0000"
+      "title": "Former Kosovo PM released after supporters violently confront police",
+      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/18/former-kosovo-pm-released-after-supporters-violently-confront-police?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 06:38:02 +0000"
      },
      {
-      "title": "How do New York’s juvenile justice laws apply to the case of Jacky Liang?",
-      "link": "https://www.aljazeera.com/news/2026/12/18/how-do-new-yorks-juvenile-justice-laws-apply-to-the-case-of-jacky-liang?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 02:37:58 +0000"
+      "title": "Everton crush Fleetwood Town’s League Cup dream to reach semifinals",
+      "link": "https://www.aljazeera.com/sports/2026/12/18/everton-league-cup-fleetwood-town-semifinals-barry-tarkowski?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 06:21:35 +0000"
      },
      {
-      "title": "Rescue teams search for survivors after deadly landslide in Peru",
-      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/18/rescue-teams-search-for-survivors-after-deadly-landslide-in-peru?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 02:33:21 +0000"
+      "title": "FIFA confirms Netflix wins US broadcasting rights for 2030, 2034 World Cups",
+      "link": "https://www.aljazeera.com/sports/2026/12/18/fifa-world-cup-2030-2034-netflix-broadcasting-rights-united-states-fox?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 06:07:13 +0000"
      },
      {
-      "title": "Argentinian court eases house arrest conditions for ex-President Kirchner",
-      "link": "https://www.aljazeera.com/news/2026/12/18/argentinian-court-eases-house-arrest-conditions-for-ex-president-kirchner?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 02:01:52 +0000"
+      "title": "JD Vance is wrong about the NHS",
+      "link": "https://www.aljazeera.com/opinions/2026/12/18/jd-vance-is-wrong-about-the-nhs?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 06:05:51 +0000"
      },
      {
-      "title": "Canada suggests Iran link to Toronto shootings, offers few details",
-      "link": "https://www.aljazeera.com/news/2026/12/18/canada-suggests-iran-link-to-toronto-shootings-offers-few-details?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 01:28:51 +0000"
+      "title": "Beyond the journey: Why migrants matter for MENA’s development",
+      "link": "https://www.aljazeera.com/opinions/2026/12/18/beyond-the-journey-why-migrants-matter-for-menas-development?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 06:04:55 +0000"
      }
     ]
    },
    {
     "source": "DW News",
     "items": [
+     {
+      "title": "A reset of diplomatic ties between the EU and the AES?",
+      "link": "https://www.dw.com/en/a-reset-of-diplomatic-ties-between-the-eu-and-the-aes/a-80230135?maca=en-rss-en-all-1573-rdf",
+      "pubDate": ""
+     },
      {
       "title": "US strike kills three 'narco-terrorists' in Caribbean",
       "link": "https://www.dw.com/en/us-strike-kills-three-narco-terrorists-in-caribbean/a-80260429?maca=en-rss-en-all-1573-rdf",
@@ -2033,6 +2163,11 @@
       "pubDate": ""
      },
      {
+      "title": "How much power does Germany's first AfD state premier have?",
+      "link": "https://www.dw.com/en/how-much-power-does-germany-s-first-afd-state-premier-have/a-80255079?maca=en-rss-en-all-1573-rdf",
+      "pubDate": ""
+     },
+     {
       "title": "US sees more departures than arrivals amid immigration crackdown",
       "link": "https://www.dw.com/en/us-sees-more-departures-than-arrivals-amid-immigration-crackdown/a-80260027?maca=en-rss-en-all-1573-rdf",
       "pubDate": ""
@@ -2040,16 +2175,6 @@
      {
       "title": "Israel-Syria security deal in high demand, but details still unclear",
       "link": "https://www.dw.com/en/israel-syria-security-deal-in-high-demand-but-details-still-unclear/a-80256898?maca=en-rss-en-all-1573-rdf",
-      "pubDate": ""
-     },
-     {
-      "title": "US Congress overrides Trump's veto of Epstein files bill",
-      "link": "https://www.dw.com/en/us-congress-overrides-trump-s-veto-of-epstein-files-bill/a-80257955?maca=en-rss-en-all-1573-rdf",
-      "pubDate": ""
-     },
-     {
-      "title": "How much power does Germany's first AfD state premier have?",
-      "link": "https://www.dw.com/en/how-much-power-does-germany-s-first-afd-state-premier-have/a-80255079?maca=en-rss-en-all-1573-rdf",
       "pubDate": ""
      }
     ]
@@ -2238,50 +2363,60 @@
     "source": "SCMP",
     "items": [
      {
-      "title": "Nomura out to capitalise on Hong Kong IPO rebound by hiring PNB Paribas’ Parekh: sources",
-      "link": "https://www.scmp.com/business/banking-finance/article/3378551/nomura-out-capitalise-hong-kong-ipo-rebound-hiring-pnb-paribas-parekh-sources",
-      "pubDate": "Fri, 18 Dec 2026 05:00:09 +0000"
+      "title": "AI talking toys land on US retailers’ naughty list for sex talk, dangerous advice",
+      "link": "https://www.scmp.com/news/world/united-states-canada/article/3378597/ai-talking-toys-land-us-retailers-naughty-list-sex-talk-dangerous-advice",
+      "pubDate": "Fri, 18 Dec 2026 07:42:25 +0000"
      },
      {
-      "title": "Malaysian university to tighten programme approvals after podcast controversy",
-      "link": "https://www.scmp.com/news/asia/southeast-asia/article/3378565/malaysian-university-tighten-programme-approvals-after-podcast-controversy",
-      "pubDate": "Fri, 18 Dec 2026 04:59:05 +0000"
+      "title": "China turns to AI to fight fraud, deep fakes as scammers exploit same tech",
+      "link": "https://www.scmp.com/tech/tech-trends/article/3378574/china-turns-ai-fight-fraud-deep-fakes-scammers-exploit-same-tech",
+      "pubDate": "Fri, 18 Dec 2026 07:30:08 +0000"
      },
      {
-      "title": "Hong Kong government slams US report’s ‘smears’ about prosecutions of opponents",
-      "link": "https://www.scmp.com/news/hong-kong/politics/article/3378563/hong-kong-government-slams-us-reports-smears-about-prosecutions-opponents",
-      "pubDate": "Fri, 18 Dec 2026 04:48:03 +0000"
+      "title": "Lion dance, dim sum and Cantopop: IShowSpeed’s whirlwind return to Hong Kong",
+      "link": "https://www.scmp.com/news/hong-kong/society/article/3378592/lion-dance-dim-sum-and-cantopop-ishowspeeds-whirlwind-return-hong-kong",
+      "pubDate": "Fri, 18 Dec 2026 07:08:36 +0000"
      },
      {
-      "title": "Xi-Trump private dinner at G20; Chinese student’s AI solve claim: SCMP’s 7 highlights",
-      "link": "https://www.scmp.com/news/china/diplomacy/article/3378541/xi-trump-private-dinner-g20-chinese-students-ai-solve-claim-scmps-7-highlights",
-      "pubDate": "Fri, 18 Dec 2026 04:15:08 +0000"
+      "title": "Nepalis demand Israel ‘answer for the attack’ after UN peacekeepers killed in Syria",
+      "link": "https://www.scmp.com/news/asia/south-asia/article/3378591/nepalis-demand-israel-answer-attack-after-un-peacekeepers-killed-syria",
+      "pubDate": "Fri, 18 Dec 2026 07:07:05 +0000"
      },
      {
-      "title": "China’s brain-computer interface gains put it ahead in tech race",
-      "link": "https://www.scmp.com/plus/news/china/science/article/3378543/chinas-brain-computer-interface-gains-put-it-ahead-tech-race",
-      "pubDate": "Fri, 18 Dec 2026 04:15:06 +0000"
+      "title": "Shanghai party chief urges breakthroughs in Hua Hong visit signalling tech push continuity",
+      "link": "https://www.scmp.com/economy/policy/article/3378585/shanghai-party-chief-urges-breakthroughs-hua-hong-visit-signalling-tech-push-continuity",
+      "pubDate": "Fri, 18 Dec 2026 07:00:15 +0000"
      },
      {
-      "title": "China’s coming AI-powered smart rifle could cut sniper training from a decade to days",
-      "link": "https://www.scmp.com/news/china/military/article/3378558/chinas-coming-ai-powered-smart-rifle-could-cut-sniper-training-decade-days",
-      "pubDate": "Fri, 18 Dec 2026 04:00:42 +0000"
+      "title": "Hong Kong fund assets fall 2.3% despite US$4.7 billion in net inflows",
+      "link": "https://www.scmp.com/business/banking-finance/article/3378590/hong-kong-fund-assets-fall-23-despite-us47-billion-net-inflows",
+      "pubDate": "Fri, 18 Dec 2026 06:53:37 +0000"
      },
      {
-      "title": "South Korea approves US$7.6 billion for Texas power plant ahead of Trump talks",
-      "link": "https://www.scmp.com/news/asia/east-asia/article/3378559/south-korea-approves-us76-billion-texas-power-plant-ahead-trump-talks",
-      "pubDate": "Fri, 18 Dec 2026 03:54:49 +0000"
+      "title": "Peruvian rescuers battle unstable ground in race to find survivors after mudslide",
+      "link": "https://www.scmp.com/news/world/americas/article/3378581/peruvian-rescuers-battle-unstable-ground-race-find-survivors-after-mudslide",
+      "pubDate": "Fri, 18 Dec 2026 06:06:41 +0000"
      },
      {
-      "title": "Chinese chipmaker Rayson soars 52% in Hong Kong debut after raising US$129 million",
-      "link": "https://www.scmp.com/business/banking-finance/article/3378556/chinese-chipmaker-rayson-soars-52-hong-kong-debut-after-raising-us129-million",
-      "pubDate": "Fri, 18 Dec 2026 03:17:14 +0000"
+      "title": "Rift erupts in Washington over decision to spare China’s DeepSeek, CXMT from blacklist",
+      "link": "https://www.scmp.com/tech/tech-war/article/3378577/rift-erupts-washington-over-decision-spare-chinas-deepseek-cxmt-blacklist",
+      "pubDate": "Fri, 18 Dec 2026 06:00:07 +0000"
      }
     ]
    },
    {
     "source": "OilPrice",
     "items": [
+     {
+      "title": "Why Oil Prices Could Remain Stubbornly High in 2027",
+      "link": "https://oilprice.com/Latest-Energy-News/World-News/Why-Oil-Prices-Could-Remain-Stubbornly-High-in-2027.html",
+      "pubDate": "Fri, 18 Dec 2026 01:30:00 -0600"
+     },
+     {
+      "title": "Oil Prices Set for 5% Weekly Gain as Iran Escalates Tanker Attacks",
+      "link": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Set-for-5-Weekly-Gain-as-Iran-Escalates-Tanker-Attacks.html",
+      "pubDate": "Thu, 17 Dec 2026 23:50:00 -0600"
+     },
      {
       "title": "Oil's Wildest Trading Days of 2026",
       "link": "https://oilprice.com/Energy/Crude-Oil/Oils-Wildest-Trading-Days-of-2026.html",
@@ -2311,16 +2446,6 @@
       "title": "France’s €84 Billion Nuclear Bet Comes With a Catch",
       "link": "https://oilprice.com/Alternative-Energy/Nuclear-Power/Frances-84-Billion-Nuclear-Bet-Comes-With-a-Catch.html",
       "pubDate": "Thu, 17 Dec 2026 14:00:00 -0600"
-     },
-     {
-      "title": "Russia’s Refineries Run at Half Capacity as Fuel Shortages Deepen",
-      "link": "https://oilprice.com/Latest-Energy-News/World-News/Russias-Refineries-Run-at-Half-Capacity-as-Fuel-Shortages-Deepen.html",
-      "pubDate": "Thu, 17 Dec 2026 14:00:00 -0600"
-     },
-     {
-      "title": "U.S. Nuclear Technology Gains Ground in Central Asia",
-      "link": "https://oilprice.com/Alternative-Energy/Nuclear-Power/US-Nuclear-Technology-Gains-Ground-in-Central-Asia.html",
-      "pubDate": "Thu, 17 Dec 2026 13:00:00 -0600"
      }
     ]
    },
@@ -2366,6 +2491,186 @@
       "title": "Chile charges Anglo American over Los Bronces discharges",
       "link": "https://www.mining.com/chile-charges-anglo-american-over-los-bronces-discharges/",
       "pubDate": "Thu, 17 Dec 2026 13:33:00 +0000"
+     }
+    ]
+   },
+   {
+    "source": "BBC Europe",
+    "items": [
+     {
+      "title": "Police sent to HQ of Spain's far-right Vox party in EU fraud inquiry",
+      "link": "https://www.bbc.co.uk/news/articles/c6kgvvkj4q8vo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 22:13:02 GMT"
+     },
+     {
+      "title": "Tragedy of a social media moderator in Spain and her family's fight for justice",
+      "link": "https://www.bbc.co.uk/news/articles/cjdx13drg319o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 00:34:48 GMT"
+     },
+     {
+      "title": "Sicily to offer €500 a month to stop young people leaving",
+      "link": "https://www.bbc.co.uk/news/articles/cmp3vvkwred1o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 15:54:00 GMT"
+     },
+     {
+      "title": "Teacher fined for taping children's mouths in Swedish preschool class",
+      "link": "https://www.bbc.co.uk/news/articles/c6vg229zdqk1o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 12:55:51 GMT"
+     },
+     {
+      "title": "TikTok fined €1.9bn and told to stop 'addictive features'",
+      "link": "https://www.bbc.co.uk/news/articles/cqe8770kw60go?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 14:03:48 GMT"
+     },
+     {
+      "title": "Trump saying Ukraine doesn't want peace deal is 'nonsense', Zelensky says",
+      "link": "https://www.bbc.co.uk/news/articles/ckj0552m0816o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 14:55:05 GMT"
+     },
+     {
+      "title": "Vulnerable girls groomed by Russia to poison soldiers in Ukraine",
+      "link": "https://www.bbc.co.uk/news/articles/ck86824g8351o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 00:30:57 GMT"
+     },
+     {
+      "title": "India and EU sign 'mother of all deals' as Trump reshapes global trade",
+      "link": "https://www.bbc.co.uk/news/articles/c61wrrqwve1do?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 06:22:05 GMT"
+     }
+    ]
+   },
+   {
+    "source": "BBC Middle East",
+    "items": [
+     {
+      "title": "Board of Peace and Cairo sign deal to train new Gaza police force in Egypt",
+      "link": "https://www.bbc.co.uk/news/articles/ckg5rrpvl33go?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 02:02:10 GMT"
+     },
+     {
+      "title": "Israel's new government condemned for advancing plans for 3,000 settler homes",
+      "link": "https://www.bbc.co.uk/news/articles/c5gm3327y983o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 15:55:52 GMT"
+     },
+     {
+      "title": "Four UN peacekeepers killed by Israeli artillery in southern Syria, agency says",
+      "link": "https://www.bbc.co.uk/news/articles/c6j9mkke711no?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 04:43:02 GMT"
+     },
+     {
+      "title": "Seven missing after fire breaks out on Saudi-linked tanker off Djibouti's coast",
+      "link": "https://www.bbc.co.uk/news/articles/c5n4eeg3eej3o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 14:42:20 GMT"
+     },
+     {
+      "title": "Israel PM condemns 'racist' attacks on Arabs at anti-government protest",
+      "link": "https://www.bbc.co.uk/news/articles/ckj05l606jggo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Wed, 16 Dec 2026 16:02:12 GMT"
+     },
+     {
+      "title": "Unrest challenges Lebanese government's pledge to disarm Hezbollah",
+      "link": "https://www.bbc.co.uk/news/articles/c3rrgyz9gj4qo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Wed, 16 Dec 2026 06:09:13 GMT"
+     },
+     {
+      "title": "Israel and EU's top diplomats promise to repair strained relations",
+      "link": "https://www.bbc.co.uk/news/articles/c3x29wgd4rewo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Tue, 15 Dec 2026 14:46:47 GMT"
+     },
+     {
+      "title": "Israel's new cabinet approves inquiry into 7 October 2023 attack",
+      "link": "https://www.bbc.co.uk/news/articles/cm930evq1nv1o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Mon, 14 Dec 2026 16:03:02 GMT"
+     }
+    ]
+   },
+   {
+    "source": "BBC Asia",
+    "items": [
+     {
+      "title": "Sara Duterte says she accepts verdict ousting her as Philippines Vice President",
+      "link": "https://www.bbc.co.uk/news/articles/c6e9kkejj9gzo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 07:05:36 GMT"
+     },
+     {
+      "title": "Japan lifts interest rate again, ending the year with most hikes since 1989",
+      "link": "https://www.bbc.co.uk/news/articles/c5y4jj91yrlyo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 06:11:17 GMT"
+     },
+     {
+      "title": "US lawmakers vote to ban Chinese vehicle sales until 2042",
+      "link": "https://www.bbc.co.uk/news/articles/c6g7llryv48ko?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 16:30:26 GMT"
+     },
+     {
+      "title": "Philippines' Sara Duterte has been impeached - what happens next?",
+      "link": "https://www.bbc.co.uk/news/videos/cr20vvnp85nzo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 12:42:13 GMT"
+     },
+     {
+      "title": "India and EU sign 'mother of all deals' as Trump reshapes global trade",
+      "link": "https://www.bbc.co.uk/news/articles/c61wrrqwve1do?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 06:22:05 GMT"
+     },
+     {
+      "title": "New Zealand mayor to undergo conflict resolution training after threat to kill journalist",
+      "link": "https://www.bbc.co.uk/news/articles/ck9d77ej24e6o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 07:58:48 GMT"
+     },
+     {
+      "title": "Covid disrupted Radhika's schooling at 10. Five years on, has she caught up?",
+      "link": "https://www.bbc.co.uk/news/articles/c6gm304ey2yko?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 01:42:43 GMT"
+     },
+     {
+      "title": "Young Africans hired to play video games for Chinese players",
+      "link": "https://www.bbc.co.uk/news/articles/c6eq4d5x02y2o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 01:28:36 GMT"
+     }
+    ]
+   },
+   {
+    "source": "BBC US&Canada",
+    "items": [
+     {
+      "title": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto",
+      "link": "https://www.bbc.co.uk/news/articles/cqj9mmre7v1mo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 05:44:39 GMT"
+     },
+     {
+      "title": "Analysis: Trump faces onslaught from Congress in preview of what's to come",
+      "link": "https://www.bbc.co.uk/news/articles/c6n4kkwwvyl3o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 02:38:57 GMT"
+     },
+     {
+      "title": "A rare rebuke: Congress overrides Trump's veto on Epstein files bill",
+      "link": "https://www.bbc.co.uk/news/videos/c6vg2218y7zwo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 21:41:01 GMT"
+     },
+     {
+      "title": "Judge orders release of girl, 15, arrested after fatal New York subway attack",
+      "link": "https://www.bbc.co.uk/news/articles/ck4gnnew6yd1o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Fri, 18 Dec 2026 01:30:09 GMT"
+     },
+     {
+      "title": "Lutnick faces calls to quit as he rejects blame for Nvidia chip smuggling in fiery hearing",
+      "link": "https://www.bbc.co.uk/news/articles/c5dj11rl8jz9o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 23:22:33 GMT"
+     },
+     {
+      "title": "US population grows at lowest rate since records began, as more people leave than enter",
+      "link": "https://www.bbc.co.uk/news/articles/cq4gnn299rddo?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 20:30:46 GMT"
+     },
+     {
+      "title": "US lawmakers vote to ban Chinese vehicle sales until 2042",
+      "link": "https://www.bbc.co.uk/news/articles/c6g7llryv48ko?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 16:30:26 GMT"
+     },
+     {
+      "title": "Mitch McConnell portrait unveiled as veteran US senator leaves politics",
+      "link": "https://www.bbc.co.uk/news/articles/cwvg229jekv9o?at_medium=RSS&at_campaign=rss",
+      "pubDate": "Thu, 17 Dec 2026 10:12:48 GMT"
      }
     ]
    }
