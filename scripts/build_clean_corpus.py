@@ -70,7 +70,19 @@ def main() -> int:
             "text": t.get("title", ""),
             "tags": [t.get("infoType") or "其他"],
         })
-    rows.extend(tdx_rows)
+    # tgb-scraper already-verified TDX index (72k rows, 2025-01..2026-12): same schema
+    import glob
+    for idx in glob.glob(str(ROOT.parent / "tgb-scraper" / "data" / "news-roll" / "tdx-jhzx" / "*" / "index.jsonl")):
+        for line in Path(idx).read_text(encoding="utf-8").splitlines():
+            t = json.loads(line)
+            tdx_rows.append({
+                "id": "tdx-jhzx-" + str(t.get("upstream_id", t.get("source_id", ""))),
+                "time": t.get("edition_date", ""),
+                "text": t.get("title", ""),
+                "tags": [t.get("info_type") or "其他"],
+            })
+    # dedup by id (fetched rows overlap tgb index upstream_ids)
+    rows.extend({r["id"]: r for r in reversed(tdx_rows)}.values())
     print(f"input rows: {len(rows)} (tdx: {len(tdx_rows)})")
 
     seen_titles: set[str] = set()
