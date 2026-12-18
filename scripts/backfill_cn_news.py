@@ -93,8 +93,7 @@ def write_all(rows: list[dict]) -> int:
 
 
 def full_backfill(pages: int = 103) -> int:
-    seen, _ = load_seen()
-    rows: list[dict] = []
+    seen, rows = load_seen()  # full rewrite keeps existing store (incl. roll rows) and dedups the zhibo walk against it
     floor_sig = None
     for page in range(1, pages + 1):
         try:
