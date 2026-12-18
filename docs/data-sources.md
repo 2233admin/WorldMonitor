@@ -181,3 +181,11 @@ RSS 19 → 28 源，`errors={}`、news 段 28 源可见。新源（均 200 实�
 - 生成：`scripts/build_qa_layer.py` 离线读 `data/clean-corpus.jsonl`（80061 行）+ `data/split.json`，纯模板抽取，无网络、无 K 线对齐 → `data/qa-layer.jsonl`（39031 条，来自 31484 行语料，覆盖率 39.3%；48577 行无可抽取事实被跳过并计数）。
 - 字段（中文化对齐 OpenForesight）：question_title（模板问题）/ background / resolution_criteria（答案以 article_maintext 原文为准）/ answer / article_maintext / article_publish_date / data_source / resolution_date / pattern / evidence / qa_id / split（继承语料 seed42 切分：train 35079 / val 3952）。
 - 模式与计数：涨跌幅 18176 / 金额 14828 / 政策主体 5357 / 政策发布 389 / 利率动作 198 / 回购 50 / 数据发布 33。正文无可解析数值/实体/机构的行不产 QA，行数在运行输出中报告。
+
+## LLM 开放式问答层（2026-12-18 启动，生成中）
+
+- 动因：模板 7 类封闭问题覆盖窄（39.3%），开放式问题交给 LLM 生成，覆盖其余语料。
+- 生成：tgb-scraper `data/news-roll/gen_qa_llm.py` 读 `data/clean-corpus.jsonl`（66173 行合格语料，text=title+body 截 1500），调 magpie 本地端点 `http://127.0.0.1:3425/v1/chat/completions`（免 key，模型 `futureppo/glm-4.7-flash`，批 20，约 7s/批），输出 `data/news-roll/qa-llm.jsonl` 追加写、按 source_id 断点续跑。
+- 字段：与模板层同构（question_title/answer/article_maintext/article_publish_date/data_source 等），另加 `qa_id=qa-llm-<id>`、`generator=open-question`、`llm`。
+- 质量守卫：badq（非疑问句判定）、echo（问题复读原文判定，len>80 或字符集重叠>0.85）；实测数值保真 227/228（answer 中数字必须出现在 maintext，唯一例外为跨文档错配）。
+- 状态：200 条实测批通过后全量 66173 条后台生成中（ETA ~6h）；完成数量与最终行数以 `qa-llm.jsonl` 实际行数为准。
