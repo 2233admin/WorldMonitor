@@ -156,3 +156,14 @@ URL 以脚本文件实际为准（2026-12-18 核对 `scripts/aggregate_sources.p
 - 定时采集：schedule job `cn-news-daily`（id d7cff93adf55）每天 09:00 跑 `--inc` 并自动重建语料（`python backfill_cn_news.py --inc && python build_clean_corpus.py`，catch_up_one 补跑，深度每天 +1 天复利）。
 - `scripts/build_clean_corpus.py`：离线清洗（NFKC、【】标题提取、去重、官方 tag 分类 primary=首标签、规则实体 title/pcts/money/companies/policy/indices）→ `data/clean-corpus.jsonl`（10325 行：公司 3404/市场 1530/国际 1622/宏观 232/焦点 58/其他 3479）。
 - `scripts/make_split.py`：固定 seed=42 的 90/10 train/val 切分，id 而非行号，重建语料后 id 集合稳定可复评 → `data/split.json`（train 9293 / val 1032，disjoint+coverage 已验证）。
+
+## 新闻热源扩展（2026-12-18 十一次接入，定位=热新闻爬虫/数据接口）
+
+RSS 19 → 28 源，`errors={}`、news 段 28 源可见。新源（均 200 实测）：
+
+- 中文：人民日报（feedx 镜像）、人民网时政/财经/国际（people.com.cn 官方 RSS）。注意 people.com.cn 频道 RSS 实测停在 2025-06 更新（时政/财经/国际首条 2025-06-05，house 停 2024-08），feedx 人民日报镜像为当日更新——官方 RSS 半停更，热新闻主力仍是 sina zhibo/roll 段。
+- 财经快讯：Investing.com news、FXStreet。
+- 加密：CoinTelegraph、Decrypt（CoinDesk 429 复测仍拒）。
+- 科技：Ars Technica。
+
+本轮死路记录（不重试）：财联社 nodeapi 404 + rsshub.cls 403、澎湃 rsshub 403、界面 403、AP rsshub 403、证券时报/中证网/21财经/每经/一财/yicai/ifeng/zaobao 官网 RSS 404、wallstcn/cnBeta/dwnews/cnstock SSL EOF、QQ news 重定向页非 feed、雪球 listV2 400、gov.cn 404、cs.com.cn 404。

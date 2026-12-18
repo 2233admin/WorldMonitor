@@ -52,6 +52,17 @@ RSS_FEEDS = [
     ("BBC Middle East", "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml"),
     ("BBC Asia", "https://feeds.bbci.co.uk/news/world/asia/rss.xml"),
     ("BBC US&Canada", "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml"),
+    # 中文热新闻（2026-12-18 探针：人民网官方 RSS 各频道 + feedx 人民日报镜像可达；cls/thepaper/jiemian 403、其余官网 RSS 404）
+    ("人民日报", "https://feedx.net/rss/people.xml"),
+    ("人民网时政", "https://www.people.com.cn/rss/politics.xml"),
+    ("人民网财经", "https://www.people.com.cn/rss/finance.xml"),
+    ("人民网国际", "https://www.people.com.cn/rss/world.xml"),
+    # 财经快讯/加密/科技补充（2026-12-18 探针可达；forexlive 403、coindesk 429、yahoo 404、reuters 404）
+    ("Investing.com", "https://www.investing.com/rss/news.rss"),
+    ("FXStreet", "https://www.fxstreet.com/rss/news"),
+    ("CoinTelegraph", "https://cointelegraph.com/rss"),
+    ("Decrypt", "https://decrypt.co/feed"),
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"),
 ]
 
 YIELDS = [("^IRX", "13周美债"), ("^FVX", "5年美债"), ("^TNX", "10年美债"), ("^TYX", "30年美债")]
