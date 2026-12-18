@@ -237,6 +237,11 @@ interface StatusRow {
   desc: string;
 }
 
+interface DigestRow {
+  label: string;
+  text: string;
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -267,6 +272,7 @@ interface AggregatePayload {
     airQuality?: AqRow[];
     disasters?: DisasterRow[];
     serviceStatus?: StatusRow[];
+    digest?: DigestRow[];
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -710,6 +716,19 @@ function serviceStatusSection(rows: StatusRow[]): string {
   return `<div>${sectionTitle('服务状态（GitHub/Cloudflare）')}${body}</div>`;
 }
 
+function digestSection(rows: DigestRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:none;color:var(--text-dim)">${escapeHtml(r.label)}</span>` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.text)}</span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('今日简报（本地模板生成）')}${body}</div>`;
+}
+
 
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
@@ -743,7 +762,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.wsb?.length ?? 0) + (s.etfFlows?.rows.length ?? 0) + (s.hn?.length ?? 0) + (s.arxiv?.length ?? 0) + (s.github?.length ?? 0) + (s.progress?.length ?? 0) + (s.worldclock?.length ?? 0) + (s.weatherNow?.length ?? 0) + (s.airQuality?.length ?? 0) + (s.disasters?.length ?? 0) + (s.serviceStatus?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.wsb?.length ?? 0) + (s.etfFlows?.rows.length ?? 0) + (s.hn?.length ?? 0) + (s.arxiv?.length ?? 0) + (s.github?.length ?? 0) + (s.progress?.length ?? 0) + (s.worldclock?.length ?? 0) + (s.weatherNow?.length ?? 0) + (s.airQuality?.length ?? 0) + (s.disasters?.length ?? 0) + (s.serviceStatus?.length ?? 0) + (s.digest?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -774,6 +793,7 @@ export class AggregatePanel extends Panel {
       ${s.airQuality ? airQualitySection(s.airQuality) : ''}
       ${s.disasters ? disastersSection(s.disasters) : ''}
       ${s.serviceStatus ? serviceStatusSection(s.serviceStatus) : ''}
+      ${s.digest ? digestSection(s.digest) : ''}
       ${s.nasa ? nasaSection(s.nasa) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}

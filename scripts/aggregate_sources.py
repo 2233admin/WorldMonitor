@@ -783,6 +783,15 @@ def main() -> int:
             news.append({"source": name, "items": items})
     if news:
         sections["news"] = news
+    digest = []
+    for feed in news[:4]:
+        for it in feed.get("items", [])[:2]:
+            t = (it.get("title") or "").strip()
+            if t:
+                digest.append({"label": feed.get("source", ""), "text": t})
+    for r in (sections.get("fred") or [])[:4]:
+        digest.append({"label": r.get("label") or r.get("id", ""), "text": f"{r.get('value')} ({r.get('date', '')})"})
+    sections["digest"] = digest
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "sources": {
@@ -814,6 +823,7 @@ def main() -> int:
             "airQuality": "Open-Meteo air-quality API (us_aqi/pm2_5 current) for Beijing/Shanghai/Delhi/Los Angeles; per-city isolation, no key",
             "disasters": "NASA EONET events API status=open&limit=8 (title/category/first geometry date; no key)",
             "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)",
+            "digest": "Locally composed in main() from aggregated sections (first 4 news feeds x2 headlines + first 4 FRED latest values; template lines, no LLM, no extra network)",
         },
         "sections": sections,
         "errors": errors,

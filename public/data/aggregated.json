@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T07:44:41.427761+00:00",
+ "generatedAt": "2026-12-18T07:52:20.823342+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
@@ -28,7 +28,8 @@
   "weatherNow": "Open-Meteo forecast API current weather for 6 cities (temperature_2m/weather_code mapped to CN labels/wind_speed_10m; per-city isolation, no key)",
   "airQuality": "Open-Meteo air-quality API (us_aqi/pm2_5 current) for Beijing/Shanghai/Delhi/Los Angeles; per-city isolation, no key",
   "disasters": "NASA EONET events API status=open&limit=8 (title/category/first geometry date; no key)",
-  "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)"
+  "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)",
+  "digest": "Locally composed in main() from aggregated sections (first 4 news feeds x2 headlines + first 4 FRED latest values; template lines, no LLM, no extra network)"
  },
  "sections": {
   "quotes": [
@@ -63,9 +64,9 @@
    {
     "symbol": "^HSI",
     "label": "恒生指数",
-    "price": 21953.7,
+    "price": 21938.51,
     "prevClose": 22227.41,
-    "changePct": -1.23
+    "changePct": -1.3
    },
    {
     "symbol": "000001.SS",
@@ -105,16 +106,16 @@
    {
     "symbol": "0700.HK",
     "label": "腾讯",
-    "price": 339.8,
+    "price": 339.6,
     "prevClose": 347.2,
-    "changePct": -2.13
+    "changePct": -2.19
    },
    {
     "symbol": "9988.HK",
     "label": "阿里巴巴",
-    "price": 80.85,
+    "price": 80.75,
     "prevClose": 84.4,
-    "changePct": -4.21
+    "changePct": -4.32
    },
    {
     "symbol": "EURUSD=X",
@@ -126,65 +127,65 @@
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.226,
+    "price": 161.247,
     "prevClose": 161.41,
-    "changePct": -0.11
+    "changePct": -0.1
    },
    {
     "symbol": "USDCNY=X",
     "label": "美元/人民币",
-    "price": 6.7042,
+    "price": 6.7034,
     "prevClose": 6.6781,
-    "changePct": 0.39
+    "changePct": 0.38
    },
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3690.0,
+    "price": 3687.8,
     "prevClose": 3689.6,
-    "changePct": 0.01
+    "changePct": -0.05
    },
    {
     "symbol": "CL=F",
     "label": "原油WTI",
-    "price": 80.49,
+    "price": 80.65,
     "prevClose": 77.52,
-    "changePct": 3.83
+    "changePct": 4.04
    },
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 44724.7,
+    "price": 44827.6,
     "prevClose": 45696.64,
-    "changePct": -2.13
+    "changePct": -1.9
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1427.56,
+    "price": 1431.29,
     "prevClose": 1383.4368,
-    "changePct": 3.19
+    "changePct": 3.46
    },
    {
     "symbol": "NG=F",
     "label": "天然气",
-    "price": 3.601,
+    "price": 3.585,
     "prevClose": 3.939,
-    "changePct": -8.58
+    "changePct": -8.99
    },
    {
     "symbol": "HG=F",
     "label": "铜",
-    "price": 5.461,
+    "price": 5.46,
     "prevClose": 5.235,
-    "changePct": 4.32
+    "changePct": 4.3
    },
    {
     "symbol": "SI=F",
     "label": "白银",
-    "price": 42.91,
+    "price": 42.835,
     "prevClose": 41.73,
-    "changePct": 2.83
+    "changePct": 2.65
    }
   ],
   "ecbFx": {
@@ -246,22 +247,22 @@
    {
     "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
     "yesPct": 82.5,
-    "volume24hr": 677721.57756
+    "volume24hr": 677920.57756
    },
    {
     "question": "Trump out as President before 2027?",
     "yesPct": 0.4,
-    "volume24hr": 272720.866755
+    "volume24hr": 276720.866755
    },
    {
     "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
     "yesPct": 1.1,
-    "volume24hr": 240432.48946
+    "volume24hr": 237160.312868
    },
    {
     "question": "Will the U.S. invade Cuba in 2026?",
-    "yesPct": 3.5,
-    "volume24hr": 219331.150242
+    "yesPct": 3.6,
+    "volume24hr": 218957.160242
    },
    {
     "question": "Will Kamala Harris win the 2028 Democratic presidential nomination?",
@@ -271,12 +272,12 @@
    {
     "question": "Will the Fed increase interest rates by 50+ bps after the January 2027 meeting?",
     "yesPct": 0.9,
-    "volume24hr": 195509.967085
+    "volume24hr": 195329.317085
    },
    {
     "question": "Will there be no change in Fed interest rates after the January 2027 meeting?",
     "yesPct": 16.5,
-    "volume24hr": 182732.274277
+    "volume24hr": 182697.274277
    }
   ],
   "macro": {
@@ -962,72 +963,72 @@
    {
     "symbol": "BTC",
     "name": "Bitcoin",
-    "price": 44807,
-    "change24hPct": -0.8187,
-    "marketCap": 901718146977
+    "price": 44829,
+    "change24hPct": -0.85185,
+    "marketCap": 901971541931
    },
    {
     "symbol": "ETH",
     "name": "Ethereum",
-    "price": 1428.44,
-    "change24hPct": 1.51676,
-    "marketCap": 174725296912
+    "price": 1430.09,
+    "change24hPct": 1.61872,
+    "marketCap": 174885163363
    },
    {
     "symbol": "USDT",
     "name": "Tether",
-    "price": 0.998901,
-    "change24hPct": -0.024,
-    "marketCap": 171535286186
+    "price": 0.99891,
+    "change24hPct": -0.022,
+    "marketCap": 171527250398
    },
    {
     "symbol": "USDC",
     "name": "USDC",
-    "price": 0.999432,
-    "change24hPct": -0.01169,
-    "marketCap": 69321144294
+    "price": 0.999433,
+    "change24hPct": -0.01417,
+    "marketCap": 69320473756
    },
    {
     "symbol": "BNB",
     "name": "BNB",
-    "price": 432.35,
-    "change24hPct": -0.48059,
-    "marketCap": 56854639891
+    "price": 432.28,
+    "change24hPct": -0.48372,
+    "marketCap": 56833101851
    },
    {
     "symbol": "XRP",
     "name": "XRP",
-    "price": 0.761008,
-    "change24hPct": 0.69582,
-    "marketCap": 48506365243
+    "price": 0.761134,
+    "change24hPct": 0.61037,
+    "marketCap": 48518252933
    },
    {
     "symbol": "SOL",
     "name": "Solana",
-    "price": 55.6,
-    "change24hPct": -0.96231,
-    "marketCap": 33112156506
+    "price": 55.67,
+    "change24hPct": -0.85414,
+    "marketCap": 33151041686
    },
    {
     "symbol": "FIGR_HELOC",
     "name": "Figure Heloc",
     "price": 1.014,
-    "change24hPct": -3.14131,
-    "marketCap": 28704804618
+    "change24hPct": -3.1385,
+    "marketCap": 28704613673
    },
    {
     "symbol": "TRX",
     "name": "TRON",
-    "price": 0.280129,
-    "change24hPct": 0.37448,
-    "marketCap": 26639437059
+    "price": 0.280146,
+    "change24hPct": 0.39429,
+    "marketCap": 26639586395
    },
    {
     "symbol": "HYPE",
     "name": "Hyperliquid",
-    "price": 63.54,
-    "change24hPct": -3.35255,
-    "marketCap": 14955843771
+    "price": 63.43,
+    "change24hPct": -3.20981,
+    "marketCap": 14932243091
    }
   ],
   "worldbank": [
@@ -1274,90 +1275,90 @@
   ],
   "fred": [],
   "coinglass": {
-   "totalOi": 93970521503,
-   "oi24hPct": -0.21,
-   "volUsd": 195397601739,
-   "vol24hPct": 1.99,
+   "totalOi": 94017747663,
+   "oi24hPct": -0.15,
+   "volUsd": 195560913013,
+   "vol24hPct": 2.31,
    "symbols": [
     {
      "symbol": "BTC",
      "name": "Bitcoin",
-     "price": 44832.2,
-     "oi": 35489110676.5549,
-     "oi24hPct": -2.12,
-     "funding": 0.003968
+     "price": 44890.9,
+     "oi": 35469807598.184,
+     "oi24hPct": -2.16,
+     "funding": 0.003621
     },
     {
      "symbol": "ETH",
      "name": "Ethereum",
-     "price": 1430.11,
-     "oi": 19208648422.4351,
-     "oi24hPct": 3.21,
-     "funding": 0.001496
+     "price": 1432.85,
+     "oi": 19226234326.6062,
+     "oi24hPct": 3.28,
+     "funding": 0.001566
     },
     {
      "symbol": "SOL",
      "name": "Solana",
-     "price": 55.65,
-     "oi": 3142910672.2727,
-     "oi24hPct": -1.9,
-     "funding": 0.006287
+     "price": 55.74,
+     "oi": 3148172154.9442,
+     "oi24hPct": -1.72,
+     "funding": 0.006307
     },
     {
      "symbol": "HYPE",
      "name": "Hyperliquid",
-     "price": 63.513,
-     "oi": 2643062199.7584,
-     "oi24hPct": -0.48,
-     "funding": 0.005448
+     "price": 63.451,
+     "oi": 2636827065.7902,
+     "oi24hPct": -0.8,
+     "funding": 0.005256
     },
     {
      "symbol": "ZEC",
      "name": "Zcash",
-     "price": 645.62,
-     "oi": 1362162808.8374,
-     "oi24hPct": -3.53,
-     "funding": 0.009685
+     "price": 646.88,
+     "oi": 1363526423.5904,
+     "oi24hPct": -3.38,
+     "funding": 0.00973
     },
     {
      "symbol": "XRP",
      "name": "XRP",
-     "price": 0.7621,
-     "oi": 1274175914.0264,
-     "oi24hPct": -0.4,
-     "funding": 0.003729
+     "price": 0.7614,
+     "oi": 1272940436.8508,
+     "oi24hPct": -0.52,
+     "funding": 0.003871
     },
     {
      "symbol": "BNB",
      "name": "BNB",
-     "price": 433.04,
-     "oi": 872221016.953,
-     "oi24hPct": 3.15,
-     "funding": 0.008705
+     "price": 433.26,
+     "oi": 872068702.3724,
+     "oi24hPct": 2.86,
+     "funding": 0.008779
     },
     {
      "symbol": "DOGE",
      "name": "Dogecoin",
-     "price": 0.04603,
-     "oi": 556125912.5755,
-     "oi24hPct": -2.89,
-     "funding": 0.00947
+     "price": 0.04602,
+     "oi": 556214132.4586,
+     "oi24hPct": -2.97,
+     "funding": 0.009477
     },
     {
      "symbol": "XAUT",
      "name": "Tether Gold",
-     "price": 3653.2,
-     "oi": 547205390.4166,
-     "oi24hPct": 0.18,
-     "funding": 0.003533
+     "price": 3655.88,
+     "oi": 545929829.8893,
+     "oi24hPct": -0.08,
+     "funding": 0.003631
     },
     {
      "symbol": "NEAR",
      "name": "NEAR Protocol",
-     "price": 2.273,
-     "oi": 536362537.871,
-     "oi24hPct": -1.51,
-     "funding": -0.000457
+     "price": 2.271,
+     "oi": 535760163.6716,
+     "oi24hPct": -1.5,
+     "funding": -0.000589
     }
    ]
   },
@@ -1366,9 +1367,9 @@
     "rank": 1,
     "ticker": "MU",
     "name": "Micron Technology",
-    "mentions": 1010,
+    "mentions": 1008,
     "mentions24hAgo": 281,
-    "upvotes": 2857
+    "upvotes": 2854
    },
    {
     "rank": 2,
@@ -1376,14 +1377,14 @@
     "name": "NVIDIA",
     "mentions": 693,
     "mentions24hAgo": 748,
-    "upvotes": 2062
+    "upvotes": 2064
    },
    {
     "rank": 3,
     "ticker": "SPY",
     "name": "SPDR S&P 500 ETF Trust",
     "mentions": 407,
-    "mentions24hAgo": 339,
+    "mentions24hAgo": 341,
     "upvotes": 886
    },
    {
@@ -1391,8 +1392,8 @@
     "ticker": "QQQ",
     "name": "Invesco QQQ ETF",
     "mentions": 152,
-    "mentions24hAgo": 135,
-    "upvotes": 268
+    "mentions24hAgo": 136,
+    "upvotes": 272
    },
    {
     "rank": 5,
@@ -1400,7 +1401,7 @@
     "name": "AMD",
     "mentions": 118,
     "mentions24hAgo": 78,
-    "upvotes": 596
+    "upvotes": 594
    },
    {
     "rank": 6,
@@ -1416,7 +1417,7 @@
     "name": "Sandisk",
     "mentions": 56,
     "mentions24hAgo": 26,
-    "upvotes": 126
+    "upvotes": 125
    },
    {
     "rank": 8,
@@ -1525,28 +1526,28 @@
   "hn": [
    {
     "title": "Internet Friends",
-    "points": 2556,
-    "comments": 534
+    "points": 2573,
+    "comments": 537
    },
    {
     "title": "Own Your Phone",
     "points": 1798,
-    "comments": 513
+    "comments": 514
    },
    {
     "title": "Bill C-22's passage is a generational mistake",
-    "points": 1447,
+    "points": 1449,
     "comments": 397
    },
    {
     "title": "Mistral 5 Nano and Flash",
-    "points": 1246,
+    "points": 1253,
     "comments": 332
    },
    {
     "title": "Goodbye Electron: Native desktop and web on Rune",
-    "points": 902,
-    "comments": 522
+    "points": 903,
+    "comments": 524
    },
    {
     "title": "Ask HN: Google disabled my company's billing mail out of the blue",
@@ -1555,7 +1556,7 @@
    },
    {
     "title": "Unshredding the Epstein Files",
-    "points": 601,
+    "points": 604,
     "comments": 226
    },
    {
@@ -1566,12 +1567,12 @@
    {
     "title": "Google Search now forcing login after 30 results",
     "points": 469,
-    "comments": 266
+    "comments": 267
    },
    {
     "title": "1Password autofill leaked name, email and partial card numbers",
-    "points": 438,
-    "comments": 213
+    "points": 440,
+    "comments": 216
    }
   ],
   "arxiv": [
@@ -1675,71 +1676,71 @@
   "worldclock": [
    {
     "city": "北京",
-    "time": "15:42",
+    "time": "15:50",
     "date": "12-18"
    },
    {
     "city": "东京",
-    "time": "16:42",
+    "time": "16:50",
     "date": "12-18"
    },
    {
     "city": "伦敦",
-    "time": "07:42",
+    "time": "07:50",
     "date": "12-18"
    },
    {
     "city": "纽约",
-    "time": "02:42",
+    "time": "02:50",
     "date": "12-18"
    },
    {
     "city": "洛杉矶",
-    "time": "23:42",
+    "time": "23:50",
     "date": "12-17"
    },
    {
     "city": "悉尼",
-    "time": "18:42",
+    "time": "18:50",
     "date": "12-18"
    }
   ],
   "weatherNow": [
    {
     "city": "北京",
-    "temp": -0.3,
+    "temp": -0.6,
     "label": "多云",
-    "wind": 5.3
+    "wind": 4.9
    },
    {
     "city": "上海",
-    "temp": 8.0,
+    "temp": 7.9,
     "label": "小毛毛雨",
-    "wind": 10.9
+    "wind": 11.3
    },
    {
     "city": "东京",
-    "temp": 13.3,
+    "temp": 12.9,
     "label": "晴",
-    "wind": 6.1
+    "wind": 5.8
    },
    {
     "city": "伦敦",
     "temp": 9.8,
     "label": "小毛毛雨",
-    "wind": 20.2
+    "wind": 20.5
    },
    {
     "city": "纽约",
     "temp": 0.7,
     "label": "晴",
-    "wind": 7.1
+    "wind": 6.6
    },
    {
     "city": "洛杉矶",
-    "temp": 13.3,
+    "temp": 13.2,
     "label": "晴",
-    "wind": 12.1
+    "wind": 10.4
    }
   ],
   "airQuality": [
@@ -2673,6 +2674,40 @@
       "pubDate": "Thu, 17 Dec 2026 10:12:48 GMT"
      }
     ]
+   }
+  ],
+  "digest": [
+   {
+    "label": "CNBC Markets",
+    "text": "'That's not nice': Six takeaways from Howard Lutnick going on defense before Senate panel"
+   },
+   {
+    "label": "CNBC Markets",
+    "text": "Nasdaq-100 futures slide, dragged lower by Micron’s post-earnings slump: Live updates"
+   },
+   {
+    "label": "MarketWatch",
+    "text": "Nike tests Wall Street’s patience with a turnaround that’s taking years to manifest"
+   },
+   {
+    "label": "MarketWatch",
+    "text": "I retired at 45 with $5 million and no debt. Why can I only justify splurging on business-class travel?"
+   },
+   {
+    "label": "TechCrunch",
+    "text": "Thinking Machines launches its real-time AI model in limited preview, about seven months after first showing it"
+   },
+   {
+    "label": "TechCrunch",
+    "text": "India’s deep tech ambitions collide with its VCs’ risk appetite"
+   },
+   {
+    "label": "BBC World",
+    "text": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto"
+   },
+   {
+    "label": "BBC World",
+    "text": "Extra counter-terror resources could not have prevented Bondi attack, antisemitism inquiry says"
    }
   ]
  },
