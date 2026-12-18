@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T08:54:34.623357+00:00",
+ "generatedAt": "2026-12-18T09:27:26.977790+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
@@ -29,7 +29,10 @@
   "airQuality": "Open-Meteo air-quality API (us_aqi/pm2_5 current) for Beijing/Shanghai/Delhi/Los Angeles; per-city isolation, no key",
   "disasters": "NASA EONET events API status=open&limit=8 (title/category/first geometry date; no key)",
   "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)",
-  "digest": "Locally composed in main() from aggregated sections (first 4 news feeds x2 headlines + first 4 FRED latest values; template lines, no LLM, no extra network)"
+  "digest": "Locally composed in main() from aggregated sections (first 4 news feeds x2 headlines + first 4 FRED latest values; template lines, no LLM, no extra network)",
+  "cnMarkets": "Sina hq.sinajs.cn batch quotes, GBK + finance Referer required (probed 2026-12-18: no Referer -> 403; push2.eastmoney.com drops connection). A-share indices with turnover, HSI, CGB bond index/10Y ETF proxy, USDCNY onshore, SHFE/DCE main futures (change vs prev settle)",
+  "chinaMacro": "LPR from chinamoney LprHis JSON; CPI/PPI/PMI/GDP from eastmoney datacenter reportName mirrors of NBS series (stats.gov.cn easyquery 403s from this network); M2/M1/social financing parsed from PBOC monthly monetary statistics report page via reader-discovered link",
+  "cnNews": "Sina 7x24 live feed zhibo API (zhibo_id=152, 40 latest, official multi-label tags kept verbatim for downstream cleaning/training; wallstcn SSL EOF, cls telegraph 404 probed)"
  },
  "sections": {
   "quotes": [
@@ -57,9 +60,9 @@
    {
     "symbol": "^VIX",
     "label": "VIX",
-    "price": 21.03,
+    "price": 21.02,
     "prevClose": 24.61,
-    "changePct": -14.55
+    "changePct": -14.59
    },
    {
     "symbol": "^HSI",
@@ -120,72 +123,72 @@
    {
     "symbol": "EURUSD=X",
     "label": "欧元/美元",
-    "price": 1.0719,
+    "price": 1.0723,
     "prevClose": 1.0785,
-    "changePct": -0.61
+    "changePct": -0.57
    },
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.368,
+    "price": 161.416,
     "prevClose": 161.41,
-    "changePct": -0.03
+    "changePct": 0.0
    },
    {
     "symbol": "USDCNY=X",
     "label": "美元/人民币",
-    "price": 6.7038,
+    "price": 6.7039,
     "prevClose": 6.6781,
-    "changePct": 0.38
+    "changePct": 0.39
    },
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3687.7,
+    "price": 3672.0,
     "prevClose": 3689.6,
-    "changePct": -0.05
+    "changePct": -0.48
    },
    {
     "symbol": "CL=F",
     "label": "原油WTI",
-    "price": 80.3,
+    "price": 80.01,
     "prevClose": 77.52,
-    "changePct": 3.59
+    "changePct": 3.21
    },
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 44707.32,
+    "price": 44579.4,
     "prevClose": 45696.64,
-    "changePct": -2.16
+    "changePct": -2.44
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1433.63,
+    "price": 1430.26,
     "prevClose": 1383.4368,
-    "changePct": 3.63
+    "changePct": 3.38
    },
    {
     "symbol": "NG=F",
     "label": "天然气",
-    "price": 3.577,
+    "price": 3.578,
     "prevClose": 3.939,
-    "changePct": -9.19
+    "changePct": -9.16
    },
    {
     "symbol": "HG=F",
     "label": "铜",
-    "price": 5.457,
+    "price": 5.45,
     "prevClose": 5.235,
-    "changePct": 4.24
+    "changePct": 4.11
    },
    {
     "symbol": "SI=F",
     "label": "白银",
-    "price": 42.865,
+    "price": 42.705,
     "prevClose": 41.73,
-    "changePct": 2.72
+    "changePct": 2.34
    }
   ],
   "ecbFx": {
@@ -242,27 +245,27 @@
    {
     "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
     "yesPct": 81.5,
-    "volume24hr": 738281.500208
+    "volume24hr": 738353.851298
    },
    {
     "question": "Nonthaburi 4: Ognjen Milic vs Jie Cui",
     "yesPct": null,
-    "volume24hr": 319424.326834
+    "volume24hr": 323495.188325
    },
    {
     "question": "Trump out as President before 2027?",
     "yesPct": 0.4,
-    "volume24hr": 265795.663179
+    "volume24hr": 267995.163179
+   },
+   {
+    "question": "Will the U.S. invade Cuba in 2026?",
+    "yesPct": 3.2,
+    "volume24hr": 220463.325633
    },
    {
     "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
     "yesPct": 1.2,
-    "volume24hr": 223054.173023
-   },
-   {
-    "question": "Will the U.S. invade Cuba in 2026?",
-    "yesPct": 3.5,
-    "volume24hr": 220282.615632
+    "volume24hr": 213278.547294
    },
    {
     "question": "Will Kamala Harris win the 2028 Democratic presidential nomination?",
@@ -272,12 +275,12 @@
    {
     "question": "Will the Fed increase interest rates by 50+ bps after the January 2027 meeting?",
     "yesPct": 0.9,
-    "volume24hr": 193925.405563
+    "volume24hr": 193373.178313
    },
    {
     "question": "Will there be no change in Fed interest rates after the January 2027 meeting?",
     "yesPct": 16.5,
-    "volume24hr": 183692.458558
+    "volume24hr": 185106.01707
    }
   ],
   "macro": {
@@ -516,124 +519,60 @@
    ],
    "earnings": [
     {
-     "symbol": "MU",
-     "company": "Micron Technology",
-     "time": "After Close",
-     "marketCap": "975.83B",
-     "revenueEstimate": "62.14B +355.45%",
-     "epsEstimate": "38.40 +705.03%"
-    },
-    {
-     "symbol": "ACN",
-     "company": "Accenture",
+     "symbol": "CCL",
+     "company": "Carnival Corporation",
      "time": "Before Open",
-     "marketCap": "126.41B",
-     "revenueEstimate": "19.34B +3.43%",
-     "epsEstimate": "3.93 +11.02%"
+     "marketCap": "39.45B",
+     "revenueEstimate": "6.47B +2.15%",
+     "epsEstimate": "0.22 -35.29%"
     },
     {
-     "symbol": "CTAS",
-     "company": "Cintas",
+     "symbol": "DRI",
+     "company": "Darden Restaurants",
      "time": "Before Open",
-     "marketCap": "89.50B",
-     "revenueEstimate": "3.03B +8.09%",
-     "epsEstimate": "1.36 +12.40%"
+     "marketCap": "26.19B",
+     "revenueEstimate": "3.27B +5.51%",
+     "epsEstimate": "2.25 +8.17%"
     },
     {
-     "symbol": "NKE",
-     "company": "NIKE, Inc.",
-     "time": "After Close",
-     "marketCap": "50.52B",
-     "revenueEstimate": "11.10B -10.66%",
-     "epsEstimate": "0.37 -30.19%"
-    },
-    {
-     "symbol": "GIS",
-     "company": "General Mills",
+     "symbol": "WGO",
+     "company": "Winnebago Industries",
      "time": "Before Open",
-     "marketCap": "16.47B",
-     "revenueEstimate": "4.71B -3.04%",
-     "epsEstimate": "0.94 -14.55%"
+     "marketCap": "654.67M",
+     "revenueEstimate": "643.66M -8.40%",
+     "epsEstimate": "0.32 -15.79%"
     },
     {
-     "symbol": "FDS",
-     "company": "FactSet Research Systems",
+     "symbol": "HERE",
+     "company": "Here Group",
      "time": "Before Open",
-     "marketCap": "10.41B",
-     "revenueEstimate": "643.42M +5.89%",
-     "epsEstimate": "5.01 +11.09%"
-    },
-    {
-     "symbol": "KMX",
-     "company": "CarMax",
-     "time": "Before Open",
-     "marketCap": "7.99B",
-     "revenueEstimate": "6.64B +14.58%",
-     "epsEstimate": "0.40 -23.08%"
-    },
-    {
-     "symbol": "BB",
-     "company": "BlackBerry",
-     "time": "After Close",
-     "marketCap": "6.88B",
-     "revenueEstimate": "149.95M +5.75%",
-     "epsEstimate": "0.05"
-    },
-    {
-     "symbol": "AVO",
-     "company": "Mission Produce",
-     "time": "After Close",
-     "marketCap": "995.15M",
-     "revenueEstimate": "434.97M +36.35%",
-     "epsEstimate": "0.32 +3.23%"
-    },
-    {
-     "symbol": "SCHL",
-     "company": "Scholastic",
-     "time": "After Close",
-     "marketCap": "669.18M",
-     "revenueEstimate": "560.02M +1.62%",
-     "epsEstimate": "3.52 +36.96%"
-    },
-    {
-     "symbol": "FCEL",
-     "company": "FuelCell Energy",
-     "time": "Before Open",
-     "marketCap": "599.26M",
-     "revenueEstimate": "47.13M -14.34%",
-     "epsEstimate": "-0.35"
-    },
-    {
-     "symbol": "YB",
-     "company": "Yuanbao",
-     "time": "Before Open",
-     "marketCap": "556.65M",
+     "marketCap": "77.78M",
      "revenueEstimate": "-",
      "epsEstimate": "-"
     },
     {
-     "symbol": "IA",
-     "company": "Innovative Aerosystems",
+     "symbol": "CSPI",
+     "company": "CSP Inc.",
      "time": "Before Open",
-     "marketCap": "465.02M",
-     "revenueEstimate": "28.93M +30.05%",
-     "epsEstimate": "0.27 -34.15%"
+     "marketCap": "74.80M",
+     "revenueEstimate": "-",
+     "epsEstimate": "-"
     },
     {
-     "symbol": "ARQQ",
-     "company": "Arqit Quantum",
+     "symbol": "FEDU",
+     "company": "Four Seasons Education",
      "time": "Before Open",
-     "marketCap": "293.58M",
-     "revenueEstimate": "2.48M +368.30%",
-     "epsEstimate": "-1.52"
+     "marketCap": "18.36M",
+     "revenueEstimate": "-",
+     "epsEstimate": "-"
     },
     {
-     "symbol": "FWDI",
-     "company": "Forward Industries",
-     "time": "After Close",
-     "marketCap": "194.22M",
-     "revenueEstimate": "12.38M +55.88%",
-     "epsEstimate": "0.02"
+     "symbol": "TKLF",
+     "company": "Tokyo Lifestyle",
+     "time": "Before Open",
+     "marketCap": "6.14M",
+     "revenueEstimate": "-",
+     "epsEstimate": "-"
     }
    ],
    "ipos": [
@@ -739,64 +678,64 @@
    {
     "symbol": "USDT",
     "name": "Tether",
-    "price": 0.99864,
-    "circulating": 171421565206.69904,
+    "price": 0.99872,
+    "circulating": 171435297607.98022,
     "change1dPct": -0.02,
     "change7dPct": -0.38
    },
    {
     "symbol": "USDC",
     "name": "USD Coin",
-    "price": 0.999788436,
-    "circulating": 69279049302.57158,
-    "change1dPct": 0.2,
-    "change7dPct": -0.46
+    "price": 0.9997686560000001,
+    "circulating": 69305058504.50981,
+    "change1dPct": 0.24,
+    "change7dPct": -0.42
    },
    {
     "symbol": "USDe",
     "name": "Ethena USDe",
-    "price": 0.9996885719999999,
-    "circulating": 4703770904.840705,
-    "change1dPct": -0.0,
-    "change7dPct": 2.27
+    "price": 0.9996800220000001,
+    "circulating": 4702458090.378915,
+    "change1dPct": -0.03,
+    "change7dPct": 2.25
    },
    {
     "symbol": "USDS",
     "name": "Sky Dollar",
-    "price": 1.000112883772461,
-    "circulating": 4418639314.108131,
-    "change1dPct": 0.51,
-    "change7dPct": 9.3
+    "price": 1.0000183360000001,
+    "circulating": 4420692080.345921,
+    "change1dPct": 0.56,
+    "change7dPct": 9.36
    },
    {
     "symbol": "DAI",
     "name": "Dai",
-    "price": 0.9998138570039944,
-    "circulating": 3574039569.66133,
-    "change1dPct": -0.01,
-    "change7dPct": -0.06
+    "price": 1.000115281727949,
+    "circulating": 3575487529.6159854,
+    "change1dPct": 0.0,
+    "change7dPct": -0.05
    },
    {
     "symbol": "RLUSD",
     "name": "Ripple USD",
-    "price": 0.999838368,
-    "circulating": 2952710225.4273562,
-    "change1dPct": 2.6,
-    "change7dPct": -0.96
+    "price": 0.9999184640000002,
+    "circulating": 2953589738.507915,
+    "change1dPct": 2.62,
+    "change7dPct": -0.94
    },
    {
     "symbol": "USDG",
     "name": "Global Dollar",
-    "price": 0.999838368,
-    "circulating": 2587311794.5068192,
+    "price": 0.9999,
+    "circulating": 2587471281.4855375,
     "change1dPct": 0.37,
     "change7dPct": 2.91
    },
    {
     "symbol": "PYUSD",
     "name": "PayPal USD",
-    "price": 0.9995887079999999,
-    "circulating": 2548330172.114494,
+    "price": 0.999668784,
+    "circulating": 2548534316.164171,
     "change1dPct": 0.48,
     "change7dPct": 2.53
    }
@@ -963,72 +902,72 @@
    {
     "symbol": "BTC",
     "name": "Bitcoin",
-    "price": 44694,
-    "change24hPct": -0.8885,
-    "marketCap": 899437754179
+    "price": 44567,
+    "change24hPct": -0.55862,
+    "marketCap": 896796344492
    },
    {
     "symbol": "ETH",
     "name": "Ethereum",
-    "price": 1431.42,
-    "change24hPct": 1.85016,
-    "marketCap": 175082785132
+    "price": 1429.64,
+    "change24hPct": 1.92302,
+    "marketCap": 174876719447
    },
    {
     "symbol": "USDT",
     "name": "Tether",
-    "price": 0.998984,
-    "change24hPct": -0.0127,
-    "marketCap": 171550283524
+    "price": 0.998966,
+    "change24hPct": -0.01697,
+    "marketCap": 171545370362
    },
    {
     "symbol": "USDC",
     "name": "USDC",
-    "price": 0.999529,
-    "change24hPct": -0.00627,
-    "marketCap": 69319914739
+    "price": 0.99948,
+    "change24hPct": -0.00798,
+    "marketCap": 69316090904
    },
    {
     "symbol": "BNB",
     "name": "BNB",
-    "price": 432.83,
-    "change24hPct": -0.29004,
-    "marketCap": 56921052933
+    "price": 431.78,
+    "change24hPct": 0.14503,
+    "marketCap": 56777766500
    },
    {
     "symbol": "XRP",
     "name": "XRP",
-    "price": 0.757736,
-    "change24hPct": 0.20414,
-    "marketCap": 48303134697
+    "price": 0.755668,
+    "change24hPct": -0.00645,
+    "marketCap": 48173249951
    },
    {
     "symbol": "SOL",
     "name": "Solana",
-    "price": 55.37,
-    "change24hPct": -1.6064,
-    "marketCap": 32979415081
+    "price": 55.22,
+    "change24hPct": -1.80755,
+    "marketCap": 32894432268
    },
    {
     "symbol": "FIGR_HELOC",
     "name": "Figure Heloc",
     "price": 1.014,
-    "change24hPct": -3.14775,
-    "marketCap": 28700774622
+    "change24hPct": -3.14717,
+    "marketCap": 28701682842
    },
    {
     "symbol": "TRX",
     "name": "TRON",
-    "price": 0.280227,
-    "change24hPct": 0.27531,
-    "marketCap": 26647740733
+    "price": 0.280613,
+    "change24hPct": 0.6078,
+    "marketCap": 26682960078
    },
    {
     "symbol": "HYPE",
     "name": "Hyperliquid",
-    "price": 63.29,
-    "change24hPct": -3.13718,
-    "marketCap": 14898837934
+    "price": 63.44,
+    "change24hPct": -2.09258,
+    "marketCap": 14927946913
    }
   ],
   "worldbank": [
@@ -1275,97 +1214,121 @@
   ],
   "fred": [
    {
+    "id": "DGS10",
+    "label": "10年美债收益率%",
+    "date": "2026-12-17",
+    "value": 4.99
+   },
+   {
+    "id": "DGS2",
+    "label": "2年美债收益率%",
+    "date": "2026-12-17",
+    "value": 4.81
+   },
+   {
+    "id": "T10Y2Y",
+    "label": "10Y-2Y利差%",
+    "date": "2026-12-17",
+    "value": 0.18
+   },
+   {
     "id": "WALCL",
     "label": "美联储总资产(百万,周)",
     "date": "Dec 16, 2026",
     "value": 6749679.0
+   },
+   {
+    "id": "M2SL",
+    "label": "M2货币供应(十亿美元,季调)",
+    "date": "2026-10",
+    "value": 23532.8
    }
   ],
   "coinglass": {
-   "totalOi": 93993088830,
-   "oi24hPct": -0.24,
-   "volUsd": 195205482495,
-   "vol24hPct": 2.29,
+   "totalOi": 93851235738,
+   "oi24hPct": -0.14,
+   "volUsd": 193302291140,
+   "vol24hPct": 3.54,
    "symbols": [
     {
      "symbol": "BTC",
      "name": "Bitcoin",
-     "price": 44773.6,
-     "oi": 35337927399.828,
-     "oi24hPct": -2.47,
-     "funding": 0.002938
+     "price": 44614,
+     "oi": 35233540597.4244,
+     "oi24hPct": -2.1,
+     "funding": 0.002902
     },
     {
      "symbol": "ETH",
      "name": "Ethereum",
-     "price": 1434.41,
-     "oi": 19259033556.4206,
-     "oi24hPct": 3.41,
-     "funding": 0.001795
+     "price": 1431.5,
+     "oi": 19252563103.4627,
+     "oi24hPct": 3.64,
+     "funding": 0.002463
     },
     {
      "symbol": "SOL",
      "name": "Solana",
-     "price": 55.45,
-     "oi": 3143614496.3652,
-     "oi24hPct": -2.14,
-     "funding": 0.006844
+     "price": 55.27,
+     "oi": 3143329368.5875,
+     "oi24hPct": -1.92,
+     "funding": 0.007667
     },
     {
      "symbol": "HYPE",
      "name": "Hyperliquid",
-     "price": 63.295,
-     "oi": 2632198305.5295,
-     "oi24hPct": -0.55,
-     "funding": 0.004597
+     "price": 63.595,
+     "oi": 2643384130.6026,
+     "oi24hPct": 0.93,
+     "funding": 0.004762
     },
     {
      "symbol": "ZEC",
      "name": "Zcash",
-     "price": 640.58,
-     "oi": 1360868074.1798,
-     "oi24hPct": -3.41,
-     "funding": 0.00915
+     "price": 638.88,
+     "oi": 1358358673.08,
+     "oi24hPct": -3.62,
+     "funding": 0.008191
     },
     {
      "symbol": "XRP",
      "name": "XRP",
-     "price": 0.7583,
-     "oi": 1265765965.0519,
-     "oi24hPct": -1.13,
-     "funding": 0.003188
+     "price": 0.7558,
+     "oi": 1262231808.6618,
+     "oi24hPct": -1.12,
+     "funding": 0.001395
     },
     {
      "symbol": "BNB",
      "name": "BNB",
-     "price": 433.86,
-     "oi": 873266232.0314,
-     "oi24hPct": 2.68,
-     "funding": 0.007593
-    },
-    {
-     "symbol": "DOGE",
-     "name": "Dogecoin",
-     "price": 0.04598,
-     "oi": 556488637.3887,
-     "oi24hPct": -2.44,
-     "funding": 0.008922
+     "price": 432.66,
+     "oi": 870540315.9638,
+     "oi24hPct": 2.83,
+     "funding": 0.007397
     },
     {
      "symbol": "XAUT",
      "name": "Tether Gold",
-     "price": 3652.76,
-     "oi": 543626371.4087,
-     "oi24hPct": -0.19,
-     "funding": 0.0036
+     "price": 3640,
+     "oi": 586857683.8358,
+     "oi24hPct": 8.17,
+     "funding": 0.003565
+    },
+    {
+     "symbol": "DOGE",
+     "name": "Dogecoin",
+     "price": 0.04581,
+     "oi": 552179089.8178,
+     "oi24hPct": -2.56,
+     "funding": 0.008791
     },
     {
      "symbol": "NEAR",
      "name": "NEAR Protocol",
-     "price": 2.252,
-     "oi": 531742929.6162,
-     "oi24hPct": -2.77,
-     "funding": 0.000151
+     "price": 2.241,
+     "oi": 529954523.543,
+     "oi24hPct": -2.9,
+     "funding": -0.002715
     }
    ]
   },
@@ -1374,41 +1337,41 @@
     "rank": 1,
     "ticker": "MU",
     "name": "Micron Technology",
-    "mentions": 1011,
-    "mentions24hAgo": 280,
-    "upvotes": 2877
+    "mentions": 1014,
+    "mentions24hAgo": 286,
+    "upvotes": 2888
    },
    {
     "rank": 2,
     "ticker": "NVDA",
     "name": "NVIDIA",
-    "mentions": 688,
-    "mentions24hAgo": 743,
-    "upvotes": 2040
+    "mentions": 682,
+    "mentions24hAgo": 742,
+    "upvotes": 2028
    },
    {
     "rank": 3,
     "ticker": "SPY",
     "name": "SPDR S&P 500 ETF Trust",
-    "mentions": 407,
+    "mentions": 409,
     "mentions24hAgo": 338,
-    "upvotes": 887
+    "upvotes": 889
    },
    {
     "rank": 4,
     "ticker": "QQQ",
     "name": "Invesco QQQ ETF",
-    "mentions": 150,
+    "mentions": 149,
     "mentions24hAgo": 138,
-    "upvotes": 269
+    "upvotes": 264
    },
    {
     "rank": 5,
     "ticker": "AMD",
     "name": "AMD",
     "mentions": 115,
-    "mentions24hAgo": 80,
-    "upvotes": 598
+    "mentions24hAgo": 81,
+    "upvotes": 606
    },
    {
     "rank": 6,
@@ -1416,7 +1379,7 @@
     "name": "Moderna",
     "mentions": 75,
     "mentions24hAgo": 1,
-    "upvotes": 194
+    "upvotes": 196
    },
    {
     "rank": 7,
@@ -1424,15 +1387,15 @@
     "name": "Sandisk",
     "mentions": 56,
     "mentions24hAgo": 26,
-    "upvotes": 129
+    "upvotes": 122
    },
    {
     "rank": 8,
     "ticker": "DTE",
     "name": "DTE Energy",
-    "mentions": 53,
+    "mentions": 52,
     "mentions24hAgo": 42,
-    "upvotes": 271
+    "upvotes": 266
    },
    {
     "rank": 9,
@@ -1440,15 +1403,15 @@
     "name": "Energy Transfer Partners",
     "mentions": 46,
     "mentions24hAgo": 39,
-    "upvotes": 66
+    "upvotes": 68
    },
    {
     "rank": 10,
     "ticker": "SOXL",
     "name": "Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share",
-    "mentions": 45,
+    "mentions": 44,
     "mentions24hAgo": 34,
-    "upvotes": 83
+    "upvotes": 81
    },
    {
     "rank": 11,
@@ -1464,7 +1427,7 @@
     "name": "Alphabet (Google)",
     "mentions": 29,
     "mentions24hAgo": 58,
-    "upvotes": 51
+    "upvotes": 50
    }
   ],
   "etfFlows": {
@@ -1533,53 +1496,53 @@
   "hn": [
    {
     "title": "Internet Friends",
-    "points": 2706,
-    "comments": 552
+    "points": 2766,
+    "comments": 568
    },
    {
     "title": "Own Your Phone",
-    "points": 1812,
+    "points": 1819,
     "comments": 517
    },
    {
     "title": "Bill C-22's passage is a generational mistake",
-    "points": 1475,
-    "comments": 408
+    "points": 1480,
+    "comments": 410
    },
    {
     "title": "Mistral 5 Nano and Flash",
-    "points": 1319,
-    "comments": 333
+    "points": 1342,
+    "comments": 338
    },
    {
     "title": "Goodbye Electron: Native desktop and web on Rune",
-    "points": 913,
-    "comments": 535
+    "points": 923,
+    "comments": 539
    },
    {
     "title": "Ask HN: Google disabled my company's billing mail out of the blue",
-    "points": 701,
-    "comments": 274
+    "points": 707,
+    "comments": 280
    },
    {
     "title": "Unshredding the Epstein Files",
-    "points": 634,
-    "comments": 234
+    "points": 654,
+    "comments": 238
    },
    {
     "title": "Claude Conjectures",
-    "points": 580,
-    "comments": 343
+    "points": 585,
+    "comments": 349
    },
    {
     "title": "Google Search now forcing login after 30 results",
-    "points": 482,
-    "comments": 271
+    "points": 489,
+    "comments": 277
    },
    {
     "title": "1Password autofill leaked name, email and partial card numbers",
-    "points": 459,
-    "comments": 221
+    "points": 467,
+    "comments": 226
    }
   ],
   "arxiv": [
@@ -1683,41 +1646,41 @@
   "worldclock": [
    {
     "city": "北京",
-    "time": "16:52",
+    "time": "17:25",
     "date": "12-18"
    },
    {
     "city": "东京",
-    "time": "17:52",
+    "time": "18:25",
     "date": "12-18"
    },
    {
     "city": "伦敦",
-    "time": "08:52",
+    "time": "09:25",
     "date": "12-18"
    },
    {
     "city": "纽约",
-    "time": "03:52",
+    "time": "04:25",
     "date": "12-18"
    },
    {
     "city": "洛杉矶",
-    "time": "00:52",
+    "time": "01:25",
     "date": "12-18"
    },
    {
     "city": "悉尼",
-    "time": "19:52",
+    "time": "20:25",
     "date": "12-18"
    }
   ],
   "weatherNow": [
    {
     "city": "北京",
-    "temp": -2.2,
-    "label": "晴间多云",
-    "wind": 6.2
+    "temp": -2.8,
+    "label": "多云",
+    "wind": 7.1
    },
    {
     "city": "上海",
@@ -1727,49 +1690,49 @@
    },
    {
     "city": "东京",
-    "temp": 11.8,
-    "label": "晴间多云",
-    "wind": 5.8
+    "temp": 11.4,
+    "label": "多云",
+    "wind": 6.2
    },
    {
     "city": "伦敦",
     "temp": 10.1,
     "label": "阴",
-    "wind": 20.5
+    "wind": 18.7
    },
    {
     "city": "纽约",
-    "temp": 0.7,
+    "temp": 0.4,
     "label": "晴",
-    "wind": 5.7
+    "wind": 7.6
    },
    {
     "city": "洛杉矶",
-    "temp": 11.6,
+    "temp": 11.3,
     "label": "晴",
-    "wind": 9.9
+    "wind": 10.4
    }
   ],
   "airQuality": [
    {
     "city": "北京",
-    "aqi": 147,
-    "pm25": 47.3
+    "aqi": 149,
+    "pm25": 151.3
    },
    {
     "city": "上海",
-    "aqi": 174,
-    "pm25": 47.4
+    "aqi": 173,
+    "pm25": 50.4
    },
    {
     "city": "德里",
-    "aqi": 170,
-    "pm25": 31.5
+    "aqi": 168,
+    "pm25": 27.8
    },
    {
     "city": "洛杉矶",
     "aqi": 67,
-    "pm25": 22.8
+    "pm25": 21.2
    }
   ],
   "disasters": [
@@ -1826,29 +1789,434 @@
     "desc": "Partially Degraded Service"
    }
   ],
+  "cnMarkets": [
+   {
+    "kind": "index",
+    "name": "上证指数",
+    "value": 3619.74,
+    "change": 3.6976,
+    "changePct": 0.1
+   },
+   {
+    "kind": "index",
+    "name": "深证成指",
+    "value": 10722.55,
+    "change": -90.681,
+    "changePct": -0.84
+   },
+   {
+    "kind": "index",
+    "name": "创业板指",
+    "value": 2338.39,
+    "change": -28.082,
+    "changePct": -1.19
+   },
+   {
+    "kind": "index",
+    "name": "沪深300",
+    "value": 3990.6961,
+    "change": -1.8454,
+    "changePct": -0.05
+   },
+   {
+    "kind": "index",
+    "name": "科创50",
+    "value": 1343.896,
+    "change": 3.7777,
+    "changePct": 0.28
+   },
+   {
+    "kind": "index",
+    "name": "恒生指数",
+    "value": 22006.641,
+    "change": 0.61,
+    "changePct": 0.0
+   },
+   {
+    "kind": "bond",
+    "name": "国债指数",
+    "value": 233.6785,
+    "change": -0.0876,
+    "changePct": -0.04
+   },
+   {
+    "kind": "bond",
+    "name": "10年国债ETF",
+    "value": 136.981,
+    "change": -0.162,
+    "changePct": -0.12
+   },
+   {
+    "kind": "fx",
+    "name": "USD/CNY 在岸",
+    "value": 6.7047,
+    "change": null,
+    "changePct": null
+   },
+   {
+    "kind": "futures",
+    "name": "黄金连续",
+    "value": 794.24,
+    "change": -3.3,
+    "changePct": -0.41
+   },
+   {
+    "kind": "futures",
+    "name": "铜连续",
+    "value": 92920.0,
+    "change": -200.0,
+    "changePct": -0.21
+   },
+   {
+    "kind": "futures",
+    "name": "螺纹钢连续",
+    "value": 2948.0,
+    "change": -11.0,
+    "changePct": -0.37
+   },
+   {
+    "kind": "futures",
+    "name": "上海原油连续",
+    "value": 582.6,
+    "change": 0.9,
+    "changePct": 0.15
+   }
+  ],
+  "chinaMacro": {
+   "lpr": {
+    "date": "2026-11-20",
+    "1y": 3.0,
+    "5y": 3.5
+   },
+   "cpi": {
+    "same": 0.6,
+    "seq": -0.2,
+    "period": "2026年11月份"
+   },
+   "ppi": {
+    "same": 5.3,
+    "period": "2026年11月份"
+   },
+   "pmi": {
+    "make": 49.4,
+    "nmake": 49.7,
+    "period": "2026年11月份"
+   },
+   "gdp": {
+    "sum": 4.6,
+    "base": 1071071.2,
+    "period": "2026年第1-3季度"
+   }
+  },
+  "cnNews": [
+   {
+    "time": "2026-12-18 17:24:25",
+    "text": "阿拉伯航空开通从沙迦直飞卡托维兹的航线。",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:23:52",
+    "text": "【恒瑞医药：12月18日回购26.66万股A股 用于员工持股计划】恒瑞医药公告称，2026年12月18日公司通过上海证券交易所回购A股股份266,600股，占回购前已发行股份（不含库存股）的0.004%，回购价格区间为45.30元/股-45.54元/股，支付总金额约1211.97万元。本次回购股份拟持作库存股，用于A股员工持股计划，无拟注销股份。本次变动后，公司已发行股份（不含库存股）为6,376,143,488股，库存股为2,858,786股，已发行股份总数不变。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:23:35",
+    "text": "【1至11月全国铁路发送旅客45亿人次】记者18日从中国国家铁路集团有限公司获悉，1至11月，全国铁路累计发送旅客45亿人次，同比增长5.1%，创历史同期新高。 国铁集团有关负责人介绍，1至11月，全国铁路日均安排开行旅客列车11618列，同比增长5%；完成清明、五一、端午、中秋国庆等假日运输工作，较好地服务了旅客假日出行。保持普速旅客列车开行规模，持续开好公益性“慢火车”，为交通不便的经济相对欠发达地区群众出行提供便利。 在铁旅融合方面，这名负责人表示，1至11月，全国铁路累计开行旅游列车3526列，同比增长23.8%；开行“歌迷专列”“球迷专列”“研学专列”等1143列，激活“主题列车+”经济；广深港高铁、中老铁路分别发送跨境旅客3188万、31.2万人次，同比分别增长10.2%、27.6%；发送外籍旅客2480.3万人次、同比增长33.8%。（新华社）",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:22:42",
+    "text": "【减污降碳人工智能北京市重点实验室正式揭牌】减污降碳人工智能北京市重点实验室近日正式揭牌，并为管理团队及学术委员会委员颁发聘书，标志着平台正式转入实质性建设运行阶段。减污降碳人工智能北京市重点实验室于2026年5月经北京市科委、中关村管委会正式批准认定，目标是建成国内领先、具有国际影响力的北京市环境智能科技创新平台。实验室依托清华大学建立，首创环保集团、北京信息科技大学、北京市应对气候变化管理事务中心和联通支付有限公司四家单位联合共建。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:22:39",
+    "text": "【康尼机电：收到以股抵债执行裁定书，拟6000万元协议转让抵债股权】康尼机电公告，公司诉泓锦文基金合同纠纷一案，因泓锦文基金未全部履行生效判决的现金赔偿义务，公司申请强制执行其持有的深圳垒石9.37%股权，该股权经四次司法拍卖及司法变卖均流拍，最终流拍价格7738.3万元。近日公司收到法院《执行裁定书》，同意将标的股份以司法变卖流拍价扣除执行费、评估辅助费等必要费用后抵偿泓锦文基金债务。同时，公司拟以6000万元协议转让该抵债股权，交易对方为深圳其翼创新投资中心（有限合伙），不属于公司关联方。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:22:09",
+    "text": "【大摩邢自强：AI可能加剧就业摩擦，服务消费和社会福利需要提前补位】12月18日，大摩邢自强表示，AI带来的就业替代和收入分配问题值得提前关注。在美国，AI应用较多的企业过去一年多平均雇员人数减少约5%，其中一种常见情况是员工离职后不再补充新人，年轻人找工作受到的影响尤其明显。同时，美国劳动者报酬占GDP的比例已降至52%，处于历史低位。",
+    "tags": [
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:21:47",
+    "text": "【菲前副总统莎拉：无计划参加2028年总统选举】菲律宾前副总统莎拉·杜特尔特18日说，她对菲律宾参议院弹劾法庭的裁定并不意外，目前没有计划参加2028年菲律宾总统选举。 莎拉当天在菲南部棉兰老岛达沃市一场活动上表示，她已接受裁定结果，正在国际刑事法院受审的父亲、菲前总统罗德里戈·杜特尔特知晓这一结果。 莎拉是罗德里戈·杜特尔特的长女，她被指控在任期内拥有来源不明的财富等。莎拉此前多次予以否认。菲参议院7月宣布启动对莎拉的弹劾审判。在17日的投票中，莎拉被弹劾。弹劾法庭表示，根据菲律宾宪法，莎拉被免职，且不得继续担任公职。（新华社）",
+    "tags": [
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:21:07",
+    "text": "新加坡海峡时报指数收盘上涨0.4%，报4705.43点。",
+    "tags": [
+     "市场"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:20:13",
+    "text": "【大摩邢自强：美国AI“星辰大海”叙事遭遇“柴米油盐”约束】12月18日，大摩邢自强表示，美国对AI的反思，实质是过去两三年“星辰大海”式叙事如今面临“柴米油盐”的约束。AI数据中心投资从2025年的5000亿美元，升至2027年计划的1.5万亿美元；IT设备投资占GDP比重三年内从3%翻倍至6%，走完了互联网革命十年的路径。",
+    "tags": [
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:20:06",
+    "text": "【大摩邢自强：中美AI竞赛各有千秋，中国在“具身智能”与物理世界应用具备显著优势】12月18日，大摩邢自强表示，尽管2027年中国在半导体上游产能和良率上面临艰难挑战，但预计2028至2029年国产产能将大幅上升。在AI竞赛的下半场，中国拥有工厂、物流和制造业等丰富的商业应用场景，在机器人等“具身智能”进入物理世界方面优势巨大。相比之下，美国缺乏工厂等训练场景且受制于传统工会力量。未来比拼的不见得是最大算力模型，结合真实场景数据进行后训练的中小模型，同样能实现高效的智能化改造，进一步强化中国制造业地位。",
+    "tags": [
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:18:52",
+    "text": "【松芝股份：拟斥2000万-4000万元回购股份】松芝股份公告称，公司拟以自有资金通过集中竞价方式回购A股股份，回购资金总额不低于2000万元且不超过4000万元，回购价格不超过6.50元/股，预计可回购股份约307.69万股至615.38万股，占公司总股本的0.35%至0.70%。回购股份将用于股权激励或员工持股计划，回购期限自股东会审议通过回购方案之日起12个月内。公司已开立回购专用证券账户，截至公告披露日，未收到董监高、控股股东等相关主体未来三至六个月的增减持计划。本次回购存在股价超上限、资金未及时到位等无法顺利实施的风险。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:18:44",
+    "text": "【湖北发布低温雨雪冰冻橙色预警，局地有大暴雪】湖北省气象台2026年12月18日16时44分升级发布低温雨雪冰冻橙色省级预警：预计18日晚至19日上午，湖北省的荆州—仙桃—孝感南部及以东地区有大雪到暴雪，咸宁、黄石等局地有大暴雪。另外，恩施、宜昌、荆门、孝感北部有中雪到大雪。湖北全省大部分地区最低气温在0℃以下，冰冻持续，请注意防范。",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:18:04",
+    "text": "现货黄金失守3650美元/盎司，日内跌1.24%。",
+    "tags": [
+     "市场",
+     "焦点"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:17:30",
+    "text": "Nextil股价延续涨势，现涨7.3%，有望创下2025年11月以来最佳单日表现。",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:17:13",
+    "text": "波兰总理图斯克预计将发生更多网络攻击，且这些攻击将更加严重。",
+    "tags": [
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:16:53",
+    "text": "【京港高铁九江至南昌段进入联调联试阶段】记者从中国铁路南昌局集团有限公司获悉，18日，随着首趟检测列车从南昌东站开出，标志着京港高铁九江至南昌段正式进入联调联试阶段。联调联试是高铁从建设阶段迈向运营阶段的关键环节。在静态验收合格的基础上，铁路部门通过模拟开通运营的行车状态，对轨道、供电、信号等各系统及接口匹配关系进行综合检测、验证与优化。昌九城际铁路公司昌九指挥部副指挥长喻宇介绍，联调联试期间，检测列车将逐级提速运行，对各系统进行多速度等级的综合测试。针对线路桥隧比高、下穿城市功能区等特点，重点监测线路结构适用性、隧道内接触网与信号稳定性，依据测试结果逐项整改优化，确保各子系统及整体系统满足动态验收技术标准。京港高铁九江至南昌段北起江西九江，南至南昌，正线全长约138公里，设计时速350公里。（新华社）",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:16:41",
+    "text": "波兰总理图斯克表示，正在制定网络安全指导方针。",
+    "tags": [
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:15:59",
+    "text": "图斯克表示，11月针对银行的网络攻击规模大于往年。",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:15:45",
+    "text": "【标普500ETF华夏：二级市场交易价格大幅溢价 提示风险】标普500ETF华夏公告称，本基金二级市场交易价格明显高于基金份额参考净值（IOPV），出现较大幅度溢价。2026年12月18日，本基金二级市场收盘价为1.906元，收盘时基金份额参考净值（IOPV）为1.7598元。若2026年12月21日溢价幅度未有效回落，基金有权申请盘中临时停牌、延长停牌时间及连续停牌等措施警示风险。截至目前，本基金运作正常，无应披露而未披露的重大信息。敬请投资者密切关注溢价风险，审慎投资。",
+    "tags": [
+     "公司",
+     "市场"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:15:24",
+    "text": "【航锦科技：股票交易异常波动 与深度求索无业务往来】航锦科技公告称，公司股票连续3个交易日（2026年12月16日、17日、18日）收盘价格涨幅偏离值累计达20%以上，属于股票交易异常波动情形。针对市场关注公司为“DeepSeek概念股”的情况，公司及控股子公司与深度求索无任何业务往来，也未持有其股权。公司因涉嫌信息披露违法违规于2026年4月3日被中国证监会立案，目前调查尚在进行中，结果存在不确定性。公司经营情况及内外部经营环境未发生重大变化，控股股东、实控人不存在应披露未披露重大事项，异动期间未买卖公司股票。截至2026年12月18日，公司收盘价12.67元/股，市盈率偏离行业平均估值水平，敬请投资者注意投资风险。",
+    "tags": [
+     "公司",
+     "市场",
+     "焦点"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:14:36",
+    "text": "【中基协召开基金行业数智化应用专业委员会成立暨第一次工作会议】据中国证券投资基金业协会消息，近日，中国证券投资基金业协会在上海召开基金行业数智化应用专业委员会（简称“数智化专委会”）成立暨第一次工作会议。会议宣布了数智化专委会29名委员名单，并围绕如何更好发挥专委会职责作用，推动基金行业数智化应用展开研讨。会议研究成立了数智化专委会政策建议、课题研究、交流活动、公共设施和标准服务等五个工作组，形成“协会和主任委员单位协调统筹、工作组承接、牵头单位负责”的运行机制，旨在深化系统性研究，搭建交流平台，进一步凝聚发展共识，合力推动基金行业数智化转型不断走深走实。",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:14:26",
+    "text": "印度贸易部长表示，看到加拿大对基础设施、关键矿产开采与加工、核能等领域以及其他领域的投资兴趣。",
+    "tags": [
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:14:13",
+    "text": "美团创始人王兴在理想汽车的持股比例降至19.87%。",
+    "tags": [
+     "其他",
+     "焦点"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:13:58",
+    "text": "iShares半导体ETF和VanEck半导体ETF均下跌2%。",
+    "tags": [
+     "市场"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:13:42",
+    "text": "美光业绩公布后，美国芯片股在盘前交易中下跌。英特尔下跌3%，Cerebras下跌3.2%，AMD下跌2.5%，英伟达下跌2%。",
+    "tags": [
+     "市场",
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:12:52",
+    "text": "俄罗斯计划今天恢复克里米亚大桥通车。",
+    "tags": [
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:12:32",
+    "text": "【星帅尔：完成回购股份 累计耗资1.11亿元】星帅尔公告称，公司回购股份方案已实施完成，实际回购时间为2026年11月23日至2026年12月18日。累计通过集中竞价方式回购股份819.38万股，占公司总股本的2.33%，最高成交价14.62元/股，最低成交价11.67元/股，成交总金额1.11亿元（不含交易费用）。本次回购股份将用于维护公司价值及股东权益，存放于回购专用账户，12个月后将采用集中竞价方式全部出售，若36个月内未实施前述用途，未使用部分将依法注销。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:11:50",
+    "text": "【国家金融监督管理总局：推动消费投诉处理从“被动响应”向“主动防控”转变】国家金融监督管理总局有关司局负责人就《银行保险机构金融消费投诉处理管理办法》答记者问。为提升消费投诉处理工作质效，推动消费投诉处理从“被动响应”向“主动防控”转变，《办法》细化银行保险机构消费投诉全流程管理要求，建立健全消费投诉风险排查、投诉分析与溯源整改等制度机制；完善公司治理，加强董事会和高管层的管理责任；强化资源保障、系统建设、人员管理和培训等要求。同时，《办法》设置专门条款，要求银行保险机构为老年人、残障人士等群体提供便利化投诉服务，以回应各方对无障碍金融服务的关切。",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:10:59",
+    "text": "【保利发展：拟变更回购股份用途并注销 减少注册资本】保利发展公告称，公司拟将回购专用证券账户中1.05亿股回购股份用途由“维护公司价值及股东权益”变更为“用于注销并减少注册资本”，该部分股份占公司总股本的0.88%，回购均价9.53元/股，对应回购资金总额10.01亿元。本次注销完成后，公司总股本将由119.70亿股减少至118.65亿股，注册资本相应减少，同时公司将修订《公司章程》对应条款。该事项尚需提交公司股东会审议。",
+    "tags": [
+     "公司",
+     "焦点"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:10:17",
+    "text": "【国能宁夏电力六盘山电厂全容量投运】12月18日，国能宁夏电力六盘山电厂2号机组顺利通过168小时满负荷试运行，标志着项目实现全容量投运，这也是国内百万千瓦“两个联营”的典型示范项目。“两个联营”是指煤电与煤炭、煤电与新能源同时联合运营。该厂位于宁夏南部六盘山革命老区，建设2台100万千瓦高效超超临界间接空冷机组，同步建成年产400万吨南湾煤矿及灵武采煤沉陷区400万千瓦光伏项目。项目全容量投产后将补齐宁夏能源布局“北重南轻”短板，成为宁夏南部骨干支撑电源，对“十五五”时期加快新型能源体系建设、助力“双碳”目标实现具有重要意义。（央视新闻）",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:10:10",
+    "text": "【《银行保险机构金融消费投诉处理管理办法》印发】国家金融监督管理总局印发《银行保险机构金融消费投诉处理管理办法》。办法指出，金融消费者与银行保险机构发生消费纠纷，首先向银行保险机构反映，鼓励双方当事人依法平等协商，自行和解。银行保险机构与金融消费者订立合同时，可以约定优先采用调解方式化解纠纷。消费投诉处理过程中协商不成的，可以引导投诉人通过调解方式解决消费纠纷。投诉人同意调解，或者申请以调解方式解决消费纠纷的，银行保险机构应当积极参与调解，配合调解组织查明事实。无正当理由，银行保险机构不得拒不配合调解或者不履行已达成的调解协议。依法成立的金融纠纷调解组织出具的调解协议等，银行保险机构可以作为投诉处理的依据。",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:10:03",
+    "text": "【三峡新材：发行股份及支付现金购买资产事项推进中】三峡新材公告称，公司拟通过发行股份及支付现金方式购买戴晓兵等21名交易对方合计持有的珠海市赛纬电子材料股份有限公司100%股份，并向不超过35名符合条件的特定投资者发行股份募集配套资金，本次交易预计构成重大资产重组，不构成重组上市。截至本公告披露日，本次交易涉及的审计、评估工作尚未完成，标的公司估值及定价尚未确定，公司及各方正积极推进相关工作，后续将在相关工作完成后再次召开董事会审议相关议案。本次交易尚需多项审批，能否通过及通过时间存在不确定性。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:09:36",
+    "text": "【宁波联合：子公司完成出售嵊泗长滩公司100%股权】宁波联合公告称，公司全资子公司宁波联合建设开发有限公司通过公开挂牌方式，以123.26万元的价格将持有的嵊泗远东长滩旅游开发有限公司100%股权转让给浙江三观文旅集团有限公司。本次交易不构成关联交易及重大资产重组，无需提交股东会审议。截至公告日，受让方已支付全部交易款项，股权变更登记手续已办理完成，标的公司不再纳入合并报表范围。经测算，本次交易预计可实现税前利润约1750万元，对公司当期损益产生积极影响。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:09:30",
+    "text": "【中国银行：2027年与中信金融资产系关联交易上限765亿元】中国银行公告称，公司董事会审议通过2027年1月1日至12月31日与中国中信金融资产管理股份有限公司及中国中信金融资产国际控股有限公司日常关联交易合并金额上限为765亿元，含授信类674.10亿元、服务类0.60亿元、存款类0.30亿元、其他类90.00亿元。关联董事李子民回避表决，独立董事审议通过该议案。截至2026年11月末，2026年度相关关联交易实际发生额合计528.83亿元，执行平稳。本次交易为日常经营业务，按市场价格定价，对公司经营及财务无重大影响。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:08:59",
+    "text": "【昆船智能：前三季度营收同比下滑31.49%】昆船智能公告称，公司于2026年12月18日接受多家机构调研，针对前三季度营收同比下滑31.49%的情况作出回应，下滑主要系行业竞争加剧、客户预算收紧叠加项目验收节奏延后，当期达到收入确认条件的项目金额同比减少所致。公司正积极推进项目交付与市场开拓，努力改善经营业绩。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:08:52",
+    "text": "【2027济南激光产业大会将于2027年2月26日在济南开幕】2026年12月18日，济南市政府新闻办召开新闻发布会，2027济南激光产业大会将于2027年2月26日至28日在济南举办，以“激遇济南・光链未来”为主题。大会同期将举办2027济南激光产业链博览会，预计汇聚近千家激光产业链相关企业参展，覆盖汽车制造、航空航天、医疗器械、电子信息等100余个终端应用领域，为激光产业供需两端搭建精准对接的桥梁。",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:08:39",
+    "text": "【机构：预计三星电子今年登顶全球DRAM市场】市场研究机构 Counterpoint Research 18 日表示，预计今年全球 DRAM 销售额份额为：三星电子 38%、SK 海力士 28%、美国美光 22%。去年，SK 海力士以 35% 的份额领先三星电子（34%）1 个百分点；但今年三星电子预计将领先 10 个百分点。今年全球存储半导体市场规模预计达到约 1.03 万亿美元，涵盖 DRAM 和 NAND 闪存。其中，DRAM 销售额预计接近 7000 亿美元，NAND 销售额预计超过 3000 亿美元。明年，仅 DRAM 销售额预计就将突破 1.2 万亿美元。Counterpoint Research 研究总监预测，尽管美国对的半导体出口限制、消费电子产品需求放缓以及数据中心投资存在不确定性，但除部分面消费类产品外，全球存储芯片供应短缺和价格上涨仍将持续。",
+    "tags": [
+     "公司",
+     "市场",
+     "国际"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:08:16",
+    "text": "新加坡与不丹的双重征税协定自12月18日起生效。",
+    "tags": [
+     "其他"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:08:09",
+    "text": "【北交所：继续免收债券交易经手费】北京证券交易所公告称，为充分发挥资本市场服务实体经济功能，进一步降低市场成本，增强市场发展活力，经研究，北京证券交易所（以下简称本所）决定继续免收2027年度、2028年度债券现券（不含可转换公司债券）交易经手费。其他债券交易相关费用暂免措施继续按照本所《关于发布〈北京证券交易所债券交易规则〉的公告》（北证公告〔2023〕82号）执行。",
+    "tags": [
+     "公司"
+    ]
+   },
+   {
+    "time": "2026-12-18 17:07:55",
+    "text": "【冠中生态：签订1.04亿元工程总承包合同】冠中生态公告称，公司作为联合体牵头人，联合湖北鼎亚建设集团有限公司、淄博市水利勘测设计院有限公司，与山东山润工程建设有限责任公司签订博山区城镇生活污水收集处理和资源化利用项目（博山区孝妇河综合治理工程二期）工程总承包合同，合同含税价款1.04亿元。公司负责项目全部施工工作量的80%，计划工期270日历天。若合同顺利履行，预计对本年度经营成果无重大影响，将对未来经营成果产生积极影响，合同履行存在一定不确定性。",
+    "tags": [
+     "公司"
+    ]
+   }
+  ],
   "news": [
    {
     "source": "CNBC Markets",
     "items": [
+     {
+      "title": "Nasdaq-100 futures slide, dragged lower by Micron’s post-earnings slump: Live updates",
+      "link": "https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html",
+      "pubDate": "Fri, 18 Dec 2026 09:13:59 GMT"
+     },
      {
       "title": "'That's not nice': Six takeaways from Howard Lutnick going on defense before Senate panel",
       "link": "https://www.cnbc.com/2026/12/17/howard-lutnick-testimony-congress-nvidia.html",
       "pubDate": "Thu, 17 Dec 2026 21:15:30 GMT"
      },
      {
-      "title": "Nasdaq-100 futures slide, dragged lower by Micron’s post-earnings slump: Live updates",
-      "link": "https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html",
-      "pubDate": "Fri, 18 Dec 2026 08:28:39 GMT"
-     },
-     {
       "title": "Why South Korea’s central bank is staring at a potential strike for the first time in 76 years",
       "link": "https://www.cnbc.com/2026/12/18/bok-south-korea-central-bank-strike.html",
       "pubDate": "Fri, 18 Dec 2026 06:19:28 GMT"
-     },
-     {
-      "title": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
-      "link": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html",
-      "pubDate": "Thu, 17 Dec 2026 23:21:06 GMT"
      },
      {
       "title": "CD sales are surging — here's why Gen Z are driving a physical music revival",
@@ -1869,12 +2237,22 @@
       "title": "FDA approves Novo's next-generation obesity injection, Glemway",
       "link": "https://www.cnbc.com/2026/12/17/fda-approves-novos-next-generation-obesity-injection-glemway.html",
       "pubDate": "Thu, 17 Dec 2026 23:15:12 GMT"
+     },
+     {
+      "title": "Congress passes bill banning Chinese vehicles in U.S., sends to Trump",
+      "link": "https://www.cnbc.com/2026/12/17/connected-vehicle-security-act-china-us-car-restrictions.html",
+      "pubDate": "Thu, 17 Dec 2026 19:58:18 GMT"
      }
     ]
    },
    {
     "source": "MarketWatch",
     "items": [
+     {
+      "title": "Why Micron’s stock is dropping after earnings — and weighing down the broader AI trade",
+      "link": "https://www.marketwatch.com/story/why-microns-stock-is-dropping-after-earnings-and-weighing-down-the-broader-ai-trade-02995046?mod=mw_rss_topstories",
+      "pubDate": "Fri, 18 Dec 2026 09:07:00 GMT"
+     },
      {
       "title": "Nike tests Wall Street’s patience with a turnaround that’s taking years to manifest",
       "link": "https://www.marketwatch.com/story/nikes-earnings-test-wall-streets-patience-with-a-turnaround-thats-taking-years-to-manifest-3f13347a?mod=mw_rss_topstories",
@@ -1909,11 +2287,6 @@
       "title": "Move over, Wegovy. Americans will have a new weight-loss shot to choose from.",
       "link": "https://www.marketwatch.com/story/move-over-wegovy-americans-will-have-a-new-weight-loss-shot-to-choose-from-c2146931?mod=mw_rss_topstories",
       "pubDate": "Thu, 17 Dec 2026 23:07:00 GMT"
-     },
-     {
-      "title": "For the first time since the 1930s, more people left the U.S. than moved here. Here’s what it means for Social Security.",
-      "link": "https://www.marketwatch.com/story/census-data-flashes-a-warning-for-social-security-and-healthcare-ac8d193e?mod=mw_rss_topstories",
-      "pubDate": "Thu, 17 Dec 2026 22:51:00 GMT"
      }
     ]
    },
@@ -1986,7 +2359,7 @@
       "pubDate": "Fri, 18 Dec 2026 03:13:59 GMT"
      },
      {
-      "title": "'Chaos phase of cyber-security is here' - how one AI tool is supercharging hacking",
+      "title": "We have never seen this many cyber-attacks. This is why they're happening",
       "link": "https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss",
       "pubDate": "Fri, 18 Dec 2026 00:32:48 GMT"
      },
@@ -2001,7 +2374,7 @@
       "pubDate": "Fri, 18 Dec 2026 07:06:04 GMT"
      },
      {
-      "title": "Sara Duterte says she accepts verdict ousting her as Philippines Vice President",
+      "title": "Sara Duterte: Ex-Philippines vice-president says she accepts impeachment conviction",
       "link": "https://www.bbc.co.uk/news/articles/c6e9kkejj9gzo?at_medium=RSS&at_campaign=rss",
       "pubDate": "Fri, 18 Dec 2026 07:05:36 GMT"
      }
@@ -2101,6 +2474,21 @@
     "source": "Al Jazeera",
     "items": [
      {
+      "title": "Israel arrests 11 as right-wing protests turn violent",
+      "link": "https://www.aljazeera.com/news/2026/12/18/israel-arrests-11-as-right-wing-protests-turn-violent?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 09:12:12 +0000"
+     },
+     {
+      "title": "Philippines’ ousted VP Sara Duterte calls impeachment ‘no surprise’",
+      "link": "https://www.aljazeera.com/video/newsfeed/2026/12/18/philippines-ousted-vp-sara-duterte-calls-impeachment-no?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 08:59:27 +0000"
+     },
+     {
+      "title": "Japan hikes interest rates to highest level since 1995",
+      "link": "https://www.aljazeera.com/economy/2026/12/18/japan-hikes-interest-rates-to-highest-level-since-1995?traffic_source=rss",
+      "pubDate": "Fri, 18 Dec 2026 08:44:43 +0000"
+     },
+     {
       "title": "World Arabic Language Day: The push to promote Modern Standard Arabic",
       "link": "https://www.aljazeera.com/features/2026/12/18/world-arabic-language-day-the-push-to-promote-modern-standard-arabic?traffic_source=rss",
       "pubDate": "Fri, 18 Dec 2026 08:11:17 +0000"
@@ -2124,21 +2512,6 @@
       "title": "What is the EU Civil Protection Mechanism activated for Serbia’s blast?",
       "link": "https://www.aljazeera.com/news/2026/12/18/what-is-the-eu-civil-protection-mechanism-activated-for-serbias-blast?traffic_source=rss",
       "pubDate": "Fri, 18 Dec 2026 07:47:21 +0000"
-     },
-     {
-      "title": "US’s Bessent says the dollar’s reign will endure. Why he’s probably right",
-      "link": "https://www.aljazeera.com/economy/2026/12/18/uss-bessent-says-the-dollars-reign-will-endure-why-hes-probably-right?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 07:41:40 +0000"
-     },
-     {
-      "title": "Real Madrid advance to Copa del Rey last-16 as Vinicius Jr strikes",
-      "link": "https://www.aljazeera.com/sports/2026/12/18/real-madrid-copa-del-rey-avila-vinicius-dumfries-espi-football?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 07:31:21 +0000"
-     },
-     {
-      "title": "Israel’s Defence Minister Lieberman to meet Board of Peace: How will it go?",
-      "link": "https://www.aljazeera.com/news/2026/12/18/israels-defence-minister-lieberman-to-meet-board-of-peace-how-will-it-go?traffic_source=rss",
-      "pubDate": "Fri, 18 Dec 2026 07:30:34 +0000"
      }
     ]
    },
@@ -2191,6 +2564,11 @@
     "source": "NPR News",
     "items": [
      {
+      "title": "Morning news brief",
+      "link": "https://www.npr.org/2026/12/18/nx-s1-6075972/morning-news-brief",
+      "pubDate": "Fri, 18 Dec 2026 04:01:41 -0500"
+     },
+     {
       "title": "The EU fines TikTok $2 billion over its 'addictive' design",
       "link": "https://www.npr.org/2026/12/17/g-s1-160040/eu-fines-tiktok",
       "pubDate": "Thu, 17 Dec 2026 17:09:22 -0500"
@@ -2224,11 +2602,6 @@
       "title": "Forget the resolutions. 5 shifts to unlock joy",
       "link": "https://www.npr.org/2026/12/17/nx-s1-5996691/2027-resolutions-happiness-mindset-robert-waldinger",
       "pubDate": "Thu, 17 Dec 2026 07:00:00 -0500"
-     },
-     {
-      "title": "Philippine senators find Sara Duterte guilty of having unexplained wealth",
-      "link": "https://www.npr.org/2026/12/17/nx-s1-6082614/philippines-sara-duterte-guilty-impeachment-trial",
-      "pubDate": "Thu, 17 Dec 2026 05:22:33 -0500"
      }
     ]
    },
@@ -2371,6 +2744,16 @@
     "source": "SCMP",
     "items": [
      {
+      "title": "Hong Kong to launch screening drive for up to 120,000 elderly residents a year",
+      "link": "https://www.scmp.com/news/hong-kong/society/article/3378617/hong-kong-launch-screening-drive-120000-elderly-residents-year",
+      "pubDate": "Fri, 18 Dec 2026 09:11:25 +0000"
+     },
+     {
+      "title": "Fare reminder to passenger in Singapore leaves bus driver with swollen eye",
+      "link": "https://www.scmp.com/news/asia/southeast-asia/article/3378613/fare-reminder-passenger-singapore-leaves-bus-driver-swollen-eye",
+      "pubDate": "Fri, 18 Dec 2026 09:03:54 +0000"
+     },
+     {
       "title": "Over 40,000 workers to get free AI courses under rebranded retraining body",
       "link": "https://www.scmp.com/news/hong-kong/hong-kong-economy/article/3378608/over-40000-workers-get-free-ai-courses-under-rebranded-retraining-body",
       "pubDate": "Fri, 18 Dec 2026 08:50:41 +0000"
@@ -2399,16 +2782,6 @@
       "title": "Lion dance, dim sum and Cantopop: IShowSpeed’s whirlwind return to Hong Kong",
       "link": "https://www.scmp.com/news/hong-kong/society/article/3378592/lion-dance-dim-sum-and-cantopop-ishowspeeds-whirlwind-return-hong-kong",
       "pubDate": "Fri, 18 Dec 2026 07:08:36 +0000"
-     },
-     {
-      "title": "Nepalis demand Israel ‘answer for the attack’ after UN peacekeepers killed in Syria",
-      "link": "https://www.scmp.com/news/asia/south-asia/article/3378591/nepalis-demand-israel-answer-attack-after-un-peacekeepers-killed-syria",
-      "pubDate": "Fri, 18 Dec 2026 07:07:05 +0000"
-     },
-     {
-      "title": "Shanghai party chief urges breakthroughs in Hua Hong visit signalling tech push continuity",
-      "link": "https://www.scmp.com/economy/policy/article/3378585/shanghai-party-chief-urges-breakthroughs-hua-hong-visit-signalling-tech-push-continuity",
-      "pubDate": "Fri, 18 Dec 2026 07:00:15 +0000"
      }
     ]
    },
@@ -2596,7 +2969,7 @@
     "source": "BBC Asia",
     "items": [
      {
-      "title": "Sara Duterte says she accepts verdict ousting her as Philippines Vice President",
+      "title": "Sara Duterte: Ex-Philippines vice-president says she accepts impeachment conviction",
       "link": "https://www.bbc.co.uk/news/articles/c6e9kkejj9gzo?at_medium=RSS&at_campaign=rss",
       "pubDate": "Fri, 18 Dec 2026 07:05:36 GMT"
      },
@@ -2686,19 +3059,19 @@
   "digest": [
    {
     "label": "CNBC Markets",
-    "text": "'That's not nice': Six takeaways from Howard Lutnick going on defense before Senate panel"
+    "text": "Nasdaq-100 futures slide, dragged lower by Micron’s post-earnings slump: Live updates"
    },
    {
     "label": "CNBC Markets",
-    "text": "Nasdaq-100 futures slide, dragged lower by Micron’s post-earnings slump: Live updates"
+    "text": "'That's not nice': Six takeaways from Howard Lutnick going on defense before Senate panel"
+   },
+   {
+    "label": "MarketWatch",
+    "text": "Why Micron’s stock is dropping after earnings — and weighing down the broader AI trade"
    },
    {
     "label": "MarketWatch",
     "text": "Nike tests Wall Street’s patience with a turnaround that’s taking years to manifest"
-   },
-   {
-    "label": "MarketWatch",
-    "text": "I retired at 45 with $5 million and no debt. Why can I only justify splurging on business-class travel?"
    },
    {
     "label": "TechCrunch",
@@ -2715,6 +3088,18 @@
    {
     "label": "BBC World",
     "text": "Extra counter-terror resources could not have prevented Bondi attack, antisemitism inquiry says"
+   },
+   {
+    "label": "10年美债收益率%",
+    "text": "4.99 (2026-12-17)"
+   },
+   {
+    "label": "2年美债收益率%",
+    "text": "4.81 (2026-12-17)"
+   },
+   {
+    "label": "10Y-2Y利差%",
+    "text": "0.18 (2026-12-17)"
    },
    {
     "label": "美联储总资产(百万,周)",

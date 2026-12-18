@@ -274,6 +274,9 @@ interface AggregatePayload {
     serviceStatus?: StatusRow[];
     digest?: DigestRow[];
     news?: NewsFeed[];
+    cnMarkets?: CnMarketRow[];
+    chinaMacro?: ChinaMacroSection;
+    cnNews?: CnNewsRow[];
   };
   errors?: Record<string, string>;
 }
@@ -283,6 +286,73 @@ const FS_XS = 'calc(var(--fs-xs) * var(--wm-panel-effective-scale, 1))';
 
 function sectionTitle(text: string): string {
   return `<div style="font-size:${FS};font-weight:var(--fw-strong);color:var(--text);margin:8px 0 4px">${escapeHtml(text)}</div>`;
+}
+
+interface CnMarketRow {
+  kind: string;
+  name: string;
+  value: number;
+  change: number | null;
+  changePct: number | null;
+}
+
+function cnMarketsSection(rows: CnMarketRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map((r) => {
+      const up = (r.changePct ?? 0) >= 0;
+      const color = r.changePct === null ? 'var(--text-dim)' : up ? 'var(--error,#e05c5c)' : 'var(--success,#4caf7d)';
+      // CN convention: red = up, green = down.
+      const pct = r.changePct === null ? '—' : `${up ? '+' : ''}${r.changePct.toFixed(2)}%`;
+      const value = r.value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      return `<div style="display:flex;align-items:center;gap:6px;margin:2px 0;font-size:${FS}">
+        <span style="width:96px;flex:none;color:var(--text)">${escapeHtml(r.name)}</span>
+        <span style="width:96px;flex:none;text-align:right;color:var(--text)">${value}</span>
+        <span style="width:64px;flex:none;text-align:right;color:${color}">${pct}</span>
+      </div>`;
+    })
+    .join('');
+  return `<div>${sectionTitle('中国市场（新浪行情）')}${body}</div>`;
+}
+
+interface ChinaMacroSection {
+  lpr?: { date: string; '1y': number; '5y': number };
+  cpi?: { same?: number; seq?: number; period?: string };
+  ppi?: { same?: number; period?: string };
+  pmi?: { make?: number; nmake?: number; period?: string };
+  gdp?: { sum?: number; base?: number; period?: string };
+  money?: { m2?: number; m2yoy?: number; m1?: number; m1yoy?: number; socialFinancing?: number; sfyoy?: number };
+}
+
+function chinaMacroSection(m: ChinaMacroSection): string {
+  const rows: string[] = [];
+  if (m.lpr) rows.push(`LPR ${m.lpr.date}：1年 <b>${m.lpr['1y']}%</b> · 5年 <b>${m.lpr['5y']}%</b>`);
+  if (m.cpi) rows.push(`CPI ${m.cpi.period || ''}：同比 ${m.cpi.same ?? '—'}%${m.cpi.seq !== undefined ? ` · 环比 ${m.cpi.seq}%` : ''}`);
+  if (m.ppi) rows.push(`PPI ${m.ppi.period || ''}：同比 ${m.ppi.same ?? '—'}%`);
+  if (m.pmi) rows.push(`PMI ${m.pmi.period || ''}：制造业 ${m.pmi.make ?? '—'} · 非制造业 ${m.pmi.nmake ?? '—'}`);
+  if (m.gdp) rows.push(`GDP ${m.gdp.period || ''}：累计 ${m.gdp.base ?? '—'} 亿元 · 同比 ${m.gdp.sum ?? '—'}%`);
+  if (m.money) rows.push(`货币：M2 ${m.money.m2 ?? '—'} 万亿（+${m.money.m2yoy ?? '—'}%）· M1 ${m.money.m1 ?? '—'} 万亿 · 社融 ${m.money.socialFinancing ?? '—'} 万亿（+${m.money.sfyoy ?? '—'}%）`);
+  if (!rows.length) return '';
+  return `<div>${sectionTitle('中国宏观')}${rows.map((r) => `<div style="font-size:${FS};color:var(--text);margin:2px 0">${r}</div>`).join('')}</div>`;
+}
+
+interface CnNewsRow {
+  time: string;
+  text: string;
+  tags: string[];
+}
+
+function cnNewsSection(rows: CnNewsRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .slice(0, 15)
+    .map((r) => {
+      const tag = r.tags.length ? `<span style="color:var(--accent,#e8b33d)">[${escapeHtml(r.tags.join('/'))}]</span> ` : '';
+      return `<div style="margin:3px 0;font-size:${FS_XS};color:var(--text)">
+        <span style="color:var(--text-dim)">${escapeHtml(r.time.slice(5, 16))}</span> ${tag}${escapeHtml(r.text.slice(0, 80))}</div>`;
+    })
+    .join('');
+  return `<div>${sectionTitle('中国快讯（新浪 7×24）')}${body}</div>`;
 }
 
 function quotesSection(rows: QuoteRow[]): string {
@@ -762,7 +832,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.wsb?.length ?? 0) + (s.etfFlows?.rows.length ?? 0) + (s.hn?.length ?? 0) + (s.arxiv?.length ?? 0) + (s.github?.length ?? 0) + (s.progress?.length ?? 0) + (s.worldclock?.length ?? 0) + (s.weatherNow?.length ?? 0) + (s.airQuality?.length ?? 0) + (s.disasters?.length ?? 0) + (s.serviceStatus?.length ?? 0) + (s.digest?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.wsb?.length ?? 0) + (s.etfFlows?.rows.length ?? 0) + (s.hn?.length ?? 0) + (s.arxiv?.length ?? 0) + (s.github?.length ?? 0) + (s.progress?.length ?? 0) + (s.worldclock?.length ?? 0) + (s.weatherNow?.length ?? 0) + (s.airQuality?.length ?? 0) + (s.disasters?.length ?? 0) + (s.serviceStatus?.length ?? 0) + (s.digest?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0) + (s.cnMarkets?.length ?? 0) + (s.cnNews?.length ?? 0) + (s.chinaMacro ? Object.keys(s.chinaMacro).length : 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -797,6 +867,9 @@ export class AggregatePanel extends Panel {
       ${s.nasa ? nasaSection(s.nasa) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}
+      ${s.cnMarkets ? cnMarketsSection(s.cnMarkets) : ''}
+      ${s.chinaMacro ? chinaMacroSection(s.chinaMacro) : ''}
+      ${s.cnNews ? cnNewsSection(s.cnNews) : ''}
     </div>`;
     this.setSafeContent(unsafeRawHtml(html, 'AggregatePanel renders escaped aggregated snapshot fields'));
   }

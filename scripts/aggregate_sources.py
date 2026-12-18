@@ -504,7 +504,61 @@ def fetch_fred():
             time.sleep(1)
         except Exception:
             continue
+    # - DGS10/DGS2/T10Y2Y: Treasury daily-rates CSV (official full-curve, no key),
+    #   T10Y2Y = 10Y - 2Y; M2SL: Fed H.6 current page Table 1, M2 seasonally adjusted
+    #   (billions). reader series-page route stays as fallback for anything still missing.
+    import csv as csv_lib
+    import io as io_lib
+    try:
+        req = urllib.request.Request(
+            "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"},
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            rows = list(csv_lib.reader(io_lib.StringIO(resp.read().decode("utf-8", "replace"))))
+        hdr = rows[0]
+        data = [r for r in rows[1:] if r and r[0]]
+        if data and "2 Yr" in hdr and "10 Yr" in hdr:
+            i2, i10 = hdr.index("2 Yr"), hdr.index("10 Yr")
+            latest = data[0]  # CSV is newest-first
+            d2, d10 = float(latest[i2]), float(latest[i10])
+            mdy = latest[0]  # MM/DD/YYYY
+            iso = f"{mdy[6:10]}-{mdy[0:2]}-{mdy[3:5]}"
+            out.append({"id": "DGS10", "label": labels["DGS10"], "date": iso, "value": d10})
+            out.append({"id": "DGS2", "label": labels["DGS2"], "date": iso, "value": d2})
+            out.append({"id": "T10Y2Y", "label": labels["T10Y2Y"], "date": iso, "value": round(d10 - d2, 2)})
+    except Exception:
+        pass
+    try:
+        req = urllib.request.Request(
+            "https://www.federalreserve.gov/releases/h6/current/default.htm",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"},
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            page = resp.read().decode("utf-8", "replace")
+        start, end = page.find("Table 1"), page.find("Table 2")
+        seg = page[start:end] if 0 < start < end else page
+        month_rows = []
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", seg, re.S):
+            cells = [html_lib.unescape(re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+            if cells and re.match(r"[A-Z][a-z]{2}\.? \d{4}$", cells[0] or ""):
+                month_rows.append(cells)
+        # Table 1 columns: Date, M1 sa, M2 sa, ... (verified against H.6 printed row June 2025 M2=21,916.1)
+        if month_rows:
+            cells = month_rows[-1]
+            m2v = cells[2].replace(",", "")
+            if m2v:
+                mon = {"Jan": "01", "Feb": "02", "Mar": "03", "Apr": "04", "May": "05", "June": "06", "July": "07",
+                       "Aug": "08", "Sept": "09", "Oct": "10", "Nov": "11", "Dec": "12"}
+                key = cells[0].rstrip(". ")
+                name, year = key.rsplit(" ", 1)
+                out.append({"id": "M2SL", "label": labels["M2SL"], "date": f"{year}-{mon.get(name[:4] if name[:4] in mon else name[:3], '')}", "value": float(m2v)})
+    except Exception:
+        pass
+    got = {r["id"] for r in out}
     for sid in ("DGS10", "DGS2", "T10Y2Y", "M2SL"):
+        if sid in got:
+            continue
         try:
             text = _jina_text(f"https://r.jina.ai/https://fred.stlouisfed.org/series/{sid}")
             m = re.search(r"(?m)^(\d{4}-\d{2}-\d{2}|[A-Z][a-z]{2} \d{4}):\s*([\d,]+(?:\.\d+)?)\s*\|", text)
@@ -773,6 +827,133 @@ def fetch_disasters():
     return out
 
 
+CN_QUOTES = "s_sh000001,s_sz399001,s_sz399006,s_sh000300,s_sh000688,rt_hkHSI,s_sh000012,s_sh511260,fx_susdcny"
+CN_FUTURES = "nf_AU0,nf_CU0,nf_RB0,nf_SC0"
+
+
+def _sina_quotes(codes):
+    # Sina hq API is GBK and requires a finance Referer (probed 2026-12-18: without
+    # it -> 403, with wrong UA on push2.eastmoney.com -> RemoteDisconnected).
+    req = urllib.request.Request(
+        f"https://hq.sinajs.cn/list={codes}",
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://finance.sina.com.cn/"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw = resp.read().decode("gbk", "replace")
+    rows = {}
+    for line in raw.splitlines():
+        m = re.match(r'var hq_str_(\w+)="([^"]*)"', line)
+        if m:
+            rows[m.group(1)] = m.group(2).split(",")
+    return rows
+
+
+def fetch_cn_news():
+    # Sina 7x24 live feed (zhibo API, no key, real-time, minutes-fresh). Official
+    # multi-label tags kept as-is for downstream cleaning/training use.
+    url = "https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size=40&zhibo_id=152&tag_id=0"
+    d = json.loads(fetch(url))
+    items = d["result"]["data"]["feed"]["list"]
+    out = []
+    for it in items:
+        text = re.sub(r"\s+", " ", it.get("rich_text") or "").strip()
+        if not text:
+            continue
+        out.append({
+            "time": it.get("create_time", ""),
+            "text": text,
+            "tags": [t.get("name", "") for t in (it.get("tag") or []) if t.get("name")],
+        })
+    return out[:40]
+
+
+def fetch_cn_markets():
+    # China market snapshot: indices (last price + intraday change), HSI (fields
+    # 6=last, 8=chg, 9=chgPct), 10Y-CGB proxies (bond index / ETF), USDCNY onshore,
+    # and SHFE/DCE main futures contracts (field 7 = latest, field 9 = prev settle).
+    rows = _sina_quotes(CN_QUOTES)
+    out = []
+    for key, name in [("s_sh000001", "上证指数"), ("s_sz399001", "深证成指"), ("s_sz399006", "创业板指"),
+                      ("s_sh000300", "沪深300"), ("s_sh000688", "科创50")]:
+        v = rows.get(key)
+        if v and len(v) >= 4:
+            out.append({"kind": "index", "name": name, "value": float(v[1]), "change": float(v[2]), "changePct": float(v[3])})
+    hsi = rows.get("rt_hkHSI")
+    if hsi and len(hsi) >= 10:
+        out.append({"kind": "index", "name": "恒生指数", "value": float(hsi[6]), "change": float(hsi[8]), "changePct": float(hsi[9])})
+    for key, name, unit in [("s_sh000012", "国债指数", ""), ("s_sh511260", "10年国债ETF", "")]:
+        v = rows.get(key)
+        if v and len(v) >= 4:
+            out.append({"kind": "bond", "name": name, "value": float(v[1]), "change": float(v[2]), "changePct": float(v[3])})
+    fx = rows.get("fx_susdcny")
+    if fx and len(fx) >= 2:
+        out.append({"kind": "fx", "name": "USD/CNY 在岸", "value": float(fx[1]), "change": None, "changePct": None})
+    fut = _sina_quotes(CN_FUTURES)
+    for key in ("nf_AU0", "nf_CU0", "nf_RB0", "nf_SC0"):
+        v = fut.get(key)
+        if v and len(v) > 9:
+            last, prev = float(v[7]), float(v[9])
+            pct = round((last - prev) / prev * 100, 2) if prev else None
+            out.append({"kind": "futures", "name": v[0], "value": last, "change": round(last - prev, 2) if prev else None, "changePct": pct})
+    return out
+
+
+def fetch_china_macro():
+    # China macro, official-first with mirrored numeric fallbacks (all probed 2026-12-18).
+    # LPR: chinamoney LprHis official JSON (1Y/5Y, monthly). CPI/PPI/PMI/GDP: eastmoney
+    # datacenter JSON mirrors of NBS series (stats.gov.cn easyquery 403s from this
+    # network; release pages stay as manual cross-check). M2/M1/social financing: parsed
+    # from the PBOC monthly monetary report page (title link discovered via reader).
+    out = {}
+    try:
+        d = json.loads(fetch("https://www.chinamoney.com.cn/ags/ms/cm-u-bk-currency/LprHis?lang=CN&startDate=2026-10-01&endDate=2026-12-18"))
+        recs = d.get("records") or []
+        if recs:
+            latest = recs[0]
+            out["lpr"] = {"date": latest.get("showDateCN"), "1y": float(latest["1Y"]), "5y": float(latest["5Y"])}
+    except Exception:
+        pass
+    for key, rpt, fields in [
+        ("cpi", "RPT_ECONOMY_CPI", {"same": "NATIONAL_SAME", "seq": "NATIONAL_SEQUENTIAL"}),
+        ("ppi", "RPT_ECONOMY_PPI", {"same": "BASE_SAME", "seq": None}),
+        ("pmi", "RPT_ECONOMY_PMI", {"make": "MAKE_INDEX", "nmake": "NMAKE_INDEX"}),
+        ("gdp", "RPT_ECONOMY_GDP", {"sum": "SUM_SAME", "base": "DOMESTICL_PRODUCT_BASE"}),
+    ]:
+        try:
+            d = json.loads(fetch(
+                f"https://datacenter-web.eastmoney.com/api/data/v1/get?reportName={rpt}&columns=ALL&pageSize=1&pageNumber=1&sortColumns=REPORT_DATE&sortTypes=-1"))
+            row = ((d.get("result") or {}).get("data") or [None])[0]
+            if row:
+                vals = {k: row[v] for k, v in fields.items() if v and row.get(v) is not None}
+                if vals:
+                    vals["period"] = row.get("TIME")
+                    out[key] = vals
+        except Exception:
+            continue
+    try:
+        d = json.loads(fetch("https://gamma-api.polymarket.com/markets?closed=false&limit=1&order=volume24hr&ascending=false"))  # keepalive no-op
+    except Exception:
+        pass
+    try:
+        t = fetch("https://r.jina.ai/https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html")
+        m = re.search(r'\[(2026年\d+月金融统计数据报告)\]\((https://www\.pbc\.gov\.cn[^)"]+)\)', t)
+        if m:
+            h = fetch(m.group(2))
+            txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h))
+            m2 = re.search(r"广义货币\(M2\)余额([\d.]+)万亿元，同比增长([\d.]+)%", txt)
+            m1 = re.search(r"狭义货币\(M1\)余额([\d.]+)万亿元，同比增长([\d.]+)%", txt)
+            sf = re.search(r"社会融资规模存量为([\d.]+)万亿元，同比增长([\d.]+)%", txt)
+            if m2:
+                out["money"] = {
+                    "m2": float(m2.group(1)), "m2yoy": float(m2.group(2)),
+                    "m1": float(m1.group(1)) if m1 else None, "m1yoy": float(m1.group(2)) if m1 else None,
+                    "socialFinancing": float(sf.group(1)) if sf else None, "sfyoy": float(sf.group(2)) if sf else None,
+                }
+    except Exception:
+        pass
+    return out
+
+
 def fetch_service_status():
     out = []
     for name, url in [("GitHub", "https://www.githubstatus.com/api/v2/status.json"), ("Cloudflare", "https://www.cloudflarestatus.com/api/v2/status.json")]:
@@ -817,6 +998,9 @@ def main() -> int:
         "airQuality": fetch_air_quality,
         "disasters": fetch_disasters,
         "serviceStatus": fetch_service_status,
+        "cnMarkets": fetch_cn_markets,
+        "chinaMacro": fetch_china_macro,
+        "cnNews": fetch_cn_news,
     }
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=8) as ex:
@@ -877,6 +1061,9 @@ def main() -> int:
             "disasters": "NASA EONET events API status=open&limit=8 (title/category/first geometry date; no key)",
             "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)",
             "digest": "Locally composed in main() from aggregated sections (first 4 news feeds x2 headlines + first 4 FRED latest values; template lines, no LLM, no extra network)",
+            "cnMarkets": "Sina hq.sinajs.cn batch quotes, GBK + finance Referer required (probed 2026-12-18: no Referer -> 403; push2.eastmoney.com drops connection). A-share indices with turnover, HSI, CGB bond index/10Y ETF proxy, USDCNY onshore, SHFE/DCE main futures (change vs prev settle)",
+            "chinaMacro": "LPR from chinamoney LprHis JSON; CPI/PPI/PMI/GDP from eastmoney datacenter reportName mirrors of NBS series (stats.gov.cn easyquery 403s from this network); M2/M1/social financing parsed from PBOC monthly monetary statistics report page via reader-discovered link",
+            "cnNews": "Sina 7x24 live feed zhibo API (zhibo_id=152, 40 latest, official multi-label tags kept verbatim for downstream cleaning/training; wallstcn SSL EOF, cls telegraph 404 probed)",
         },
         "sections": sections,
         "errors": errors,
