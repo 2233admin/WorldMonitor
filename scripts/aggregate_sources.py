@@ -906,6 +906,15 @@ def run(name, fn):
     return None, err
 
 
+WMO_LABELS = {
+    0: "晴", 1: "大部晴朗", 2: "多云", 3: "阴", 45: "雾", 48: "冻雾",
+    51: "小毛毛雨", 53: "毛毛雨", 55: "大毛毛雨", 56: "冻毛毛雨", 57: "强冻毛毛雨",
+    61: "小雨", 63: "中雨", 65: "大雨", 66: "冻雨", 67: "强冻雨",
+    71: "小雪", 73: "中雪", 75: "大雪", 77: "雪粒",
+    80: "小阵雨", 81: "阵雨", 82: "强阵雨", 85: "小阵雪", 86: "大阵雪",
+    95: "雷暴", 96: "雷暴伴小冰雹", 99: "雷暴伴大冰雹",
+}
+
 WEATHER_CITIES = [
     ("北京", 39.9, 116.4), ("天津", 39.34, 117.36), ("石家庄", 38.04, 114.51),
     ("太原", 37.87, 112.55), ("呼和浩特", 40.84, 111.75), ("沈阳", 41.8, 123.43),
@@ -928,10 +937,9 @@ CMA_STATIONS = {
     "海口": "59758", "贵阳": "57816", "昆明": "56778", "拉萨": "55591",
     "兰州": "52889", "西宁": "52866", "乌鲁木齐": "51463",
 }
-WMO_LABELS = {0: "晴", 1: "晴间多云", 2: "多云", 3: "阴", 45: "雾", 48: "雾凇", 51: "小毛毛雨", 53: "毛毛雨", 55: "密毛毛雨", 61: "小雨", 63: "中雨", 65: "大雨", 71: "小雪", 73: "中雪", 75: "大雪", 80: "阵雨", 81: "阵雨", 82: "暴雨", 95: "雷暴"}
 
 
-def _city_cache(path):
+def _dict_cache(path):
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
@@ -941,16 +949,15 @@ def _city_cache(path):
     return {}
 
 
-def _save_city_cache(path, cache):
+def _save_dict_cache(path, cache):
     try:
         path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
     except Exception:
         pass
 
-
 def fetch_weather_now():
     cache_path = SCRIPT_DIR / "weather-cache.json"
-    cache = _city_cache(cache_path)
+    cache = _dict_cache(cache_path)
     now_iso = datetime.now(timezone.utc).isoformat()
     fresh = {}
     for city, sid in CMA_STATIONS.items():
@@ -967,9 +974,9 @@ def fetch_weather_now():
             continue
     rest = [(c, la, lo) for c, la, lo in WEATHER_CITIES if c not in fresh]
     if rest:
-        params = "current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=Asia%2FShanghai"
         lats = ",".join(str(x[1]) for x in rest)
         lons = ",".join(str(x[2]) for x in rest)
+        params = "current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=Asia%2FShanghai"
         try:
             d = _jina_json(f"https://api.open-meteo.com/v1/forecast?latitude={lats}&longitude={lons}&{params}")
             items = d if isinstance(d, list) else [d]
@@ -1001,13 +1008,13 @@ def fetch_weather_now():
             row = dict(cache[city])
             row["stale"] = True
             out.append(row)
-    _save_city_cache(cache_path, cache)
+    _save_dict_cache(cache_path, cache)
     return out
 
 
 def fetch_air_quality():
     cache_path = SCRIPT_DIR / "air-cache.json"
-    cache = _city_cache(cache_path)
+    cache = _dict_cache(cache_path)
     now_iso = datetime.now(timezone.utc).isoformat()
     fresh = {}
     lats = ",".join(str(x[1]) for x in WEATHER_CITIES)
@@ -1041,7 +1048,7 @@ def fetch_air_quality():
             row = dict(cache[city])
             row["stale"] = True
             out.append(row)
-    _save_city_cache(cache_path, cache)
+    _save_dict_cache(cache_path, cache)
     return out
 
 
@@ -1081,20 +1088,33 @@ def _sina_quotes(codes):
 def fetch_cn_news():
     # Sina 7x24 live feed (zhibo API, no key, real-time, minutes-fresh). Official
     # multi-label tags kept as-is for downstream cleaning/training use.
+    cache_path = SCRIPT_DIR / "cn-news-cache.json"
+    cache = _dict_cache(cache_path)
     url = "https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size=40&zhibo_id=152&tag_id=0"
-    d = json.loads(fetch(url))
-    items = d["result"]["data"]["feed"]["list"]
-    out = []
-    for it in items:
-        text = re.sub(r"\s+", " ", it.get("rich_text") or "").strip()
-        if not text:
-            continue
-        out.append({
-            "time": it.get("create_time", ""),
-            "text": text,
-            "tags": [t.get("name", "") for t in (it.get("tag") or []) if t.get("name")],
-        })
-    return out[:40]
+    try:
+        d = json.loads(fetch(url))
+        items = d["result"]["data"]["feed"]["list"]
+        now_iso = datetime.now(timezone.utc).isoformat()
+        out = []
+        for it in items:
+            text = re.sub(r"\s+", " ", it.get("rich_text") or "").strip()
+            if not text:
+                continue
+            out.append({
+                "time": it.get("create_time", ""),
+                "text": text,
+                "tags": [t.get("name", "") for t in (it.get("tag") or []) if t.get("name")],
+                "fetchedAt": now_iso,
+            })
+        out = out[:40]
+        if out:
+            cache["feed"] = {"items": out, "fetchedAt": now_iso}
+            _save_dict_cache(cache_path, cache)
+            return out
+    except Exception:
+        pass
+    saved = cache.get("feed") or {}
+    return [{**it, "stale": True} for it in (saved.get("items") or [])]
 
 
 def fetch_cn_markets():
@@ -1128,6 +1148,8 @@ def fetch_cn_markets():
     return out
 
 
+CN_MACRO_KEYS = ("lpr", "cpi", "ppi", "pmi", "gdp", "money")
+
 def fetch_china_macro():
     # China macro, official-first with mirrored numeric fallbacks (all probed 2026-12-18).
     # LPR: chinamoney LprHis official JSON (1Y/5Y, monthly). CPI/PPI/PMI/GDP: eastmoney
@@ -1160,15 +1182,21 @@ def fetch_china_macro():
                     out[key] = vals
         except Exception:
             continue
+    PBOC_LIST = "http://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html"
     try:
-        d = json.loads(fetch("https://gamma-api.polymarket.com/markets?closed=false&limit=1&order=volume24hr&ascending=false"))  # keepalive no-op
-    except Exception:
-        pass
-    try:
-        t = fetch("https://r.jina.ai/https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html")
-        m = re.search(r'\[(2026年\d+月金融统计数据报告)\]\((https://www\.pbc\.gov\.cn[^)"]+)\)', t)
-        if m:
-            h = fetch(m.group(2))
+        page = fetch(PBOC_LIST)
+        if not re.search(r"金融统计数据报告", page or ""):
+            page = fetch("https://r.jina.ai/" + PBOC_LIST)
+        link = None
+        md = re.search(r'\[(2026年\d+月金融统计数据报告)\]\((https://www\.pbc\.gov\.cn[^)"]+)\)', page)
+        if md:
+            link = md.group(2)
+        else:
+            hm = re.search(r'href="([^"]+)"[^>]*>\s*(2026年\d+月金融统计数据报告)', page)
+            if hm:
+                link = hm.group(1) if hm.group(1).startswith("http") else "http://www.pbc.gov.cn" + hm.group(1)
+        if link:
+            h = fetch(link)
             txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h))
             m2 = re.search(r"广义货币\(M2\)余额([\d.]+)万亿元，同比增长([\d.]+)%", txt)
             m1 = re.search(r"狭义货币\(M1\)余额([\d.]+)万亿元，同比增长([\d.]+)%", txt)
@@ -1181,7 +1209,20 @@ def fetch_china_macro():
                 }
     except Exception:
         pass
-    return out
+    cache_path = SCRIPT_DIR / "china-macro-cache.json"
+    cache = _dict_cache(cache_path)
+    now_iso = datetime.now(timezone.utc).isoformat()
+    merged = {}
+    for key in CN_MACRO_KEYS:
+        if key in out:
+            merged[key] = dict(out[key])
+            merged[key]["fetchedAt"] = now_iso
+            cache[key] = merged[key]
+        elif key in cache:
+            merged[key] = dict(cache[key])
+            merged[key]["stale"] = True
+    _save_dict_cache(cache_path, cache)
+    return merged
 
 
 def fetch_service_status():
@@ -1251,7 +1292,41 @@ def summarize(payload):
     if isinstance(c, list) and c:
         handled.add("cnNews")
         items = "；".join(_short(it.get("text"), 45) for it in c[:2] if isinstance(it, dict))
-        lines.append(f"快讯（{len(c)}条）：{items}")
+        first = c[0] if isinstance(c[0], dict) else {}
+        age = ""
+        try:
+            gen = datetime.fromisoformat(payload.get("generatedAt", ""))
+            if first.get("fetchedAt"):
+                mins = (gen - datetime.fromisoformat(first["fetchedAt"])).total_seconds() / 60
+                age = f"，{'已逾期' if mins >= 60 else f'{mins:.0f}分钟前'}"
+        except ValueError:
+            pass
+        if first.get("stale"):
+            age += "，保底"
+        lines.append(f"快讯（{len(c)}条{age}）：{items}")
+    cm = secs.get("chinaMacro")
+    if isinstance(cm, dict) and cm:
+        handled.add("chinaMacro")
+        pieces = []
+        if cm.get("lpr"):
+            pieces.append(f"LPR {_num(cm['lpr'].get('1y'))}%/{_num(cm['lpr'].get('5y'))}%")
+        if cm.get("cpi"):
+            pieces.append(f"CPI {_num(cm['cpi'].get('same'))}%")
+        if cm.get("ppi"):
+            pieces.append(f"PPI {_num(cm['ppi'].get('same'))}%")
+        if cm.get("pmi"):
+            pieces.append(f"PMI {_num(cm['pmi'].get('make'))}")
+        if cm.get("gdp"):
+            pieces.append(f"GDP {_num(cm['gdp'].get('sum'))}%")
+        if cm.get("money"):
+            pieces.append(f"M2 {_num(cm['money'].get('m2yoy'))}%")
+        meta = (payload.get("meta") or {}).get("chinaMacro") or {}
+        line = f"中国宏观（{len(cm)}/{meta.get('totalSeries') or len(CN_MACRO_KEYS)}项）：{'、'.join(pieces)}"
+        if meta.get("missingSeriesIds"):
+            line += f"，缺{len(meta['missingSeriesIds'])}个"
+        if meta.get("staleSeriesIds"):
+            line += f"，保底{len(meta['staleSeriesIds'])}个"
+        lines.append(line)
     nw = secs.get("news")
     dg = secs.get("digest")
     if isinstance(nw, list) and nw:
@@ -1336,7 +1411,7 @@ def summarize(payload):
         sample = f"{first.get('city', '')}{first.get('label', '')} {_num(first.get('temp'))}°C"
         meta = (payload.get("meta") or {}).get("weatherNow") or {}
         total = meta.get("totalSeries") or len(WEATHER_CITIES)
-        fresh_line = f"天气：{sample}（{len(w)}/{total}城市"
+        fresh_line = f"天气：{sample}（{meta.get('seriesCount', len(w))}/{total}城市"
         try:
             gen = datetime.fromisoformat(payload.get("generatedAt", ""))
             ages = []
@@ -1363,7 +1438,7 @@ def summarize(payload):
         sample = f"{first.get('city', '')} AQI {_num(first.get('aqi'))}"
         meta = (payload.get("meta") or {}).get("airQuality") or {}
         total = meta.get("totalSeries") or len(WEATHER_CITIES)
-        fresh_line = f"空气质量：{sample}（{len(aq)}/{total}城市"
+        fresh_line = f"空气质量：{sample}（{meta.get('seriesCount', len(aq))}/{total}城市"
         try:
             gen = datetime.fromisoformat(payload.get("generatedAt", ""))
             ages = []
@@ -1491,9 +1566,24 @@ def main() -> int:
         "staleSeriesIds": [r["city"] for r in air_rows if r.get("stale") and r.get("city")],
         "fetchedAt": {r["city"]: r.get("fetchedAt") for r in air_rows if r.get("city")},
     }
+    cm = sections.get("chinaMacro") or {}
+    cm_keys = set(cm.keys()) if isinstance(cm, dict) else set()
+    cm_meta = {
+        "seriesCount": sum(1 for k in cm_keys if not (cm.get(k) or {}).get("stale")),
+        "totalSeries": len(CN_MACRO_KEYS),
+        "missingSeriesIds": [k for k in CN_MACRO_KEYS if k not in cm_keys],
+        "staleSeriesIds": [k for k in cm_keys if (cm.get(k) or {}).get("stale")],
+        "fetchedAt": {k: (cm.get(k) or {}).get("fetchedAt") for k in cm_keys},
+    }
+    cn_items = [it for it in (sections.get("cnNews") or []) if isinstance(it, dict)]
+    cn_meta = {
+        "count": len(cn_items),
+        "stale": bool(cn_items) and all(it.get("stale") for it in cn_items),
+        "fetchedAt": max((it.get("fetchedAt") or "" for it in cn_items), default=""),
+    }
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "meta": {"fred": fred_meta, "imf": imf_meta, "weatherNow": weather_meta, "airQuality": air_meta},
+        "meta": {"fred": fred_meta, "imf": imf_meta, "weatherNow": weather_meta, "airQuality": air_meta, "chinaMacro": cm_meta, "cnNews": cn_meta},
         "sources": {
             "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
             "ecbFx": "ECB eurofxref daily",
@@ -1525,8 +1615,8 @@ def main() -> int:
             "serviceStatus": "GitHub + Cloudflare status.page API v2 status.json (indicator/description; no key)",
             "digest": "Locally composed in main() from aggregated sections (first 4 news feeds x2 headlines + first 4 FRED latest values; template lines, no LLM, no extra network)",
             "cnMarkets": "Sina hq.sinajs.cn batch quotes, GBK + finance Referer required (probed 2026-12-18: no Referer -> 403; push2.eastmoney.com drops connection). A-share indices with turnover, HSI, CGB bond index/10Y ETF proxy, USDCNY onshore, SHFE/DCE main futures (change vs prev settle)",
-            "chinaMacro": "LPR from chinamoney LprHis JSON; CPI/PPI/PMI/GDP from eastmoney datacenter reportName mirrors of NBS series (stats.gov.cn easyquery 403s from this network); M2/M1/social financing parsed from PBOC monthly monetary statistics report page via reader-discovered link",
-            "cnNews": "Sina 7x24 live feed zhibo API (zhibo_id=152, 40 latest, official multi-label tags kept verbatim for downstream cleaning/training; wallstcn SSL EOF, cls telegraph 404 probed)",
+            "chinaMacro": "LPR from chinamoney LprHis JSON (direct); CPI/PPI/PMI/GDP from eastmoney datacenter reportName mirrors of NBS series (stats.gov.cn easyquery still 403s even with a home-page cookie, probed 2026-12-19); M2/M1/social financing parsed from the PBOC monthly monetary report page fetched directly from pbc.gov.cn (reader fallback); per-item last-good cache (china-macro-cache.json) + meta.chinaMacro",
+            "cnNews": "Sina 7x24 live feed zhibo API (zhibo_id=152, 40 latest, official multi-label tags kept verbatim for downstream cleaning/training; last-good cache cn-news-cache.json + meta.cnNews; wallstcn SSL EOF, cls telegraph 404 probed)",
         },
         "sections": sections,
         "errors": errors,
