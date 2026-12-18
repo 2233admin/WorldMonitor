@@ -45,6 +45,8 @@ RSS_FEEDS = [
     ("The Hill", "https://thehill.com/feed/"),
     ("Axios", "https://api.axios.com/feed/"),
     ("SCMP", "https://www.scmp.com/rss/91/feed"),
+    ("OilPrice", "https://oilprice.com/rss/main"),
+    ("Mining.com", "https://www.mining.com/feed/"),
 ]
 
 YIELDS = [("^IRX", "13周美债"), ("^FVX", "5年美债"), ("^TNX", "10年美债"), ("^TYX", "30年美债")]
@@ -580,6 +582,92 @@ def fetch_etf_flows():
     return {"columns": cols, "rows": out, "tableKind": table_kind, "unitNote": "CoinGlass display tokens as-is (K suffix = thousands in source formatting); Total is the last column"}
 
 
+def fetch_hackernews():
+    d = _jina_json("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=10")
+    out = []
+    for h in d.get("hits", [])[:10]:
+        title = (h.get("title") or "").strip()
+        if title:
+            out.append({"title": title, "points": h.get("points") or 0, "comments": h.get("num_comments") or 0})
+    return out
+
+
+def fetch_arxiv():
+    text = _jina_text("http://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&sortOrder=descending&max_results=8")
+    root = ET.fromstring(text)
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    out = []
+    for e in root.findall("a:entry", ns):
+        t = (e.findtext("a:title", "", ns) or "").strip().replace("\n", " ")
+        if t:
+            out.append({"title": t, "date": (e.findtext("a:published", "", ns) or "")[:10]})
+    return out
+
+
+def fetch_github_trending():
+    req = urllib.request.Request(
+        "https://github.com/trending?since=daily",
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"},
+    )
+    with urllib.request.urlopen(req, timeout=40) as resp:
+        html = resp.read().decode("utf-8", "replace")
+    out = []
+    for block in html.split('<article class="Box-row"')[1:]:
+        rm = re.search(r'href="/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)"', block)
+        if not rm:
+            continue
+        sm = re.search(r"([\d,]+)\s+stars today", block)
+        dm = re.search(r'<p class="col-9[^"]*"[^>]*>(.*?)</p>', block, re.S)
+        desc = re.sub(r"<[^>]+>", "", dm.group(1)).strip()[:90] if dm else ""
+        out.append({"repo": rm.group(1), "starsToday": sm.group(1) if sm else "0", "desc": desc})
+        if len(out) >= 10:
+            break
+    return out
+
+
+OWID_INDICATORS = [
+    ("life-expectancy", "预期寿命（岁，世界）"),
+    ("child-mortality", "5岁以下儿童死亡率（%）"),
+    ("extreme-poverty-rate", "极端贫困率（%）"),
+]
+
+
+def fetch_progress():
+    # Our World in Data grapher CSVs (Entity,Code,Year,Value); take the World latest row.
+    out = []
+    for slug, label in OWID_INDICATORS:
+        try:
+            text = _jina_text(f"https://ourworldindata.org/grapher/{slug}.csv")
+        except Exception:
+            continue
+        rows = [l for l in text.splitlines() if l.startswith("World,")]
+        if rows:
+            parts = rows[-1].split(",")
+            if len(parts) >= 4:
+                try:
+                    out.append({"label": label, "year": parts[-2], "value": round(float(parts[-1]), 2)})
+                except ValueError:
+                    continue
+    return out
+
+
+WORLD_CLOCK_CITIES = [
+    ("北京", 8), ("东京", 9), ("伦敦", 0),
+    ("纽约", -5), ("洛杉矶", -8), ("悉尼", 11),
+]
+
+
+def fetch_worldclock():
+    # Windows has no tzdata (ZoneInfoNotFoundError probed); fixed standard-time UTC offsets instead.
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone.utc)
+    out = []
+    for city, hours in WORLD_CLOCK_CITIES:
+        local = now.astimezone(timezone(timedelta(hours=hours)))
+        out.append({"city": city, "time": local.strftime("%H:%M"), "date": local.strftime("%m-%d")})
+    return out
+
+
 def run(name, fn):
     try:
         return fn(), None
@@ -609,6 +697,11 @@ def main() -> int:
         "coinglass": fetch_coinglass,
         "wsb": fetch_wsb,
         "etfFlows": fetch_etf_flows,
+        "hn": fetch_hackernews,
+        "arxiv": fetch_arxiv,
+        "github": fetch_github_trending,
+        "progress": fetch_progress,
+        "worldclock": fetch_worldclock,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -647,6 +740,11 @@ def main() -> int:
             "coinglass": "CoinGlass open-interest page SSR __NEXT_DATA__ scrape (api.coinglass.com/open-api-v4 needs CG-API-KEY, probed 401; page JSON carries summary.market + markets.list per-symbol OI/funding, no browser needed)",
             "wsb": "ApeWisdom API v1.0 filter/wallstreetbets (free no-key; r/wallstreetbets ticker mentions/upvotes/rank + 24h-ago comparison; Reddit direct routes all blocked unauthenticated — probed 2026-12-18)",
             "etfFlows": "CoinGlass BTC ETF flows via r.jina.ai reader (USD table; reader collapses cells so raw display tokens kept, Total = last column; official CoinGlass API needs key)",
+            "hn": "Hacker News front page via Algolia search API (tags=front_page hitsPerPage=10, points/comments; no key)",
+            "arxiv": "arXiv cs.AI newest via export.arxiv.org Atom API (submittedDate desc, max_results=8; no key)",
+            "github": "GitHub Trending daily HTML scrape (article.Box-row repo/stars-today/description, top 10; no key)",
+            "progress": "Our World in Data grapher CSVs (World latest row: life-expectancy / child-mortality / extreme-poverty-rate; per-indicator isolation)",
+            "worldclock": "Local computation via zoneinfo (6 cities, generatedAt instant; no network)",
         },
         "sections": sections,
         "errors": errors,

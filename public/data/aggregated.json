@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T04:51:26.605296+00:00",
+ "generatedAt": "2026-12-18T05:04:07.080018+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
@@ -19,7 +19,12 @@
   "fred": "FRED series pages via r.jina.ai (DGS10/DGS2/T10Y2Y/PAYEMS/CPIAUCSL/UNRATE/WALCL/M2SL latest observation; loosened route: direct host timeout, reader refuses fredgraph.csv, DBnomics has no FRED provider — probed 2026-12-18)",
   "coinglass": "CoinGlass open-interest page SSR __NEXT_DATA__ scrape (api.coinglass.com/open-api-v4 needs CG-API-KEY, probed 401; page JSON carries summary.market + markets.list per-symbol OI/funding, no browser needed)",
   "wsb": "ApeWisdom API v1.0 filter/wallstreetbets (free no-key; r/wallstreetbets ticker mentions/upvotes/rank + 24h-ago comparison; Reddit direct routes all blocked unauthenticated — probed 2026-12-18)",
-  "etfFlows": "CoinGlass BTC ETF flows via r.jina.ai reader (USD table; reader collapses cells so raw display tokens kept, Total = last column; official CoinGlass API needs key)"
+  "etfFlows": "CoinGlass BTC ETF flows via r.jina.ai reader (USD table; reader collapses cells so raw display tokens kept, Total = last column; official CoinGlass API needs key)",
+  "hn": "Hacker News front page via Algolia search API (tags=front_page hitsPerPage=10, points/comments; no key)",
+  "arxiv": "arXiv cs.AI newest via export.arxiv.org Atom API (submittedDate desc, max_results=8; no key)",
+  "github": "GitHub Trending daily HTML scrape (article.Box-row repo/stars-today/description, top 10; no key)",
+  "progress": "Our World in Data grapher CSVs (World latest row: life-expectancy / child-mortality / extreme-poverty-rate; per-indicator isolation)",
+  "worldclock": "Local computation via zoneinfo (6 cities, generatedAt instant; no network)"
  },
  "sections": {
   "quotes": [
@@ -68,7 +73,7 @@
    {
     "symbol": "^N225",
     "label": "日经225",
-    "price": 60457.14,
+    "price": 60456.32,
     "prevClose": 58683.56,
     "changePct": 3.02
    },
@@ -110,16 +115,16 @@
    {
     "symbol": "EURUSD=X",
     "label": "欧元/美元",
-    "price": 1.0731,
+    "price": 1.0733,
     "prevClose": 1.0785,
-    "changePct": -0.5
+    "changePct": -0.48
    },
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.061,
+    "price": 161.067,
     "prevClose": 161.41,
-    "changePct": -0.22
+    "changePct": -0.21
    },
    {
     "symbol": "USDCNY=X",
@@ -131,51 +136,51 @@
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3690.3,
+    "price": 3688.7,
     "prevClose": 3689.6,
-    "changePct": 0.02
+    "changePct": -0.02
    },
    {
     "symbol": "CL=F",
     "label": "原油WTI",
-    "price": 80.58,
+    "price": 80.49,
     "prevClose": 77.52,
-    "changePct": 3.95
+    "changePct": 3.83
    },
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 44539.35,
+    "price": 44595.35,
     "prevClose": 45696.64,
-    "changePct": -2.53
+    "changePct": -2.41
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1423.9,
+    "price": 1425.85,
     "prevClose": 1383.4368,
-    "changePct": 2.92
+    "changePct": 3.07
    },
    {
     "symbol": "NG=F",
     "label": "天然气",
-    "price": 3.607,
+    "price": 3.608,
     "prevClose": 3.939,
-    "changePct": -8.43
+    "changePct": -8.4
    },
    {
     "symbol": "HG=F",
     "label": "铜",
-    "price": 5.455,
+    "price": 5.453,
     "prevClose": 5.235,
-    "changePct": 4.2
+    "changePct": 4.16
    },
    {
     "symbol": "SI=F",
     "label": "白银",
-    "price": 42.92,
+    "price": 42.885,
     "prevClose": 41.73,
-    "changePct": 2.85
+    "changePct": 2.77
    }
   ],
   "ecbFx": {
@@ -230,26 +235,6 @@
   ],
   "polymarket": [
    {
-    "question": "Hawks vs. Nuggets",
-    "yesPct": null,
-    "volume24hr": 2996977.654948
-   },
-   {
-    "question": "49ers vs. Chargers",
-    "yesPct": null,
-    "volume24hr": 2596364.811503
-   },
-   {
-    "question": "Spread: 49ers (-10.5)",
-    "yesPct": null,
-    "volume24hr": 1863889.828406
-   },
-   {
-    "question": "49ers vs. Chargers: O/U 50.5",
-    "yesPct": null,
-    "volume24hr": 1551712.030494
-   },
-   {
     "question": "Will Katie Britt win the 2028 Republican presidential nomination?",
     "yesPct": 0.2,
     "volume24hr": 998987.090666
@@ -257,17 +242,37 @@
    {
     "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
     "yesPct": 82.5,
-    "volume24hr": 676265.422558
+    "volume24hr": 676387.650912
    },
    {
-    "question": "Spread: 49ers (-9.5)",
+    "question": "Hurricanes vs. Utah",
     "yesPct": null,
-    "volume24hr": 634442.406218
+    "volume24hr": 430949.384477
    },
    {
     "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
-    "yesPct": 1.4,
-    "volume24hr": 569573.857014
+    "yesPct": 1.5,
+    "volume24hr": 345283.015086
+   },
+   {
+    "question": "Trump out as President before 2027?",
+    "yesPct": 0.4,
+    "volume24hr": 304531.787923
+   },
+   {
+    "question": "Will the U.S. invade Cuba in 2026?",
+    "yesPct": 3.0,
+    "volume24hr": 225609.261747
+   },
+   {
+    "question": "Spread: Oregon Ducks (-15.5)",
+    "yesPct": null,
+    "volume24hr": 213016.80899
+   },
+   {
+    "question": "W50 Tauranga: Yuki Naito vs Astra Sharma",
+    "yesPct": null,
+    "volume24hr": 205935.654779
    }
   ],
   "macro": {
@@ -953,72 +958,72 @@
    {
     "symbol": "BTC",
     "name": "Bitcoin",
-    "price": 44558,
-    "change24hPct": -1.0767,
-    "marketCap": 896699572941
+    "price": 44578,
+    "change24hPct": -0.87159,
+    "marketCap": 897088419980
    },
    {
     "symbol": "ETH",
     "name": "Ethereum",
-    "price": 1424.26,
-    "change24hPct": 1.93301,
-    "marketCap": 174207906138
+    "price": 1425.24,
+    "change24hPct": 2.14695,
+    "marketCap": 174302552531
    },
    {
     "symbol": "USDT",
     "name": "Tether",
-    "price": 0.998828,
-    "change24hPct": -0.02655,
-    "marketCap": 171523383293
+    "price": 0.998845,
+    "change24hPct": -0.02316,
+    "marketCap": 171526307690
    },
    {
     "symbol": "USDC",
     "name": "USDC",
-    "price": 0.999384,
-    "change24hPct": -0.01953,
-    "marketCap": 69237133976
+    "price": 0.99942,
+    "change24hPct": -0.01971,
+    "marketCap": 69239682153
    },
    {
     "symbol": "BNB",
     "name": "BNB",
-    "price": 432.32,
-    "change24hPct": -0.36486,
-    "marketCap": 56853808112
+    "price": 432.14,
+    "change24hPct": -0.20478,
+    "marketCap": 56825613907
    },
    {
     "symbol": "XRP",
     "name": "XRP",
-    "price": 0.761973,
-    "change24hPct": 2.3708,
-    "marketCap": 48573206757
+    "price": 0.76139,
+    "change24hPct": 2.37534,
+    "marketCap": 48535628527
    },
    {
     "symbol": "SOL",
     "name": "Solana",
-    "price": 55.43,
-    "change24hPct": -0.19666,
-    "marketCap": 33018231886
+    "price": 55.45,
+    "change24hPct": -0.06523,
+    "marketCap": 33025365581
    },
    {
     "symbol": "FIGR_HELOC",
     "name": "Figure Heloc",
     "price": 1.014,
-    "change24hPct": 0.97701,
-    "marketCap": 28706430200
+    "change24hPct": 0.9776,
+    "marketCap": 28704975385
    },
    {
     "symbol": "TRX",
     "name": "TRON",
-    "price": 0.279405,
-    "change24hPct": -0.07737,
-    "marketCap": 26569222100
+    "price": 0.279375,
+    "change24hPct": -0.05511,
+    "marketCap": 26566044779
    },
    {
     "symbol": "HYPE",
     "name": "Hyperliquid",
-    "price": 62.99,
-    "change24hPct": -4.55979,
-    "marketCap": 14961739110
+    "price": 63.01,
+    "change24hPct": -4.34973,
+    "marketCap": 14965088881
    }
   ],
   "worldbank": [
@@ -1258,90 +1263,90 @@
   ],
   "fred": [],
   "coinglass": {
-   "totalOi": 93391035988,
-   "oi24hPct": 0.13,
-   "volUsd": 195811820102,
-   "vol24hPct": 1.36,
+   "totalOi": 93486475198,
+   "oi24hPct": 0.31,
+   "volUsd": 195378431581,
+   "vol24hPct": 1.1,
    "symbols": [
     {
      "symbol": "BTC",
      "name": "Bitcoin",
-     "price": 44493.1,
-     "oi": 35175655613.9119,
-     "oi24hPct": -2.21,
-     "funding": 0.006239
+     "price": 44614,
+     "oi": 35217820320.7606,
+     "oi24hPct": -2.02,
+     "funding": 0.006539
     },
     {
      "symbol": "ETH",
      "name": "Ethereum",
-     "price": 1422.79,
-     "oi": 19096101147.4358,
-     "oi24hPct": 4.66,
-     "funding": 0.003848
+     "price": 1427.09,
+     "oi": 19136864559.6437,
+     "oi24hPct": 4.83,
+     "funding": 0.003564
     },
     {
      "symbol": "SOL",
      "name": "Solana",
-     "price": 55.38,
-     "oi": 3123075252.0028,
-     "oi24hPct": -0.73,
-     "funding": 0.00763
+     "price": 55.46,
+     "oi": 3131654448.2569,
+     "oi24hPct": -0.45,
+     "funding": 0.007438
     },
     {
      "symbol": "HYPE",
      "name": "Hyperliquid",
-     "price": 62.967,
-     "oi": 2615295496.3763,
-     "oi24hPct": -1.47,
-     "funding": 0.003791
+     "price": 63.11,
+     "oi": 2622437651.6752,
+     "oi24hPct": -1.04,
+     "funding": 0.004128
     },
     {
      "symbol": "ZEC",
      "name": "Zcash",
-     "price": 648.38,
-     "oi": 1349203527.9852,
-     "oi24hPct": -3,
-     "funding": 0.009954
+     "price": 648.42,
+     "oi": 1350260738.1418,
+     "oi24hPct": -2.64,
+     "funding": 0.009984
     },
     {
      "symbol": "XRP",
      "name": "XRP",
-     "price": 0.7606,
-     "oi": 1270850507.8536,
-     "oi24hPct": 1.27,
-     "funding": 0.0049
+     "price": 0.761,
+     "oi": 1271064073.3389,
+     "oi24hPct": 1.43,
+     "funding": 0.004853
     },
     {
      "symbol": "BNB",
      "name": "BNB",
-     "price": 432.55,
-     "oi": 865408692.4698,
-     "oi24hPct": 2.83,
-     "funding": 0.00831
+     "price": 433.2,
+     "oi": 868465698.3562,
+     "oi24hPct": 3.31,
+     "funding": 0.008239
     },
     {
      "symbol": "DOGE",
      "name": "Dogecoin",
-     "price": 0.04562,
-     "oi": 554243440.4449,
-     "oi24hPct": -2.58,
-     "funding": 0.009369
+     "price": 0.04558,
+     "oi": 554618166.8109,
+     "oi24hPct": -2.47,
+     "funding": 0.009295
     },
     {
      "symbol": "XAUT",
      "name": "Tether Gold",
-     "price": 3655.97,
-     "oi": 544863601.1244,
-     "oi24hPct": 0.08,
-     "funding": 0.003154
+     "price": 3656.57,
+     "oi": 544904487.4732,
+     "oi24hPct": 0.29,
+     "funding": 0.003237
     },
     {
      "symbol": "NEAR",
      "name": "NEAR Protocol",
-     "price": 2.253,
-     "oi": 531431928.9422,
-     "oi24hPct": -2.77,
-     "funding": 0.004863
+     "price": 2.251,
+     "oi": 530563366.7303,
+     "oi24hPct": -2.79,
+     "funding": 0.004228
     }
    ]
   },
@@ -1350,9 +1355,9 @@
     "rank": 1,
     "ticker": "MU",
     "name": "Micron Technology",
-    "mentions": 985,
+    "mentions": 987,
     "mentions24hAgo": 282,
-    "upvotes": 2776
+    "upvotes": 2777
    },
    {
     "rank": 2,
@@ -1360,15 +1365,15 @@
     "name": "NVIDIA",
     "mentions": 705,
     "mentions24hAgo": 773,
-    "upvotes": 2065
+    "upvotes": 2068
    },
    {
     "rank": 3,
     "ticker": "SPY",
     "name": "SPDR S&P 500 ETF Trust",
-    "mentions": 413,
+    "mentions": 414,
     "mentions24hAgo": 339,
-    "upvotes": 909
+    "upvotes": 915
    },
    {
     "rank": 4,
@@ -1376,15 +1381,15 @@
     "name": "Invesco QQQ ETF",
     "mentions": 146,
     "mentions24hAgo": 144,
-    "upvotes": 270
+    "upvotes": 269
    },
    {
     "rank": 5,
     "ticker": "AMD",
     "name": "AMD",
-    "mentions": 113,
+    "mentions": 114,
     "mentions24hAgo": 84,
-    "upvotes": 552
+    "upvotes": 560
    },
    {
     "rank": 6,
@@ -1392,7 +1397,7 @@
     "name": "Moderna",
     "mentions": 75,
     "mentions24hAgo": 1,
-    "upvotes": 193
+    "upvotes": 194
    },
    {
     "rank": 7,
@@ -1400,15 +1405,15 @@
     "name": "Sandisk",
     "mentions": 56,
     "mentions24hAgo": 25,
-    "upvotes": 122
+    "upvotes": 125
    },
    {
     "rank": 8,
     "ticker": "DTE",
     "name": "DTE Energy",
-    "mentions": 53,
+    "mentions": 52,
     "mentions24hAgo": 41,
-    "upvotes": 268
+    "upvotes": 264
    },
    {
     "rank": 9,
@@ -1432,7 +1437,7 @@
     "name": "Alphabet (Google)",
     "mentions": 31,
     "mentions24hAgo": 58,
-    "upvotes": 56
+    "upvotes": 58
    },
    {
     "rank": 12,
@@ -1506,6 +1511,188 @@
    "tableKind": "BTC",
    "unitNote": "CoinGlass display tokens as-is (K suffix = thousands in source formatting); Total is the last column"
   },
+  "hn": [
+   {
+    "title": "Internet Friends",
+    "points": 2268,
+    "comments": 454
+   },
+   {
+    "title": "Own Your Phone",
+    "points": 1772,
+    "comments": 510
+   },
+   {
+    "title": "Bill C-22's passage is a generational mistake",
+    "points": 1374,
+    "comments": 379
+   },
+   {
+    "title": "Mistral 5 Nano and Flash",
+    "points": 1125,
+    "comments": 311
+   },
+   {
+    "title": "Goodbye Electron: Native desktop and web on Rune",
+    "points": 865,
+    "comments": 501
+   },
+   {
+    "title": "Ask HN: Google disabled my company's billing mail out of the blue",
+    "points": 663,
+    "comments": 256
+   },
+   {
+    "title": "Claude Conjectures",
+    "points": 539,
+    "comments": 316
+   },
+   {
+    "title": "Unshredding the Epstein Files",
+    "points": 523,
+    "comments": 202
+   },
+   {
+    "title": "Reflections on xkcd's “Internet Friends”",
+    "points": 483,
+    "comments": 341
+   },
+   {
+    "title": "Google Search now forcing login after 30 results",
+    "points": 427,
+    "comments": 239
+   }
+  ],
+  "arxiv": [
+   {
+    "title": "Stability of deep test-time-training memories: divergence and silent collapse",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "CryptoBench-SC: A Benchmark for Verifiable Evaluation of Agents in Symmetric Cryptanalysis",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "Detecting microplate batch effects during closed-loop experiments in AI self-driving laboratories",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "Modelling Templates: an open, object-oriented modelling language for engineers and agents",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "When One Sequence Stops: Stopping Semantics and Batched Expert Computation in Diffusion Language Model Serving",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "Usersonas: How Language Models Hold and Use Information About the User",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "MemDirector: Instance-Conditioned Policy Routing for Adaptive Long-Term Memory Management",
+    "date": "2026-12-17"
+   },
+   {
+    "title": "What Does Logit Distillation Preserve in Pre-Trained Class-Incremental Learning?",
+    "date": "2026-12-17"
+   }
+  ],
+  "github": [
+   {
+    "repo": "openai/plugins",
+    "starsToday": "1,248",
+    "desc": "OpenAI Plugins"
+   },
+   {
+    "repo": "sponsors/mattpocock",
+    "starsToday": "1,347",
+    "desc": "Skills for Real Engineers. Straight from my .agents directory."
+   },
+   {
+    "repo": "shanraisshan/claude-code-best-practice",
+    "starsToday": "1,265",
+    "desc": "from vibe coding to agentic engineering - practice makes claude perfect"
+   },
+   {
+    "repo": "google-gemini/gemini-skills",
+    "starsToday": "265",
+    "desc": "Skills for the Gemini API, SDK and model/agent interactions"
+   },
+   {
+    "repo": "sponsors/danieldaeschle",
+    "starsToday": "670",
+    "desc": "A fast, native Microsoft Teams chat client."
+   },
+   {
+    "repo": "sponsors/gofiber",
+    "starsToday": "385",
+    "desc": "⚡️ Express inspired web framework written in Go"
+   },
+   {
+    "repo": "commaai/openpilot",
+    "starsToday": "218",
+    "desc": "openpilot is an operating system for robotics. Currently, it upgrades the driver assistanc"
+   },
+   {
+    "repo": "aquasecurity/trivy",
+    "starsToday": "369",
+    "desc": "Find vulnerabilities, misconfigurations, secrets, SBOM in containers, Kubernetes, code rep"
+   },
+   {
+    "repo": "Zaneris/passenger",
+    "starsToday": "386",
+    "desc": "A free, open-source IDE for C# and .NET on Windows, macOS and Linux: step back debugging, "
+   },
+   {
+    "repo": "BitterSecurity/Decepticon",
+    "starsToday": "1,419",
+    "desc": "Autonomous Hacking Agent for Red Team"
+   }
+  ],
+  "progress": [
+   {
+    "label": "预期寿命（岁，世界）",
+    "year": "2023",
+    "value": 73.17
+   },
+   {
+    "label": "5岁以下儿童死亡率（%）",
+    "year": "2024",
+    "value": 3.74
+   }
+  ],
+  "worldclock": [
+   {
+    "city": "北京",
+    "time": "13:03",
+    "date": "12-18"
+   },
+   {
+    "city": "东京",
+    "time": "14:03",
+    "date": "12-18"
+   },
+   {
+    "city": "伦敦",
+    "time": "05:03",
+    "date": "12-18"
+   },
+   {
+    "city": "纽约",
+    "time": "00:03",
+    "date": "12-18"
+   },
+   {
+    "city": "洛杉矶",
+    "time": "21:03",
+    "date": "12-17"
+   },
+   {
+    "city": "悉尼",
+    "time": "16:03",
+    "date": "12-18"
+   }
+  ],
   "news": [
    {
     "source": "CNBC Markets",
@@ -1546,9 +1733,9 @@
       "pubDate": "Thu, 17 Dec 2026 19:15:04 GMT"
      },
      {
-      "title": "Nvidia options did something interesting during Lutnick's testimony",
-      "link": "https://www.cnbc.com/2026/12/17/nvidia-options-did-something-interesting-during-lutnicks-testimony-.html",
-      "pubDate": "Thu, 17 Dec 2026 19:19:18 GMT"
+      "title": "How managers can coach their teams as AI changes the job",
+      "link": "https://www.cnbc.com/2026/12/18/manager-coaching-teams-ai-adoption.html",
+      "pubDate": "Fri, 18 Dec 2026 05:01:01 GMT"
      }
     ]
    },
@@ -2051,6 +2238,16 @@
     "source": "SCMP",
     "items": [
      {
+      "title": "Nomura out to capitalise on Hong Kong IPO rebound by hiring PNB Paribas’ Parekh: sources",
+      "link": "https://www.scmp.com/business/banking-finance/article/3378551/nomura-out-capitalise-hong-kong-ipo-rebound-hiring-pnb-paribas-parekh-sources",
+      "pubDate": "Fri, 18 Dec 2026 05:00:09 +0000"
+     },
+     {
+      "title": "Malaysian university to tighten programme approvals after podcast controversy",
+      "link": "https://www.scmp.com/news/asia/southeast-asia/article/3378565/malaysian-university-tighten-programme-approvals-after-podcast-controversy",
+      "pubDate": "Fri, 18 Dec 2026 04:59:05 +0000"
+     },
+     {
       "title": "Hong Kong government slams US report’s ‘smears’ about prosecutions of opponents",
       "link": "https://www.scmp.com/news/hong-kong/politics/article/3378563/hong-kong-government-slams-us-reports-smears-about-prosecutions-opponents",
       "pubDate": "Fri, 18 Dec 2026 04:48:03 +0000"
@@ -2079,16 +2276,96 @@
       "title": "Chinese chipmaker Rayson soars 52% in Hong Kong debut after raising US$129 million",
       "link": "https://www.scmp.com/business/banking-finance/article/3378556/chinese-chipmaker-rayson-soars-52-hong-kong-debut-after-raising-us129-million",
       "pubDate": "Fri, 18 Dec 2026 03:17:14 +0000"
+     }
+    ]
+   },
+   {
+    "source": "OilPrice",
+    "items": [
+     {
+      "title": "Oil's Wildest Trading Days of 2026",
+      "link": "https://oilprice.com/Energy/Crude-Oil/Oils-Wildest-Trading-Days-of-2026.html",
+      "pubDate": "Thu, 17 Dec 2026 19:00:00 -0600"
      },
      {
-      "title": "More people leave US than arrive for first time in 72 years amid immigration crackdown",
-      "link": "https://www.scmp.com/news/world/united-states-canada/article/3378555/more-people-leave-us-arrive-first-time-72-years-amid-immigration-crackdown",
-      "pubDate": "Fri, 18 Dec 2026 03:08:40 +0000"
+      "title": "U.S. Battery Storage Hits Record Highs Despite Policy Rollbacks",
+      "link": "https://oilprice.com/Energy/Energy-General/US-Battery-Storage-Hits-Record-Highs-Despite-Policy-Rollbacks.html",
+      "pubDate": "Thu, 17 Dec 2026 18:00:00 -0600"
      },
      {
-      "title": "North Korean hackers take record US$8 billion in crypto as AI fuels huge heists",
-      "link": "https://www.scmp.com/week-asia/economics/article/3378540/north-korean-hackers-take-record-us8-billion-crypto-ai-fuels-huge-heists",
-      "pubDate": "Fri, 18 Dec 2026 03:00:07 +0000"
+      "title": "Britain’s Five-Day Gas Buffer Leaves It Exposed to a Winter Energy Shock",
+      "link": "https://oilprice.com/Energy/Natural-Gas/Britains-Five-Day-Gas-Buffer-Leaves-It-Exposed-to-a-Winter-Energy-Shock.html",
+      "pubDate": "Thu, 17 Dec 2026 17:00:00 -0600"
+     },
+     {
+      "title": "AI Cuts Fusion Plasma Analysis From Hours to Seconds",
+      "link": "https://oilprice.com/Alternative-Energy/Nuclear-Power/AI-Cuts-Fusion-Plasma-Analysis-From-Hours-to-Seconds.html",
+      "pubDate": "Thu, 17 Dec 2026 16:00:00 -0600"
+     },
+     {
+      "title": "Asia Set to Drive Coal Consumption to Record High in 2027",
+      "link": "https://oilprice.com/Energy/Coal/Asia-Set-to-Drive-Coal-Consumption-to-Record-High-in-2027.html",
+      "pubDate": "Thu, 17 Dec 2026 15:00:00 -0600"
+     },
+     {
+      "title": "France’s €84 Billion Nuclear Bet Comes With a Catch",
+      "link": "https://oilprice.com/Alternative-Energy/Nuclear-Power/Frances-84-Billion-Nuclear-Bet-Comes-With-a-Catch.html",
+      "pubDate": "Thu, 17 Dec 2026 14:00:00 -0600"
+     },
+     {
+      "title": "Russia’s Refineries Run at Half Capacity as Fuel Shortages Deepen",
+      "link": "https://oilprice.com/Latest-Energy-News/World-News/Russias-Refineries-Run-at-Half-Capacity-as-Fuel-Shortages-Deepen.html",
+      "pubDate": "Thu, 17 Dec 2026 14:00:00 -0600"
+     },
+     {
+      "title": "U.S. Nuclear Technology Gains Ground in Central Asia",
+      "link": "https://oilprice.com/Alternative-Energy/Nuclear-Power/US-Nuclear-Technology-Gains-Ground-in-Central-Asia.html",
+      "pubDate": "Thu, 17 Dec 2026 13:00:00 -0600"
+     }
+    ]
+   },
+   {
+    "source": "Mining.com",
+    "items": [
+     {
+      "title": "Utah backs Great Salt Lake lithium project that could double US output",
+      "link": "https://www.mining.com/utah-backs-great-salt-lake-lithium-project-that-could-double-us-output/",
+      "pubDate": "Thu, 17 Dec 2026 22:29:52 +0000"
+     },
+     {
+      "title": "Talon makes second Boulderdash nickel-copper discovery",
+      "link": "https://www.mining.com/talon-makes-second-boulderdash-nickel-copper-discovery/",
+      "pubDate": "Thu, 17 Dec 2026 21:00:00 +0000"
+     },
+     {
+      "title": "Arca lands $84 million carbon removal deal to turn Quebec mine waste into climate solution",
+      "link": "https://www.mining.com/arca-lands-84-million-carbon-removal-deal-to-turn-quebec-mine-waste-into-climate-solution/",
+      "pubDate": "Thu, 17 Dec 2026 20:54:33 +0000"
+     },
+     {
+      "title": "Mining Americas boosts Gold Rock resource 17%",
+      "link": "https://www.mining.com/mining-americas-boosts-gold-rock-resource-17-2/",
+      "pubDate": "Thu, 17 Dec 2026 19:01:00 +0000"
+     },
+     {
+      "title": "Ivanhoe shares rebound with copper price despite Congo order to scrap Kamoa-Kakula tender",
+      "link": "https://www.mining.com/ivanhoe-shares-rebound-with-copper-price-despite-congo-order-to-scrap-kamoa-kakula-tender/",
+      "pubDate": "Thu, 17 Dec 2026 18:30:51 +0000"
+     },
+     {
+      "title": "Copper price surges back above $12,000 as short sellers retreat",
+      "link": "https://www.mining.com/copper-price-surges-back-above-12000-as-short-sellers-retreat/",
+      "pubDate": "Thu, 17 Dec 2026 18:27:51 +0000"
+     },
+     {
+      "title": "Codelco rules out closing Chuquicamata copper complex",
+      "link": "https://www.mining.com/codelco-rules-out-closing-chuquicamata-copper-complex/",
+      "pubDate": "Thu, 17 Dec 2026 13:53:00 +0000"
+     },
+     {
+      "title": "Chile charges Anglo American over Los Bronces discharges",
+      "link": "https://www.mining.com/chile-charges-anglo-american-over-los-bronces-discharges/",
+      "pubDate": "Thu, 17 Dec 2026 13:33:00 +0000"
      }
     ]
    }

@@ -183,6 +183,35 @@ interface EtfFlowsSection {
   tableKind?: string;
 }
 
+interface HnRow {
+  title: string;
+  points: number;
+  comments: number;
+}
+
+interface ArxivRow {
+  title: string;
+  date: string;
+}
+
+interface GhRow {
+  repo: string;
+  starsToday: string;
+  desc: string;
+}
+
+interface ProgressRow {
+  label: string;
+  year: string;
+  value: number;
+}
+
+interface ClockRow {
+  city: string;
+  time: string;
+  date: string;
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -204,6 +233,11 @@ interface AggregatePayload {
     coinglass?: CoinGlassSection;
     wsb?: WsbRow[];
     etfFlows?: EtfFlowsSection;
+    hn?: HnRow[];
+    arxiv?: ArxivRow[];
+    github?: GhRow[];
+    progress?: ProgressRow[];
+    worldclock?: ClockRow[];
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -534,6 +568,70 @@ function etfFlowsSection(etf: EtfFlowsSection): string {
   return `<div>${sectionTitle(`BTC ETF 净流入（CoinGlass ${etf.tableKind ?? ''} 表，近6日原始值）`)}${body}${note}</div>`;
 }
 
+function hnSection(rows: HnRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.title)}</span>` +
+        `<span style="flex:none;color:var(--text-dim)">▲${r.points.toLocaleString()} 💬${r.comments.toLocaleString()}</span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('Hacker News 热帖（Algolia 首页）')}${body}</div>`;
+}
+
+function arxivSection(rows: ArxivRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:none;color:var(--text-dim)">${escapeHtml(r.date)}</span>` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.title)}</span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('arXiv 最新 cs.AI 论文')}${body}</div>`;
+}
+
+function githubSection(rows: GhRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:none"><b>${escapeHtml(r.repo)}</b></span>` +
+        `<span style="flex:none;color:var(--success)">⭐${escapeHtml(r.starsToday)}</span>` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-dim)">${escapeHtml(r.desc)}</span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('GitHub Trending 今日（stars today）')}${body}</div>`;
+}
+
+function progressSection(rows: ProgressRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(r.label)}</span>` +
+        `<span style="flex:none;text-align:right"><b>${r.value}</b> <span style="color:var(--text-dim)">(${escapeHtml(r.year)})</span></span></div>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('人类进步指标（OWID 世界值）')}${body}</div>`;
+}
+
+function clockSection(rows: ClockRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map(
+      (r) =>
+        `<span style="display:inline-block;margin:2px 8px 2px 0;font-size:${FS};color:var(--text)">${escapeHtml(r.city)} <b>${escapeHtml(r.time)}</b> <span style="color:var(--text-dim)">${escapeHtml(r.date)}</span></span>`,
+    )
+    .join('');
+  return `<div>${sectionTitle('世界时钟（本地计算）')}<div>${body}</div></div>`;
+}
+
 
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
@@ -567,7 +665,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.wsb?.length ?? 0) + (s.etfFlows?.rows.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.wsb?.length ?? 0) + (s.etfFlows?.rows.length ?? 0) + (s.hn?.length ?? 0) + (s.arxiv?.length ?? 0) + (s.github?.length ?? 0) + (s.progress?.length ?? 0) + (s.worldclock?.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -589,6 +687,11 @@ export class AggregatePanel extends Panel {
       ${s.coinglass ? coinglassSection(s.coinglass) : ''}
       ${s.wsb ? wsbSection(s.wsb) : ''}
       ${s.etfFlows ? etfFlowsSection(s.etfFlows) : ''}
+      ${s.hn ? hnSection(s.hn) : ''}
+      ${s.arxiv ? arxivSection(s.arxiv) : ''}
+      ${s.github ? githubSection(s.github) : ''}
+      ${s.progress ? progressSection(s.progress) : ''}
+      ${s.worldclock ? clockSection(s.worldclock) : ''}
       ${s.nasa ? nasaSection(s.nasa) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}
