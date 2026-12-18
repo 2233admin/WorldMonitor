@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T04:23:53.111629+00:00",
+ "generatedAt": "2026-12-18T04:51:26.605296+00:00",
  "sources": {
   "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
   "ecbFx": "ECB eurofxref daily",
@@ -17,7 +17,9 @@
   "nasa": "NASA NeoWs feed (api.nasa.gov, DEMO_KEY shared quota, top 8 by diameter; degrades via run())",
   "imf": "IMF DataMapper via r.jina.ai (NGDP_RPCH / LUR / BCA_NGDPD all-countries, five majors, latest actual year <=2026, forecasts excluded; direct 403; CPI indicator empty via reader, covered by worldbank)",
   "fred": "FRED series pages via r.jina.ai (DGS10/DGS2/T10Y2Y/PAYEMS/CPIAUCSL/UNRATE/WALCL/M2SL latest observation; loosened route: direct host timeout, reader refuses fredgraph.csv, DBnomics has no FRED provider — probed 2026-12-18)",
-  "coinglass": "CoinGlass open-interest page SSR __NEXT_DATA__ scrape (api.coinglass.com/open-api-v4 needs CG-API-KEY, probed 401; page JSON carries summary.market + markets.list per-symbol OI/funding, no browser needed)"
+  "coinglass": "CoinGlass open-interest page SSR __NEXT_DATA__ scrape (api.coinglass.com/open-api-v4 needs CG-API-KEY, probed 401; page JSON carries summary.market + markets.list per-symbol OI/funding, no browser needed)",
+  "wsb": "ApeWisdom API v1.0 filter/wallstreetbets (free no-key; r/wallstreetbets ticker mentions/upvotes/rank + 24h-ago comparison; Reddit direct routes all blocked unauthenticated — probed 2026-12-18)",
+  "etfFlows": "CoinGlass BTC ETF flows via r.jina.ai reader (USD table; reader collapses cells so raw display tokens kept, Total = last column; official CoinGlass API needs key)"
  },
  "sections": {
   "quotes": [
@@ -59,16 +61,16 @@
    {
     "symbol": "000001.SS",
     "label": "上证指数",
-    "price": 3616.04,
+    "price": 3626.22,
     "prevClose": 3632.585,
-    "changePct": -0.46
+    "changePct": -0.18
    },
    {
     "symbol": "^N225",
     "label": "日经225",
-    "price": 60414.44,
+    "price": 60457.14,
     "prevClose": 58683.56,
-    "changePct": 2.95
+    "changePct": 3.02
    },
    {
     "symbol": "AAPL",
@@ -108,72 +110,72 @@
    {
     "symbol": "EURUSD=X",
     "label": "欧元/美元",
-    "price": 1.0733,
+    "price": 1.0731,
     "prevClose": 1.0785,
-    "changePct": -0.48
+    "changePct": -0.5
    },
    {
     "symbol": "USDJPY=X",
     "label": "美元/日元",
-    "price": 161.072,
+    "price": 161.061,
     "prevClose": 161.41,
-    "changePct": -0.21
+    "changePct": -0.22
    },
    {
     "symbol": "USDCNY=X",
     "label": "美元/人民币",
-    "price": 6.7047,
+    "price": 6.705,
     "prevClose": 6.6781,
     "changePct": 0.4
    },
    {
     "symbol": "GC=F",
     "label": "黄金",
-    "price": 3693.2,
+    "price": 3690.3,
     "prevClose": 3689.6,
-    "changePct": 0.1
+    "changePct": 0.02
    },
    {
     "symbol": "CL=F",
     "label": "原油WTI",
-    "price": 80.7,
+    "price": 80.58,
     "prevClose": 77.52,
-    "changePct": 4.1
+    "changePct": 3.95
    },
    {
     "symbol": "BTC-USD",
     "label": "比特币",
-    "price": 44715.08,
+    "price": 44539.35,
     "prevClose": 45696.64,
-    "changePct": -2.15
+    "changePct": -2.53
    },
    {
     "symbol": "ETH-USD",
     "label": "以太坊",
-    "price": 1428.09,
+    "price": 1423.9,
     "prevClose": 1383.4368,
-    "changePct": 3.23
+    "changePct": 2.92
    },
    {
     "symbol": "NG=F",
     "label": "天然气",
-    "price": 3.606,
+    "price": 3.607,
     "prevClose": 3.939,
-    "changePct": -8.45
+    "changePct": -8.43
    },
    {
     "symbol": "HG=F",
     "label": "铜",
-    "price": 5.453,
+    "price": 5.455,
     "prevClose": 5.235,
-    "changePct": 4.16
+    "changePct": 4.2
    },
    {
     "symbol": "SI=F",
     "label": "白银",
-    "price": 42.915,
+    "price": 42.92,
     "prevClose": 41.73,
-    "changePct": 2.84
+    "changePct": 2.85
    }
   ],
   "ecbFx": {
@@ -228,24 +230,24 @@
   ],
   "polymarket": [
    {
-    "question": "49ers vs. Chargers",
-    "yesPct": null,
-    "volume24hr": 2422441.839263
-   },
-   {
     "question": "Hawks vs. Nuggets",
     "yesPct": null,
-    "volume24hr": 2248915.774207
+    "volume24hr": 2996977.654948
+   },
+   {
+    "question": "49ers vs. Chargers",
+    "yesPct": null,
+    "volume24hr": 2596364.811503
    },
    {
     "question": "Spread: 49ers (-10.5)",
     "yesPct": null,
-    "volume24hr": 1849140.841746
+    "volume24hr": 1863889.828406
    },
    {
     "question": "49ers vs. Chargers: O/U 50.5",
     "yesPct": null,
-    "volume24hr": 1550359.357162
+    "volume24hr": 1551712.030494
    },
    {
     "question": "Will Katie Britt win the 2028 Republican presidential nomination?",
@@ -255,17 +257,17 @@
    {
     "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
     "yesPct": 82.5,
-    "volume24hr": 677743.770198
+    "volume24hr": 676265.422558
    },
    {
     "question": "Spread: 49ers (-9.5)",
     "yesPct": null,
-    "volume24hr": 608143.220064
+    "volume24hr": 634442.406218
    },
    {
     "question": "Will Avengers: Doomsday be the top grossing movie of 2026?",
     "yesPct": 1.4,
-    "volume24hr": 569379.847014
+    "volume24hr": 569573.857014
    }
   ],
   "macro": {
@@ -940,86 +942,92 @@
     "tsunami": 0
    },
    {
-    "mag": 5.8,
-    "place": "42 km NNE of Ruteng, Indonesia",
-    "time": "11-18 04:41",
-    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tyxi",
-    "tsunami": 0
+    "mag": 5.7,
+    "place": "Rat Islands, Aleutian Islands, Alaska",
+    "time": "12-16 21:13",
+    "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u6me",
+    "tsunami": 1
    }
   ],
   "coingecko": [
    {
     "symbol": "BTC",
     "name": "Bitcoin",
-    "price": 44690,
-    "change24hPct": -0.5551,
-    "marketCap": 899362681022
+    "price": 44558,
+    "change24hPct": -1.0767,
+    "marketCap": 896699572941
    },
    {
     "symbol": "ETH",
     "name": "Ethereum",
-    "price": 1427.2,
-    "change24hPct": 2.37416,
-    "marketCap": 174567428197
+    "price": 1424.26,
+    "change24hPct": 1.93301,
+    "marketCap": 174207906138
    },
    {
     "symbol": "USDT",
     "name": "Tether",
-    "price": 0.998729,
-    "change24hPct": -0.03921,
-    "marketCap": 171506433346
+    "price": 0.998828,
+    "change24hPct": -0.02655,
+    "marketCap": 171523383293
    },
    {
     "symbol": "USDC",
     "name": "USDC",
-    "price": 0.999335,
-    "change24hPct": -0.02463,
-    "marketCap": 69234851986
+    "price": 0.999384,
+    "change24hPct": -0.01953,
+    "marketCap": 69237133976
    },
    {
     "symbol": "BNB",
     "name": "BNB",
-    "price": 433.15,
-    "change24hPct": 0.049,
-    "marketCap": 56962998696
+    "price": 432.32,
+    "change24hPct": -0.36486,
+    "marketCap": 56853808112
    },
    {
     "symbol": "XRP",
     "name": "XRP",
-    "price": 0.763817,
-    "change24hPct": 2.84924,
-    "marketCap": 48690742889
+    "price": 0.761973,
+    "change24hPct": 2.3708,
+    "marketCap": 48573206757
    },
    {
     "symbol": "SOL",
     "name": "Solana",
-    "price": 55.56,
-    "change24hPct": 0.25806,
-    "marketCap": 33093043233
+    "price": 55.43,
+    "change24hPct": -0.19666,
+    "marketCap": 33018231886
    },
    {
     "symbol": "FIGR_HELOC",
     "name": "Figure Heloc",
     "price": 1.014,
-    "change24hPct": 0.98837,
-    "marketCap": 28709105890
+    "change24hPct": 0.97701,
+    "marketCap": 28706430200
    },
    {
     "symbol": "TRX",
     "name": "TRON",
-    "price": 0.278848,
-    "change24hPct": -0.24356,
-    "marketCap": 26516259949
+    "price": 0.279405,
+    "change24hPct": -0.07737,
+    "marketCap": 26569222100
    },
    {
     "symbol": "HYPE",
     "name": "Hyperliquid",
-    "price": 62.78,
-    "change24hPct": -5.00454,
-    "marketCap": 14912069581
+    "price": 62.99,
+    "change24hPct": -4.55979,
+    "marketCap": 14961739110
    }
   ],
   "worldbank": [
+   {
+    "indicator": "通胀率(CPI年增%)",
+    "country": "美国",
+    "year": "2024",
+    "value": 2.95
+   },
    {
     "indicator": "通胀率(CPI年增%)",
     "country": "中国",
@@ -1046,6 +1054,12 @@
    },
    {
     "indicator": "GDP增长%",
+    "country": "美国",
+    "year": "2025",
+    "value": 2.16
+   },
+   {
+    "indicator": "GDP增长%",
     "country": "中国",
     "year": "2025",
     "value": 4.96
@@ -1067,6 +1081,12 @@
     "country": "英国",
     "year": "2025",
     "value": 1.31
+   },
+   {
+    "indicator": "失业率%",
+    "country": "美国",
+    "year": "2025",
+    "value": 4.2
    },
    {
     "indicator": "失业率%",
@@ -1236,143 +1256,255 @@
     "value": -3.3
    }
   ],
-  "fred": [
-   {
-    "id": "DGS10",
-    "label": "10年美债收益率%",
-    "date": "2026-12-16",
-    "value": 4.9
-   },
-   {
-    "id": "DGS2",
-    "label": "2年美债收益率%",
-    "date": "2026-12-16",
-    "value": 4.71
-   },
-   {
-    "id": "T10Y2Y",
-    "label": "10Y-2Y利差%",
-    "date": "2026-12-17",
-    "value": 0.18
-   },
-   {
-    "id": "PAYEMS",
-    "label": "非农就业(千人,季调)",
-    "date": "Nov 2026",
-    "value": 159209.0
-   },
-   {
-    "id": "CPIAUCSL",
-    "label": "CPI指数(季调)",
-    "date": "Nov 2026",
-    "value": 337.196
-   },
-   {
-    "id": "UNRATE",
-    "label": "失业率%(季调)",
-    "date": "Nov 2026",
-    "value": 4.0
-   },
-   {
-    "id": "WALCL",
-    "label": "美联储总资产(百万,周)",
-    "date": "2026-12-16",
-    "value": 6749679.0
-   },
-   {
-    "id": "M2SL",
-    "label": "M2货币供应(十亿美元,季调)",
-    "date": "Oct 2026",
-    "value": 23532.8
-   }
-  ],
+  "fred": [],
   "coinglass": {
-   "totalOi": 93585455364,
-   "oi24hPct": 0.46,
-   "volUsd": 195958470747,
-   "vol24hPct": 1.71,
+   "totalOi": 93391035988,
+   "oi24hPct": 0.13,
+   "volUsd": 195811820102,
+   "vol24hPct": 1.36,
    "symbols": [
     {
      "symbol": "BTC",
      "name": "Bitcoin",
-     "price": 44754.9,
-     "oi": 35285696042.6196,
-     "oi24hPct": -1.78,
-     "funding": 0.007
+     "price": 44493.1,
+     "oi": 35175655613.9119,
+     "oi24hPct": -2.21,
+     "funding": 0.006239
     },
     {
      "symbol": "ETH",
      "name": "Ethereum",
-     "price": 1428.29,
-     "oi": 19148495213.0585,
-     "oi24hPct": 5.11,
-     "funding": 0.004408
+     "price": 1422.79,
+     "oi": 19096101147.4358,
+     "oi24hPct": 4.66,
+     "funding": 0.003848
     },
     {
      "symbol": "SOL",
      "name": "Solana",
-     "price": 55.62,
-     "oi": 3140244525.2486,
-     "oi24hPct": -0.34,
-     "funding": 0.007852
+     "price": 55.38,
+     "oi": 3123075252.0028,
+     "oi24hPct": -0.73,
+     "funding": 0.00763
     },
     {
      "symbol": "HYPE",
      "name": "Hyperliquid",
-     "price": 62.869,
-     "oi": 2605209252.6077,
-     "oi24hPct": -1.84,
-     "funding": 0.00425
+     "price": 62.967,
+     "oi": 2615295496.3763,
+     "oi24hPct": -1.47,
+     "funding": 0.003791
     },
     {
      "symbol": "ZEC",
      "name": "Zcash",
-     "price": 646.55,
-     "oi": 1343055166.6801,
-     "oi24hPct": -2.71,
-     "funding": 0.009994
+     "price": 648.38,
+     "oi": 1349203527.9852,
+     "oi24hPct": -3,
+     "funding": 0.009954
     },
     {
      "symbol": "XRP",
      "name": "XRP",
-     "price": 0.7645,
-     "oi": 1274958257.3898,
-     "oi24hPct": 1.61,
-     "funding": 0.005086
+     "price": 0.7606,
+     "oi": 1270850507.8536,
+     "oi24hPct": 1.27,
+     "funding": 0.0049
     },
     {
      "symbol": "BNB",
      "name": "BNB",
-     "price": 434.39,
-     "oi": 865726226.3217,
-     "oi24hPct": 2.58,
-     "funding": 0.008329
+     "price": 432.55,
+     "oi": 865408692.4698,
+     "oi24hPct": 2.83,
+     "funding": 0.00831
     },
     {
      "symbol": "DOGE",
      "name": "Dogecoin",
-     "price": 0.04585,
-     "oi": 555230360.0141,
-     "oi24hPct": -2.32,
-     "funding": 0.009477
+     "price": 0.04562,
+     "oi": 554243440.4449,
+     "oi24hPct": -2.58,
+     "funding": 0.009369
     },
     {
      "symbol": "XAUT",
      "name": "Tether Gold",
-     "price": 3659.42,
-     "oi": 545553554.6915,
-     "oi24hPct": 0.14,
-     "funding": 0.003059
+     "price": 3655.97,
+     "oi": 544863601.1244,
+     "oi24hPct": 0.08,
+     "funding": 0.003154
     },
     {
      "symbol": "NEAR",
      "name": "NEAR Protocol",
-     "price": 2.248,
-     "oi": 529465790.1602,
-     "oi24hPct": -2.89,
-     "funding": 0.0053
+     "price": 2.253,
+     "oi": 531431928.9422,
+     "oi24hPct": -2.77,
+     "funding": 0.004863
     }
    ]
+  },
+  "wsb": [
+   {
+    "rank": 1,
+    "ticker": "MU",
+    "name": "Micron Technology",
+    "mentions": 985,
+    "mentions24hAgo": 282,
+    "upvotes": 2776
+   },
+   {
+    "rank": 2,
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "mentions": 705,
+    "mentions24hAgo": 773,
+    "upvotes": 2065
+   },
+   {
+    "rank": 3,
+    "ticker": "SPY",
+    "name": "SPDR S&P 500 ETF Trust",
+    "mentions": 413,
+    "mentions24hAgo": 339,
+    "upvotes": 909
+   },
+   {
+    "rank": 4,
+    "ticker": "QQQ",
+    "name": "Invesco QQQ ETF",
+    "mentions": 146,
+    "mentions24hAgo": 144,
+    "upvotes": 270
+   },
+   {
+    "rank": 5,
+    "ticker": "AMD",
+    "name": "AMD",
+    "mentions": 113,
+    "mentions24hAgo": 84,
+    "upvotes": 552
+   },
+   {
+    "rank": 6,
+    "ticker": "MRNA",
+    "name": "Moderna",
+    "mentions": 75,
+    "mentions24hAgo": 1,
+    "upvotes": 193
+   },
+   {
+    "rank": 7,
+    "ticker": "SNDK",
+    "name": "Sandisk",
+    "mentions": 56,
+    "mentions24hAgo": 25,
+    "upvotes": 122
+   },
+   {
+    "rank": 8,
+    "ticker": "DTE",
+    "name": "DTE Energy",
+    "mentions": 53,
+    "mentions24hAgo": 41,
+    "upvotes": 268
+   },
+   {
+    "rank": 9,
+    "ticker": "SOXL",
+    "name": "Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share",
+    "mentions": 46,
+    "mentions24hAgo": 32,
+    "upvotes": 88
+   },
+   {
+    "rank": 10,
+    "ticker": "ET",
+    "name": "Energy Transfer Partners",
+    "mentions": 43,
+    "mentions24hAgo": 40,
+    "upvotes": 60
+   },
+   {
+    "rank": 11,
+    "ticker": "GOOG",
+    "name": "Alphabet (Google)",
+    "mentions": 31,
+    "mentions24hAgo": 58,
+    "upvotes": 56
+   },
+   {
+    "rank": 12,
+    "ticker": "NKE",
+    "name": "Nike",
+    "mentions": 31,
+    "mentions24hAgo": 1,
+    "upvotes": 46
+   }
+  ],
+  "etfFlows": {
+   "columns": [
+    "GBTC",
+    "IBIT",
+    "FBTC",
+    "ARKB",
+    "BITB",
+    "BTCO",
+    "HODL",
+    "BRRR",
+    "EZBC",
+    "BTCW",
+    "BTC",
+    "MSBT",
+    "Total"
+   ],
+   "rows": [
+    {
+     "date": "2026-12-17",
+     "total": "-1.20K",
+     "GBTC": null,
+     "IBIT": null,
+     "FBTC": null
+    },
+    {
+     "date": "2026-12-16",
+     "total": "-6.36K",
+     "GBTC": "-517.15",
+     "IBIT": "-2.73K",
+     "FBTC": "-3.11K"
+    },
+    {
+     "date": "2026-12-15",
+     "total": "-5.49K",
+     "GBTC": "0",
+     "IBIT": "-3.08K",
+     "FBTC": "-2.44K"
+    },
+    {
+     "date": "2026-12-14",
+     "total": "-6.16K",
+     "GBTC": "-1.01K",
+     "IBIT": "-3.23K",
+     "FBTC": "-2.43K"
+    },
+    {
+     "date": "2026-12-11",
+     "total": "-4.20K",
+     "GBTC": "0",
+     "IBIT": "-1.62K",
+     "FBTC": "-2.59K"
+    },
+    {
+     "date": "2026-12-10",
+     "total": "-809.47",
+     "GBTC": "-620.98",
+     "IBIT": "+809.46",
+     "FBTC": "-817.40"
+    }
+   ],
+   "tableKind": "BTC",
+   "unitNote": "CoinGlass display tokens as-is (K suffix = thousands in source formatting); Total is the last column"
   },
   "news": [
    {
@@ -1694,6 +1826,11 @@
     "source": "DW News",
     "items": [
      {
+      "title": "US strike kills three 'narco-terrorists' in Caribbean",
+      "link": "https://www.dw.com/en/us-strike-kills-three-narco-terrorists-in-caribbean/a-80260429?maca=en-rss-en-all-1573-rdf",
+      "pubDate": ""
+     },
+     {
       "title": "Bondi attack may not have been preventable, Australia inquiry says",
       "link": "https://www.dw.com/en/bondi-attack-may-not-have-been-preventable-australia-inquiry-says/a-80260413?maca=en-rss-en-all-1573-rdf",
       "pubDate": ""
@@ -1726,11 +1863,6 @@
      {
       "title": "How much power does Germany's first AfD state premier have?",
       "link": "https://www.dw.com/en/how-much-power-does-germany-s-first-afd-state-premier-have/a-80255079?maca=en-rss-en-all-1573-rdf",
-      "pubDate": ""
-     },
-     {
-      "title": "Germany: Former transport minister sentenced for deceiving parliament",
-      "link": "https://www.dw.com/en/germany-former-transport-minister-sentenced-for-deceiving-parliament/a-80259282?maca=en-rss-en-all-1573-rdf",
       "pubDate": ""
      }
     ]
@@ -1829,6 +1961,11 @@
     "source": "The Hill",
     "items": [
      {
+      "title": "House Ethics panel refers Ogles to DOJ for ‘misreporting’ campaign finances",
+      "link": "https://thehill.com/homenews/house/6289877-ogles-ethics-doj-referral/",
+      "pubDate": "Fri, 18 Dec 2026 04:27:32 +0000"
+     },
+     {
       "title": "Why Massie pointed to the Laken Riley Act while defending his Epstein bill",
       "link": "https://thehill.com/homenews/house/6289666-massie-epstein-law-laken-riley-act/",
       "pubDate": "Fri, 18 Dec 2026 02:13:12 +0000"
@@ -1862,11 +1999,6 @@
       "title": "Lutnick deflected blame for Nvidia’s chip scandal. Here is who he said was responsible",
       "link": "https://thehill.com/homenews/administration/6289629-senate-hears-lutnick-nvidia-chip-smuggling/",
       "pubDate": "Thu, 17 Dec 2026 23:57:23 +0000"
-     },
-     {
-      "title": "USS George HW Bush deployment extended for third time",
-      "link": "https://thehill.com/policy/defense/6289634-navy-carrier-middle-east-extension/",
-      "pubDate": "Thu, 17 Dec 2026 23:50:06 +0000"
      }
     ]
    },
@@ -1919,6 +2051,11 @@
     "source": "SCMP",
     "items": [
      {
+      "title": "Hong Kong government slams US report’s ‘smears’ about prosecutions of opponents",
+      "link": "https://www.scmp.com/news/hong-kong/politics/article/3378563/hong-kong-government-slams-us-reports-smears-about-prosecutions-opponents",
+      "pubDate": "Fri, 18 Dec 2026 04:48:03 +0000"
+     },
+     {
       "title": "Xi-Trump private dinner at G20; Chinese student’s AI solve claim: SCMP’s 7 highlights",
       "link": "https://www.scmp.com/news/china/diplomacy/article/3378541/xi-trump-private-dinner-g20-chinese-students-ai-solve-claim-scmps-7-highlights",
       "pubDate": "Fri, 18 Dec 2026 04:15:08 +0000"
@@ -1952,11 +2089,6 @@
       "title": "North Korean hackers take record US$8 billion in crypto as AI fuels huge heists",
       "link": "https://www.scmp.com/week-asia/economics/article/3378540/north-korean-hackers-take-record-us8-billion-crypto-ai-fuels-huge-heists",
       "pubDate": "Fri, 18 Dec 2026 03:00:07 +0000"
-     },
-     {
-      "title": "UK jails 2 men for spying on London-based journalists for Iran’s Revolutionary Guard",
-      "link": "https://www.scmp.com/news/world/europe/article/3378547/uk-jails-2-men-spying-london-based-journalists-irans-revolutionary-guard",
-      "pubDate": "Fri, 18 Dec 2026 02:26:44 +0000"
      }
     ]
    }

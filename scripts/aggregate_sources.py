@@ -515,6 +515,71 @@ def fetch_coinglass():
     }
 
 
+def fetch_wsb():
+    # Reddit itself is unreachable unauthenticated from this network (www 403,
+    # old login-wall HTML, rss 429, reader 403, pullpush Cloudflare 403 — all probed
+    # 2026-12-18). ApeWisdom re-publishes the same r/wallstreetbets ticker-mention
+    # aggregation as a free no-key JSON API: rank/ticker/mentions/upvotes + 24h ago.
+    req = urllib.request.Request(
+        "https://apewisdom.io/api/v1.0/filter/wallstreetbets/page/1",
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        d = json.loads(resp.read().decode("utf-8", "replace"))
+    out = []
+    for r in (d.get("results") or [])[:12]:
+        name = (r.get("name") or "").replace("&amp;", "&").replace("&quot;", '"')
+        out.append({
+            "rank": r.get("rank"),
+            "ticker": r.get("ticker"),
+            "name": name,
+            "mentions": r.get("mentions"),
+            "mentions24hAgo": r.get("mentions_24h_ago"),
+            "upvotes": r.get("upvotes"),
+        })
+    return out
+
+
+def fetch_etf_flows():
+    # CoinGlass BTC ETF flow tables via the reader (page JS loads data client-side;
+    # SSR carries only i18n). The reader markdown collapses table cells: rows arrive
+    # as concatenated tokens, trailing empty issuer cells drop, and the Total token
+    # is last (validated: issuer tokens sum to Total on full rows). Keep raw tokens
+    # rather than inventing unit conversions for the K-suffixed display values.
+    text = _jina_text("https://r.jina.ai/https://www.coinglass.com/etf/bitcoin")
+    lines = text.splitlines()
+    headers = [i for i, l in enumerate(lines) if "Time(UTC)" in l and "IBIT" in l]
+    if not headers:
+        raise ValueError("CoinGlass flows table header not found")
+    def _kind(idx):
+        for j in range(idx, max(-1, idx - 30), -1):
+            if "Net Inflow (USD)" in lines[j]:
+                return "USD"
+            if "Net Inflow (BTC)" in lines[j]:
+                return "BTC"
+        return "BTC"
+    hi = next((i for i in headers if _kind(i) == "USD"), headers[-1])
+    table_kind = _kind(hi)
+    cols = [c.strip() for c in lines[hi].strip().strip("|").split("|")][1:]
+    out = []
+    for l in lines[hi + 1:hi + 30]:
+        ls = l.strip()
+        if not re.match(r"\d{4}-\d{2}-\d{2}", ls):
+            if out:
+                break
+            continue
+        toks = re.findall(r"[+-]?(?:\d+\.?\d*|\.\d+)K?", ls[10:])
+        if not toks:
+            continue
+        row = {"date": ls[:10], "total": toks[-1], "GBTC": None, "IBIT": None, "FBTC": None}
+        if len(toks) >= 12:
+            row["GBTC"], row["IBIT"], row["FBTC"] = toks[0], toks[1], toks[2]
+        out.append(row)
+        if len(out) >= 6:
+            break
+    return {"columns": cols, "rows": out, "tableKind": table_kind, "unitNote": "CoinGlass display tokens as-is (K suffix = thousands in source formatting); Total is the last column"}
+
+
 def run(name, fn):
     try:
         return fn(), None
@@ -542,6 +607,8 @@ def main() -> int:
         "imf": fetch_imf,
         "fred": fetch_fred,
         "coinglass": fetch_coinglass,
+        "wsb": fetch_wsb,
+        "etfFlows": fetch_etf_flows,
     }
     for key, fn in jobs.items():
         value, err = run(key, fn)
@@ -578,6 +645,8 @@ def main() -> int:
             "imf": "IMF DataMapper via r.jina.ai (NGDP_RPCH / LUR / BCA_NGDPD all-countries, five majors, latest actual year <=2026, forecasts excluded; direct 403; CPI indicator empty via reader, covered by worldbank)",
             "fred": "FRED series pages via r.jina.ai (DGS10/DGS2/T10Y2Y/PAYEMS/CPIAUCSL/UNRATE/WALCL/M2SL latest observation; loosened route: direct host timeout, reader refuses fredgraph.csv, DBnomics has no FRED provider — probed 2026-12-18)",
             "coinglass": "CoinGlass open-interest page SSR __NEXT_DATA__ scrape (api.coinglass.com/open-api-v4 needs CG-API-KEY, probed 401; page JSON carries summary.market + markets.list per-symbol OI/funding, no browser needed)",
+            "wsb": "ApeWisdom API v1.0 filter/wallstreetbets (free no-key; r/wallstreetbets ticker mentions/upvotes/rank + 24h-ago comparison; Reddit direct routes all blocked unauthenticated — probed 2026-12-18)",
+            "etfFlows": "CoinGlass BTC ETF flows via r.jina.ai reader (USD table; reader collapses cells so raw display tokens kept, Total = last column; official CoinGlass API needs key)",
         },
         "sections": sections,
         "errors": errors,

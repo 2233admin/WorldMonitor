@@ -159,6 +159,30 @@ interface CoinGlassSection {
   symbols: CgSymbol[];
 }
 
+interface WsbRow {
+  rank: number | null;
+  ticker: string;
+  name: string;
+  mentions: number | null;
+  mentions24hAgo: number | null;
+  upvotes: number | null;
+}
+
+interface EtfFlowRow {
+  date: string;
+  total: string;
+  GBTC: string | null;
+  IBIT: string | null;
+  FBTC: string | null;
+}
+
+interface EtfFlowsSection {
+  columns: string[];
+  rows: EtfFlowRow[];
+  unitNote: string;
+  tableKind?: string;
+}
+
 interface AggregatePayload {
   generatedAt: string;
   sections: {
@@ -178,6 +202,8 @@ interface AggregatePayload {
     imf?: WbRow[];
     fred?: FredRow[];
     coinglass?: CoinGlassSection;
+    wsb?: WsbRow[];
+    etfFlows?: EtfFlowsSection;
     news?: NewsFeed[];
   };
   errors?: Record<string, string>;
@@ -466,6 +492,48 @@ function coinglassSection(cg: CoinGlassSection): string {
   return `<div>${sectionTitle('CoinGlass 未平仓与资金费率（页面抓取）')}${head}${body}</div>`;
 }
 
+function wsbSection(rows: WsbRow[]): string {
+  if (!rows.length) return '';
+  const body = rows
+    .map((r) => {
+      const diff = r.mentions !== null && r.mentions24hAgo !== null ? r.mentions - r.mentions24hAgo : null;
+      const delta =
+        diff === null
+          ? ''
+          : ` <span style="color:${diff >= 0 ? 'var(--success)' : 'var(--error)'}">${diff >= 0 ? '+' : ''}${diff}</span>`;
+      return (
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="width:22px;flex:none;color:var(--text-dim);text-align:right">${r.rank ?? ''}</span>` +
+        `<span style="width:52px;flex:none"><b>${escapeHtml(r.ticker)}</b></span>` +
+        `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-dim)">${escapeHtml(r.name)}</span>` +
+        `<span style="flex:none;text-align:right">提及 ${r.mentions ?? '—'}${delta}</span></div>`
+      );
+    })
+    .join('');
+  return `<div>${sectionTitle('WSB 热门提及（ApeWisdom，r/wallstreetbets）')}${body}</div>`;
+}
+
+function etfFlowsSection(etf: EtfFlowsSection): string {
+  if (!etf.rows?.length) return '';
+  const flowColor = (tok: string | null): string =>
+    tok === null ? 'var(--text-dim)' : tok.startsWith('-') ? 'var(--error)' : 'var(--success)';
+  const body = etf.rows
+    .map(
+      (r) =>
+        `<div style="display:flex;gap:6px;margin:2px 0;font-size:${FS};color:var(--text)">` +
+        `<span style="width:76px;flex:none;color:var(--text-dim)">${escapeHtml(r.date)}</span>` +
+        `<span style="flex:none;text-align:right">Total <b style="color:${flowColor(r.total)}">${escapeHtml(r.total)}</b></span>` +
+        `<span style="flex:none;text-align:right;color:${flowColor(r.IBIT)}">IBIT ${escapeHtml(r.IBIT ?? '—')}</span>` +
+        `<span style="flex:none;text-align:right;color:${flowColor(r.FBTC)}">FBTC ${escapeHtml(r.FBTC ?? '—')}</span>` +
+        `<span style="flex:none;text-align:right;color:${flowColor(r.GBTC)}">GBTC ${escapeHtml(r.GBTC ?? '—')}</span></div>`,
+    )
+    .join('');
+  const note = etf.unitNote
+    ? `<div style="font-size:${FS_XS};color:var(--text-dim);margin-top:2px">${escapeHtml(etf.unitNote)}</div>`
+    : '';
+  return `<div>${sectionTitle(`BTC ETF 净流入（CoinGlass ${etf.tableKind ?? ''} 表，近6日原始值）`)}${body}${note}</div>`;
+}
+
 
 export class AggregatePanel extends Panel {
   private data: AggregatePayload | null = null;
@@ -499,7 +567,7 @@ export class AggregatePanel extends Panel {
   private renderPanel(): void {
     if (!this.data) return;
     const s = this.data.sections;
-    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
+    const count = (s.quotes?.length ?? 0) + (s.polymarket?.length ?? 0) + (s.macro?.cot.length ?? 0) + ((s.calendar?.events.length ?? 0) + (s.calendar?.earnings?.length ?? 0) + (s.calendar?.ipos?.length ?? 0)) + (s.stablecoins?.length ?? 0) + (s.materialEvents?.length ?? 0) + (s.quakes?.length ?? 0) + (s.coingecko?.length ?? 0) + (s.worldbank?.length ?? 0) + (s.nasa?.length ?? 0) + (s.imf?.length ?? 0) + (s.fred?.length ?? 0) + (s.coinglass?.symbols.length ?? 0) + (s.wsb?.length ?? 0) + (s.etfFlows?.rows.length ?? 0) + (s.news?.reduce((n, f) => n + f.items.length, 0) ?? 0);
     this.setCount(count);
     const html = `<div style="padding:2px 2px 0">
       <div style="font-size:${FS_XS};color:var(--text-dim);margin-bottom:4px">
@@ -519,6 +587,8 @@ export class AggregatePanel extends Panel {
       ${s.imf ? imfSection(s.imf) : ''}
       ${s.fred ? fredSection(s.fred) : ''}
       ${s.coinglass ? coinglassSection(s.coinglass) : ''}
+      ${s.wsb ? wsbSection(s.wsb) : ''}
+      ${s.etfFlows ? etfFlowsSection(s.etfFlows) : ''}
       ${s.nasa ? nasaSection(s.nasa) : ''}
       ${s.polymarket ? polymarketSection(s.polymarket) : ''}
       ${s.news ? newsSection(s.news) : ''}
