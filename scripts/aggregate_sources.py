@@ -578,23 +578,38 @@ def fetch_fred():
         except Exception:
             continue
         time.sleep(1)
-    order = {sid: i for i, (sid, _) in enumerate(FRED_SERIES)}
-    out.sort(key=lambda r: order.get(r["id"], 99))
-    if not out:
-        cache = SCRIPT_DIR / "fred-cache.json"
-        try:
-            cached = json.loads(cache.read_text(encoding="utf-8"))
-            for row in cached:
-                row["stale"] = True
-            return cached
-        except Exception:
-            pass
-        return []
+    cache_path = SCRIPT_DIR / "fred-cache.json"
+    cache = {}
     try:
-        (SCRIPT_DIR / "fred-cache.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+        raw = json.loads(cache_path.read_text(encoding="utf-8"))
+        legacy_at = datetime.fromtimestamp(cache_path.stat().st_mtime, timezone.utc).isoformat()
+        for row in (raw.values() if isinstance(raw, dict) else raw):
+            if isinstance(row, dict) and row.get("id"):
+                row.setdefault("fetchedAt", legacy_at)
+                cache[row["id"]] = row
     except Exception:
         pass
-    return out
+    # Official seeder model: a series that fails this run keeps its last good
+    # value (marked stale with its fetchedAt); a fresh fetch overwrites it.
+    now = datetime.now(timezone.utc).isoformat()
+    for row in out:
+        row["fetchedAt"] = now
+        row.pop("stale", None)
+        cache[row["id"]] = row
+    merged = []
+    for sid, _label in FRED_SERIES:
+        row = cache.get(sid)
+        if row is None:
+            continue
+        if row.get("fetchedAt") != now:
+            row = {**row, "stale": True}
+        merged.append(row)
+    if cache:
+        try:
+            cache_path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
+    return merged
 
 
 def fetch_coinglass():
@@ -1065,7 +1080,30 @@ def summarize(payload):
             if isinstance(it, dict):
                 lab = str(it.get("label", "")).rstrip("%")
                 parts.append(f"{lab} {_num(it.get('value'))}%")
-        lines.append(f"美债收益率：{'、'.join(parts)}")
+        meta = (payload.get("meta") or {}).get("fred") or {}
+        total = meta.get("totalSeries") or len(fr)
+        fresh_line = f"美债收益率：{'、'.join(parts)}（{len(fr)}/{total}序列"
+        try:
+            gen = datetime.fromisoformat(payload.get("generatedAt", ""))
+            ages = []
+            for it in fr:
+                if isinstance(it, dict) and it.get("fetchedAt"):
+                    ages.append((gen - datetime.fromisoformat(it["fetchedAt"])).total_seconds() / 60)
+            if ages:
+                oldest = max(ages)
+                age_txt = f"{oldest / 1440:.1f}天前" if oldest >= 1440 else (f"{oldest / 60:.0f}小时前" if oldest >= 120 else f"{oldest:.0f}分钟前")
+                fresh_line += f"，最老{age_txt}"
+                if oldest >= 1500:
+                    fresh_line += "，已过期"
+        except ValueError:
+            pass
+        missing = meta.get("missingSeriesIds") or []
+        if missing:
+            fresh_line += f"，缺{len(missing)}个"
+        stale_ids = meta.get("staleSeriesIds") or []
+        if stale_ids:
+            fresh_line += f"，保底{len(stale_ids)}个"
+        lines.append(fresh_line + "）")
     w = secs.get("weatherNow")
     if isinstance(w, list) and w:
         handled.add("weatherNow")
@@ -1144,8 +1182,17 @@ def main() -> int:
     for r in (sections.get("fred") or [])[:4]:
         digest.append({"label": r.get("label") or r.get("id", ""), "text": f"{r.get('value')} ({r.get('date', '')})"})
     sections["digest"] = digest
+    fred_rows = [r for r in (sections.get("fred") or []) if isinstance(r, dict)]
+    fred_meta = {
+        "seriesCount": sum(1 for r in fred_rows if not r.get("stale")),
+        "totalSeries": len(FRED_SERIES),
+        "missingSeriesIds": [sid for sid, _ in FRED_SERIES if sid not in {r.get("id") for r in fred_rows}],
+        "staleSeriesIds": [r["id"] for r in fred_rows if r.get("stale") and r.get("id")],
+        "fetchedAt": {r["id"]: r.get("fetchedAt") for r in fred_rows if r.get("id")},
+    }
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "meta": {"fred": fred_meta},
         "sources": {
             "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
             "ecbFx": "ECB eurofxref daily",
