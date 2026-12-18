@@ -986,6 +986,102 @@ def fetch_service_status():
     return out
 
 
+def _pct(v):
+    try:
+        return f"{float(v):+.2f}%"
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def _num(v):
+    try:
+        return f"{float(v):.4f}".rstrip("0").rstrip(".")
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def _short(s, n=45):
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    return s[:n] + "…" if len(s) > n else s
+
+
+SECTION_NAMES = {
+    "quotes": "美股", "cnMarkets": "A股", "cnNews": "快讯", "news": "海外新闻",
+    "ecbFx": "欧央行汇率", "fred": "美债收益率", "weatherNow": "天气",
+    "quakes": "地震", "worldbank": "世行", "coingecko": "币市", "hn": "HN热帖",
+    "arxiv": "arXiv", "github": "GitHub趋势", "nasa": "NASA近地", "disasters": "灾害",
+    "wsb": "WSB热帖", "stablecoins": "稳定币", "fearGreed": "恐贪指数",
+    "polymarket": "预测市场", "materialEvents": "SEC filings", "serviceStatus": "服务状态",
+    "worldclock": "世界时钟", "airQuality": "空气质量", "progress": "全球进展",
+}
+
+
+def summarize(payload):
+    secs = payload.get("sections") or {}
+    errors = payload.get("errors") or {}
+    try:
+        when = datetime.fromisoformat(payload.get("generatedAt", "")).astimezone().strftime("%m-%d %H:%M")
+    except ValueError:
+        when = "未知时间"
+    status = f"失败 {len(errors)} 段" if errors else "无失败"
+    lines = [f"数据更新 {when} · 共 {len(secs)} 段 · {status}", ""]
+    handled = set()
+    q = secs.get("quotes")
+    if isinstance(q, list) and q:
+        handled.add("quotes")
+        items = "、".join(f"{it.get('label', '')} {_num(it.get('price'))}（{_pct(it.get('changePct'))}）" for it in q[:3] if isinstance(it, dict))
+        lines.append(f"美股（{len(q)}条）：{items}")
+    m = secs.get("cnMarkets")
+    if isinstance(m, list) and m:
+        handled.add("cnMarkets")
+        items = "、".join(f"{it.get('name', '')} {_num(it.get('value'))}（{_pct(it.get('changePct'))}）" for it in m[:3] if isinstance(it, dict))
+        lines.append(f"A股（{len(m)}条）：{items}")
+    c = secs.get("cnNews")
+    if isinstance(c, list) and c:
+        handled.add("cnNews")
+        items = "；".join(_short(it.get("text"), 45) for it in c[:2] if isinstance(it, dict))
+        lines.append(f"快讯（{len(c)}条）：{items}")
+    nw = secs.get("news")
+    dg = secs.get("digest")
+    if isinstance(nw, list) and nw:
+        handled.add("news")
+        line = f"海外新闻：{len(nw)} 个源有更新"
+        if isinstance(dg, list) and dg:
+            handled.add("digest")
+            pick = "；".join(f"{it.get('label', '')}《{_short(it.get('text'), 30)}》" for it in dg[:2] if isinstance(it, dict))
+            line += f"；摘选：{pick}"
+        lines.append(line)
+    fx = secs.get("ecbFx")
+    if isinstance(fx, dict) and isinstance(fx.get("rates"), dict):
+        handled.add("ecbFx")
+        r = fx["rates"]
+        if "USD" in r and "CNY" in r:
+            lines.append(f"欧央行汇率：1 欧元 = {_num(r['USD'])} 美元 = {_num(r['CNY'])} 人民币")
+    fr = secs.get("fred")
+    if isinstance(fr, list) and fr:
+        handled.add("fred")
+        parts = []
+        for it in fr[:3]:
+            if isinstance(it, dict):
+                lab = str(it.get("label", "")).rstrip("%")
+                parts.append(f"{lab} {_num(it.get('value'))}%")
+        lines.append(f"美债收益率：{'、'.join(parts)}")
+    w = secs.get("weatherNow")
+    if isinstance(w, list) and w:
+        handled.add("weatherNow")
+        first = w[0].get("label", "") if isinstance(w[0], dict) else ""
+        lines.append(f"天气：{first}（共 {len(w)} 个城市）")
+    rest = []
+    for k, v in secs.items():
+        if k not in handled:
+            rest.append(f"{SECTION_NAMES.get(k, k)} {len(v) if isinstance(v, list) else 1}")
+    if rest:
+        lines.append(f"其余 {len(rest)} 段：{'、'.join(rest)}")
+    if errors:
+        lines += ["", "失败段："] + [f"- {k}：{_short(v, 90)}" for k, v in errors.items()]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     sections = {}
     errors = {}
@@ -1088,7 +1184,10 @@ def main() -> int:
         "errors": errors,
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+    summary_path = OUT.with_name("summary.txt")
+    summary_path.write_text(summarize(payload), encoding="utf-8")
     print(f"wrote {OUT} sections={list(sections)} errors={errors}")
+    print(f"summary -> {summary_path}")
     # nonzero exit only when a section still failed after retries, so the scheduler wakes on failure only
     return 1 if errors else 0
 
