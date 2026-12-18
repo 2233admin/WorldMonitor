@@ -786,10 +786,18 @@ def fetch_worldclock():
 
 
 def run(name, fn):
-    try:
-        return fn(), None
-    except Exception as e:  # per-source failure must not sink the snapshot
-        return None, f"{type(e).__name__}: {e}"
+    err = None
+    for attempt in range(3):
+        try:
+            return fn(), None
+        except Exception as e:  # per-source failure must not sink the snapshot
+            err = f"{type(e).__name__}: {e}"
+            s = str(e).lower()
+            transient = "429" in s or "timed out" in s or isinstance(e, (TimeoutError, ConnectionError)) or type(e).__name__ in ("URLError", "ParseError") or getattr(e, "code", 0) >= 500
+            if not transient or attempt == 2:
+                break
+            time.sleep(20 if "429" in s else (2, 6)[attempt])
+    return None, err
 
 
 WEATHER_CITIES = [
@@ -1081,7 +1089,8 @@ def main() -> int:
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"wrote {OUT} sections={list(sections)} errors={errors}")
-    return 0
+    # nonzero exit only when a section still failed after retries, so the scheduler wakes on failure only
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
