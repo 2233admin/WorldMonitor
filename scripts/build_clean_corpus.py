@@ -60,7 +60,18 @@ def extract_entities(text: str, title: str) -> dict:
 
 def main() -> int:
     rows = [json.loads(l) for l in HIST.read_text(encoding="utf-8").splitlines() if l.strip()]
-    print(f"input rows: {len(rows)}")
+    # TDX title-only history: same clean schema, createdAt day precision, infoType as tag
+    tdx_rows = []
+    for line in (ROOT / "data" / "tdx-jhzx-history.jsonl").read_text(encoding="utf-8").splitlines() if (ROOT / "data" / "tdx-jhzx-history.jsonl").exists() else []:
+        t = json.loads(line)
+        tdx_rows.append({
+            "id": t["id"],
+            "time": t.get("createdAt", ""),
+            "text": t.get("title", ""),
+            "tags": [t.get("infoType") or "其他"],
+        })
+    rows.extend(tdx_rows)
+    print(f"input rows: {len(rows)} (tdx: {len(tdx_rows)})")
 
     seen_titles: set[str] = set()
     seen_body_min: set[str] = set()

@@ -167,3 +167,11 @@ RSS 19 → 28 源，`errors={}`、news 段 28 源可见。新源（均 200 实�
 - 科技：Ars Technica。
 
 本轮死路记录（不重试）：财联社 nodeapi 404 + rsshub.cls 403、澎湃 rsshub 403、界面 403、AP rsshub 403、证券时报/中证网/21财经/每经/一财/yicai/ifeng/zaobao 官网 RSS 404、wallstcn/cnBeta/dwnews/cnstock SSL EOF、QQ news 重定向页非 feed、雪球 listV2 400、gov.cn 404、cs.com.cn 404。
+
+## TDX 精华资讯历史（2026-12-18 接入，向前补全主力）
+
+- 源：tdx-cli `news-zx --query jhzx_list --key {2,3,4} --date YYYYMMDD`（TQLEX page3.tdx.com.cn:7615），**历史可拉到 2019-12-16**，标题+rec_id+info_type（201要闻/202政策/203市场/206海外/207公司），旧版无正文。
+- 抓取：`scripts/fetch_tdx_history.py --start YYYY-MM-DD --end YYYY-MM-DD [--keys 2,3,4]`——逐版 subprocess 调 tdx-cli（1s 节流、20s 超时），去重 = 本文件已有 id + tgb-scraper `data/news-roll/tdx-jhzx/*/index.jsonl` 的 upstream_id（前缀 tdx-jhzx-）；输出 `data/tdx-jhzx-history.jsonl`（id/source/title/text/createdAt 日粒度/editionKey/infoType），追加式幂等可续跑。
+- 已抓：2026-12-08→12-18 缺口 1451 行；2025-01-01→2026-12-07 back catalog 进行中（tgb-scraper 另有已核对索引 72329 行：2025 39088 + 2026 33241，fetch 时自动跳过）。
+- 清洗：`build_clean_corpus.py` 把 TDX 行（标题当 body、infoType 当 tag、日粒度时间）与 sina 历史库同构并入 clean-corpus.jsonl。
+- OpenForesight（HF nikhilchandak/OpenForesight，MIT）为下一层参照：文章+可解析问题+答案三件套，中文化改造，不含 K 线。
