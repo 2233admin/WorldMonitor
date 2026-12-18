@@ -427,30 +427,95 @@ def _jina_json(url):
 
 
 IMF_COUNTRIES = [("USA", "美国"), ("CHN", "中国"), ("JPN", "日本"), ("DEU", "德国"), ("GBR", "英国")]
+IMF_INDICATORS = [
+    ("NGDP_RPCH", "实际GDP增长%"),
+    ("LUR", "失业率%"),
+    ("BCA_NGDPD", "经常账户/GDP%"),
+]
 
 
 def fetch_imf():
-    # Via r.jina.ai reader (direct datamapper returns 403 from this network). The reader
-    # drops the country filter and returns all countries; pick the five majors and the
-    # latest actual year (<=2026), excluding IMF forecast years beyond it. The CPI
-    # indicator returns no values via the reader (probed 2026-12-18); inflation is
-    # already covered by the World Bank section.
+    # Primary: DataMapper via r.jina.ai reader (direct datamapper 403s from this
+    # network, probed 2026-12-18). Fill: official SDMX 3.0 direct (api.imf.org,
+    # keyless works today; IMF_API_KEY from repo .env sent as subscription
+    # header when present, never logged) for any (indicator, country) missed.
+    # Last-good per (indicator, country) in imf-cache.json: a failed run keeps
+    # the previous value marked stale with its fetchedAt, like the fred section.
     out = []
-    indicators = [
-        ("NGDP_RPCH", "实际GDP增长%"),
-        ("LUR", "失业率%"),
-        ("BCA_NGDPD", "经常账户/GDP%"),
-    ]
-    for code, ilabel in indicators:
-        d = _jina_json(f"https://r.jina.ai/https://www.imf.org/external/datamapper/api/v1/{code}")
+    for code, ilabel in IMF_INDICATORS:
+        try:
+            d = _jina_json(f"https://r.jina.ai/https://www.imf.org/external/datamapper/api/v1/{code}")
+        except Exception:
+            continue
         per = d.get("values", {}).get(code, {})
         for cc, label in IMF_COUNTRIES:
             series = per.get(cc, {})
             years = [(int(y), v) for y, v in series.items() if v is not None and int(y) <= 2026]
             if years:
                 y, v = max(years)
-                out.append({"indicator": ilabel, "country": label, "year": str(y), "value": round(v, 2)})
-    return out
+                out.append({"code": code, "cc": cc, "indicator": ilabel, "country": label, "year": str(y), "value": round(v, 2)})
+    try:
+        env_kv = dict(re.findall(r"^([A-Z0-9_]+)=(.*)$", (SCRIPT_DIR.parent / ".env").read_text(encoding="utf-8"), re.M))
+    except Exception:
+        env_kv = {}
+    imf_key = env_kv.get("IMF_API_KEY", "").strip()
+    sdmx_headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "Accept": "application/json"}
+    if imf_key:
+        sdmx_headers["Ocp-Apim-Subscription-Key"] = imf_key
+    have = {(r["code"], r["cc"]) for r in out}
+    for code, ilabel in IMF_INDICATORS:
+        for cc, label in IMF_COUNTRIES:
+            if (code, cc) in have:
+                continue
+            try:
+                url = f"https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/{cc}.{code}.A?dimensionAtObservation=TIME_PERIOD&attributes=all&measures=all"
+                req = urllib.request.Request(url, headers=sdmx_headers)
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    d = json.load(resp)
+                ds = d["data"]["dataSets"][0]
+                struct = d["data"]["structures"][ds.get("structure", 0)]
+                times = [v.get("value") or v.get("id") for v in struct["dimensions"]["observation"][0]["values"]]
+                obs = []
+                for s in (ds.get("series") or {}).values():
+                    for k, v in (s.get("observations") or {}).items():
+                        if v and v[0] is not None and int(times[int(k)]) <= 2026:
+                            obs.append((int(times[int(k)]), float(v[0])))
+                if obs:
+                    y, v = max(obs)
+                    out.append({"code": code, "cc": cc, "indicator": ilabel, "country": label, "year": str(y), "value": round(v, 2), "source": "imf-sdmx"})
+            except Exception:
+                continue
+    cache_path = SCRIPT_DIR / "imf-cache.json"
+    cache = {}
+    try:
+        raw = json.loads(cache_path.read_text(encoding="utf-8"))
+        legacy_at = datetime.fromtimestamp(cache_path.stat().st_mtime, timezone.utc).isoformat()
+        for row in (raw.values() if isinstance(raw, dict) else raw):
+            if isinstance(row, dict) and row.get("code") and row.get("cc"):
+                row.setdefault("fetchedAt", legacy_at)
+                cache[f"{row['code']}:{row['cc']}"] = row
+    except Exception:
+        pass
+    now = datetime.now(timezone.utc).isoformat()
+    for row in out:
+        row["fetchedAt"] = now
+        row.pop("stale", None)
+        cache[f"{row['code']}:{row['cc']}"] = row
+    merged = []
+    for code, _ilabel in IMF_INDICATORS:
+        for cc, _label in IMF_COUNTRIES:
+            row = cache.get(f"{code}:{cc}")
+            if row is None:
+                continue
+            if row.get("fetchedAt") != now:
+                row = {**row, "stale": True}
+            merged.append(row)
+    if cache:
+        try:
+            cache_path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
+    return merged
 
 
 
@@ -1130,6 +1195,35 @@ def summarize(payload):
         if stale_ids:
             fresh_line += f"，保底{len(stale_ids)}个"
         lines.append(fresh_line + "）")
+    im = secs.get("imf")
+    if isinstance(im, list) and im:
+        handled.add("imf")
+        meta = (payload.get("meta") or {}).get("imf") or {}
+        total = meta.get("totalSeries") or len(im)
+        first = im[0] if isinstance(im[0], dict) else {}
+        sample = f"{first.get('country', '')}{first.get('indicator', '')} {_num(first.get('value'))}（{first.get('year', '')}）" if first else ""
+        fresh_line = f"IMF：{len(im)}/{total}条" + (f"，{sample}" if sample else "")
+        try:
+            gen = datetime.fromisoformat(payload.get("generatedAt", ""))
+            ages = []
+            for it in im:
+                if isinstance(it, dict) and it.get("fetchedAt"):
+                    ages.append((gen - datetime.fromisoformat(it["fetchedAt"])).total_seconds() / 60)
+            if ages:
+                oldest = max(ages)
+                age_txt = f"{oldest / 1440:.1f}天前" if oldest >= 1440 else (f"{oldest / 60:.0f}小时前" if oldest >= 120 else f"{oldest:.0f}分钟前")
+                fresh_line += f"，最老{age_txt}"
+                if oldest >= 100800:
+                    fresh_line += "，已过期"
+        except ValueError:
+            pass
+        missing = meta.get("missingSeriesIds") or []
+        if missing:
+            fresh_line += f"，缺{len(missing)}个"
+        stale_ids = meta.get("staleSeriesIds") or []
+        if stale_ids:
+            fresh_line += f"，保底{len(stale_ids)}个"
+        lines.append(fresh_line)
     w = secs.get("weatherNow")
     if isinstance(w, list) and w:
         handled.add("weatherNow")
@@ -1216,9 +1310,18 @@ def main() -> int:
         "staleSeriesIds": [r["id"] for r in fred_rows if r.get("stale") and r.get("id")],
         "fetchedAt": {r["id"]: r.get("fetchedAt") for r in fred_rows if r.get("id")},
     }
+    imf_rows = [r for r in (sections.get("imf") or []) if isinstance(r, dict)]
+    imf_keys = {f"{r.get('code')}:{r.get('cc')}" for r in imf_rows if r.get("code") and r.get("cc")}
+    imf_meta = {
+        "seriesCount": sum(1 for r in imf_rows if not r.get("stale")),
+        "totalSeries": len(IMF_INDICATORS) * len(IMF_COUNTRIES),
+        "missingSeriesIds": [f"{c}:{cc}" for c, _ in IMF_INDICATORS for cc, _2 in IMF_COUNTRIES if f"{c}:{cc}" not in imf_keys],
+        "staleSeriesIds": [f"{r['code']}:{r['cc']}" for r in imf_rows if r.get("stale") and r.get("code") and r.get("cc")],
+        "fetchedAt": {f"{r['code']}:{r['cc']}": r.get("fetchedAt") for r in imf_rows if r.get("code") and r.get("cc")},
+    }
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "meta": {"fred": fred_meta},
+        "meta": {"fred": fred_meta, "imf": imf_meta},
         "sources": {
             "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
             "ecbFx": "ECB eurofxref daily",
