@@ -173,3 +173,12 @@ src-tauri/notices/*
 
 # Uphill run reports (.agents/uphill/ holds the config)
 .uphill/
+
+# Local caches and outputs of scripts/aggregate_sources.py
+scripts/__pycache__/
+scripts/air-cache.json
+scripts/china-macro-cache.json
+scripts/cn-news-cache.json
+scripts/imf-cache.json
+scripts/weather-cache.json
+public/data/summary.txt
