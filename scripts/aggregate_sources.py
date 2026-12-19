@@ -1503,9 +1503,23 @@ def summarize(payload):
             rest.append(f"{SECTION_NAMES.get(k, k)} {len(v) if isinstance(v, list) else 1}")
     if rest:
         lines.append(f"其余 {len(rest)} 段：{'、'.join(rest)}")
+    fresh = (payload.get("meta") or {}).get("freshness") or {}
+    if fresh:
+        stale = [f"{SECTION_NAMES.get(k, k)}（最老{v['oldestMin']}分钟 > 预算{v['maxStaleMin']}）" for k, v in fresh.items() if v.get("stale")]
+        lines.append("新鲜度：" + ("全部在预算内" if not stale else "已过期 " + "、".join(stale)))
     if errors:
         lines += ["", "失败段："] + [f"- {k}：{_short(v, 90)}" for k, v in errors.items()]
     return "\n".join(lines) + "\n"
+
+
+def section_freshness(meta: dict, budget: int, now: datetime) -> dict:
+    raw = meta.get("fetchedAt")
+    stamps = [v for v in raw.values() if v] if isinstance(raw, dict) else ([raw] if raw else [])
+    try:
+        oldest = max((now - datetime.fromisoformat(s)).total_seconds() / 60 for s in stamps) if stamps else None
+    except (ValueError, TypeError):
+        oldest = None
+    return {"maxStaleMin": budget, "oldestMin": None if oldest is None else int(oldest), "stale": oldest is not None and oldest > budget}
 
 
 def main() -> int:
@@ -1620,9 +1634,24 @@ def main() -> int:
         "stale": bool(cn_items) and all(it.get("stale") for it in cn_items),
         "fetchedAt": max((it.get("fetchedAt") or "" for it in cn_items), default=""),
     }
+    # Per-section freshness budgets mirroring the official seed-meta/maxStaleMin
+    # health model (api/health.js). fred/imf budgets come from it; the rest are
+    # our choices for current-conditions data.
+    FRESHNESS_BUDGET = {"fred": 1500, "imf": 100800, "weatherNow": 120, "airQuality": 120, "chinaMacro": 1440, "cnNews": 240}
+    now = datetime.now(timezone.utc)
+    freshness = {}
+    for name, meta, budget in (
+        ("fred", fred_meta, FRESHNESS_BUDGET["fred"]),
+        ("imf", imf_meta, FRESHNESS_BUDGET["imf"]),
+        ("weatherNow", weather_meta, FRESHNESS_BUDGET["weatherNow"]),
+        ("airQuality", air_meta, FRESHNESS_BUDGET["airQuality"]),
+        ("chinaMacro", cm_meta, FRESHNESS_BUDGET["chinaMacro"]),
+        ("cnNews", cn_meta, FRESHNESS_BUDGET["cnNews"]),
+    ):
+        freshness[name] = section_freshness(meta, budget, now)
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "meta": {"fred": fred_meta, "imf": imf_meta, "weatherNow": weather_meta, "airQuality": air_meta, "chinaMacro": cm_meta, "cnNews": cn_meta},
+        "meta": {"fred": fred_meta, "imf": imf_meta, "weatherNow": weather_meta, "airQuality": air_meta, "chinaMacro": cm_meta, "cnNews": cn_meta, "freshness": freshness},
         "sources": {
             "quotes": "Yahoo Finance chart API (query1.finance.yahoo.com)",
             "ecbFx": "ECB eurofxref daily",
