@@ -190,3 +190,12 @@ RSS 19 → 28 源，`errors={}`、news 段 28 源可见。新源（均 200 实�
 - 质量守卫：badq（非疑问句判定）、echo（问题复读原文判定，len>80 或字符集重叠>0.85）；实测数值保真 227/228（answer 中数字必须出现在 maintext，唯一例外为跨文档错配）。
 - 交叉污染治理（2026-12-19）：全量扫描答案数字不在对应 maintext 的行（跨文档错配特征）共 54 条（0.79%），隔离至 `qa-llm.jsonl.quarantine`，主文件换入前由标记文件 `qa-llm.cleanup-pending.txt` 记录；被隔离 id 的语料续跑时会重新生成。
 - 状态：200 条实测批通过后全量 66173 条单写者后台生成中（断点续跑）；完成数量与最终行数以 `qa-llm.jsonl` 实际行数为准。
+
+## Data Catalog + Discovery（M1 普查 / M2 主动发现，2026-12-19）
+
+- 动因：训练数据生产之前先建观测边界地图——已知有什么、能获得什么、什么不可观测，按现实变量而非接口数量定覆盖。
+- M1 扫描器：tgb-scraper `data/news-roll/build_catalog.py` 扫四仓与本地库生成 `catalog.json`（28 项资产：行数/字段/新鲜度/调度），可重跑刷新；worldmonitor 侧登记 33 个 `fetch_*` 聚合段与三个数据文件。
+- 变量映射：同目录 `variable_map.json` 以 25 个现实变量为键（价格/全文/标题/实体/事件/预期/库存/航运/产能等），状态四级 observed 9 / partial 6 / missing 8 / unobservable 2；未公开政策安排与交易员真实意图单列不可观测，不编造。
+- M2 需求单：`discovery_intake.py` 从 missing/partial 生成 `discovery_queue.json`（14 单，按动作分自取/自标注/外部key），状态机 queued → verifying → registered | unobservable；接入成功后回填资产地图并把变量状态改 observed。
+- RazorMind 身份：F:/projects 无同名目录（glob 实测），按 futappo 本地端点登记为 LLM 访问层并标注待确认，未编造仓库。
+- 入仓说明：news-roll 目录默认被 tgb-scraper .gitignore 吞，用文件级否定规则只放行脚本与地图产物（见 tgb-scraper 提交 d5e368d）。
