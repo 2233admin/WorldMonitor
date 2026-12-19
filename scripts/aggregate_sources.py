@@ -304,6 +304,8 @@ def fetch_aaii():
             req = urllib.request.Request("https://r.jina.ai/https://www.aaii.com/sentiment-survey", headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=40) as resp:
                 txt = re.sub(r"\s+", " ", resp.read().decode("utf-8", "replace"))
+            if "Scheduled Maintenance" in txt:
+                return None  # AAII 站点维护页：本轮跳过该段，不记错误
             m = re.search(r"Recent weekly results Week Ending Sentiment Votes Bullish Neutral Bearish (\d{2}/\d{2}/\d{4}) ([\d.]+)% ([\d.]+)% ([\d.]+)%", txt)
             h = re.search(r"Historical Averages ([\d.]+)% ([\d.]+)% ([\d.]+)%", txt)
             if not m or not h:
