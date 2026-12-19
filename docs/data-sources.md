@@ -185,7 +185,8 @@ RSS 19 → 28 源，`errors={}`、news 段 28 源可见。新源（均 200 实�
 ## LLM 开放式问答层（2026-12-18 启动，生成中）
 
 - 动因：模板 7 类封闭问题覆盖窄（39.3%），开放式问题交给 LLM 生成，覆盖其余语料。
-- 生成：tgb-scraper `data/news-roll/gen_qa_llm.py` 读 `data/clean-corpus.jsonl`（66173 行合格语料，text=title+body 截 1500），调 magpie 本地端点 `http://127.0.0.1:3425/v1/chat/completions`（免 key，模型 `futureppo/glm-4.7-flash`，批 20，约 7s/批），输出 `data/news-roll/qa-llm.jsonl` 追加写、按 source_id 断点续跑。
+- 生成：tgb-scraper `data/news-roll/gen_qa_llm.py` 读 `data/clean-corpus.jsonl`（66173 行合格语料，text=title+body 截 1500），调 magpie 本地端点 `http://127.0.0.1:3425/v1/chat/completions`（免 key，模型 `futureppo/glm-4.7-flash`，批 20，约 7s/批），输出 `data/news-roll/qa-llm.jsonl` 追加写、按 source_id 断点续跑；带 msvcrt 单例锁（`qa-llm.lock`，防并发追加撕裂输出）。
 - 字段：与模板层同构（question_title/answer/article_maintext/article_publish_date/data_source 等），另加 `qa_id=qa-llm-<id>`、`generator=open-question`、`llm`。
 - 质量守卫：badq（非疑问句判定）、echo（问题复读原文判定，len>80 或字符集重叠>0.85）；实测数值保真 227/228（answer 中数字必须出现在 maintext，唯一例外为跨文档错配）。
-- 状态：200 条实测批通过后全量 66173 条后台生成中（ETA ~6h）；完成数量与最终行数以 `qa-llm.jsonl` 实际行数为准。
+- 交叉污染治理（2026-12-19）：全量扫描答案数字不在对应 maintext 的行（跨文档错配特征）共 54 条（0.79%），隔离至 `qa-llm.jsonl.quarantine`，主文件换入前由标记文件 `qa-llm.cleanup-pending.txt` 记录；被隔离 id 的语料续跑时会重新生成。
+- 状态：200 条实测批通过后全量 66173 条单写者后台生成中（断点续跑）；完成数量与最终行数以 `qa-llm.jsonl` 实际行数为准。
