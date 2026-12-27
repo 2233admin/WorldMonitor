@@ -58,9 +58,9 @@ RSS_FEEDS = [
     ("人民网时政", "https://www.people.com.cn/rss/politics.xml"),
     ("人民网财经", "https://www.people.com.cn/rss/finance.xml"),
     ("人民网国际", "https://www.people.com.cn/rss/world.xml"),
-    # 财经快讯/加密/科技补充（2026-12-18 探针可达；forexlive 403、coindesk 429、yahoo 404、reuters 404）
+    # 财经快讯/加密/科技补充（2026-12-27 探针：FXStreet 直连与 r.jina.ai 均 Cloudflare 403 Just a moment，已换 ForexLive 200；coindesk 429、yahoo 404、reuters 404）
     ("Investing.com", "https://www.investing.com/rss/news.rss"),
-    ("FXStreet", "https://www.fxstreet.com/rss/news"),
+    ("ForexLive", "https://www.forexlive.com/feed/news/"),
     ("CoinTelegraph", "https://cointelegraph.com/rss"),
     ("Decrypt", "https://decrypt.co/feed"),
     ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"),
@@ -301,7 +301,7 @@ def fetch_aaii():
     last_err = None
     for attempt in range(2):
         try:
-            req = urllib.request.Request("https://r.jina.ai/https://www.aaii.com/sentiment-survey", headers={"User-Agent": "Mozilla/5.0"})
+            req = urllib.request.Request("https://r.jina.ai/https://www.aaii.com/sentiment-survey", headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Accept": "text/plain", "Accept-Language": "en-US,en;q=0.9"})
             with urllib.request.urlopen(req, timeout=40) as resp:
                 txt = re.sub(r"\s+", " ", resp.read().decode("utf-8", "replace"))
             if "Scheduled Maintenance" in txt:
